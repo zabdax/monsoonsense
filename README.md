@@ -18,9 +18,13 @@ MONSOONSENSE builds on Han et al. (2024, *Climatic Change* 177:77), which define
 | Weekly-onset skill (RPSS) vs evolving climatology | **+7.4 %** [2.4, 12.5] |
 | Same, with a perfect 15-day forecast (headroom) | +55 % |
 | Seasons with at least one false onset | 72 % |
-| Forecast trigger beats a fixed 15 June nursery | 28 % of cost/parameter draws |
+| Field-readiness forecast vs climatology (Brier skill) | **+1.9 %** [0.4, 3.3]: reliable; 10-analog version −16 % |
+| ENSO + IOD added to analog selection | +4.2 % [−0.8, 9.0]: suggestive |
+| Farmer types made worse off: one broadcast message → own probability threshold | **44 % → 19 %** (144 types) |
+| Forecast trigger beats a fixed 15 June nursery | 46 % of cost/parameter draws |
+| Significant 45-year trends in onset, false onsets, dry spells, rain | 1 of 24 (≈ chance) |
 
-The value of onset information lies in *quantifying risk*, not in planting earlier. Open issues and next steps are in [`docs/WORK_SPLIT.md`](docs/WORK_SPLIT.md).
+**Who benefits** is the headline: a single go/no-go advisory harms many farmers, while a calibrated probability, used with each farmer's own threshold, rarely does. The gains sit with upland, late-sowing and risk-averse farmers. Details: [`docs/research/science-upgrade-2026-12.md`](docs/research/science-upgrade-2026-12.md). Open issues and next steps are in [`docs/WORK_SPLIT.md`](docs/WORK_SPLIT.md).
 
 > ⚠️ Research software. Outputs are **not** official agricultural advisories. In Bangladesh, follow BMD / DAE / BAMIS guidance.
 

@@ -34,7 +34,7 @@ export function Validation() {
   );
 }
 
-interface Row {
+export interface Row {
   label: string;
   value: number;
   lo: number;
@@ -43,7 +43,7 @@ interface Row {
 }
 
 /** Dot-and-whisker skill plot (HTML, so it stays crisp and readable at any size). */
-function SkillPlot({ rows }: { rows: Row[] }) {
+export function SkillPlot({ rows }: { rows: Row[] }) {
   const { num } = useLang();
   const lo = Math.min(-0.1, ...rows.map((r) => r.lo));
   const hi = Math.max(0.3, ...rows.map((r) => r.hi));

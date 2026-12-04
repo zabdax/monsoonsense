@@ -61,7 +61,7 @@ Headline results (all computed in this repo, see `backtest.json`):
 | BSS, onset within 14 days vs evolving climatology | +0.3 % (not significant) |
 | Seasons with at least one false onset | 72 % |
 | Best decision rule at every site | Fixed 15 June nursery, or close to it |
-| Forecast beats fixed calendar (sensitivity draws) | 28 % of draws |
+| Forecast beats fixed calendar (sensitivity draws) | 46 % of draws (28 % before the 5 Dec upgrade) |
 
 **What the paper says now:** onset information is worth more for *quantifying risk* than for *planting earlier*.
 
@@ -69,11 +69,13 @@ Headline results (all computed in this repo, see `backtest.json`):
 
 | ID | Issue | Owner |
 |---|---|---|
-| K-1 | **Decision model has no early-transplant cost.** At Barishal, Jashore and Dinajpur the readiness probability is about 1 from 15 May, so every forecast trigger sows on day one. The forecast, the LOYO-tuned forecast and the perfect-15-day bound then give *identical* losses. Losses only count lateness after 25 July. | S-2 |
+| K-1 | **(Partly addressed 5 Dec: season-long water stress, variety types and the "usual date + forecast" strategy were added. Forecast value now shows up for upland, late-sowing and risk-averse farmers.)** Originally: **the decision model had no early-transplant cost.** At Barishal, Jashore and Dinajpur the readiness probability is about 1 from 15 May, so every forecast trigger sows on day one. The forecast, the LOYO-tuned forecast and the perfect-15-day bound then give *identical* losses. Losses only count lateness after 25 July. | S-2 |
 | K-2 | Han's parameters applied to CHIRPS give **no onset in 6 of 45 Barishal seasons**. This is a transferability finding: report it, and test recalibrated parameters. | S-4 |
 | K-3 | ERA5 rain is 83–91 % wet days vs 53–57 % for CHIRPS (drizzle bias). ERA5 rain is only a cross-check and must not be used for onset. | documented |
 | K-4 | The forecast is analog-only. There are no archived as-issued NWP forecasts yet (CHIRPS3-GEFS / GEFSv12), so the "forecast" is a conditional-climatology forecast. | S-3 |
 | K-5 | The tuned p* lands on the edge of its grid (0.1 or 0.9) at every site. This is a sign of K-1, not real tuning. | S-2 |
+| K-6 | Field and farmer types (upland bund 75 mm, 4 mm/d seepage; CRRA γ) are assumptions. They need survey or BRRI data before any targeting claim. | S-9 (new) |
+| K-7 | Climate-driver weights are fixed at 1. The analog-onset gain from ENSO + IOD is not significant at n = 45. Test kernel weighting and more sites before claiming it. | S-10 (new) |
 
 Fixed on 5 Dec: Methods page and i18n text (25 July, "not yet confirmable" case selection, two-clock readiness),
 Jashore/Barishal map-label crowding. Nav uses full-page `<a>` links, so the static export has no 404s for client-router segment files.
@@ -92,6 +94,9 @@ Jashore/Barishal map-label crowding. Nav uses full-page `<a>` links, so the stat
 | **S-5** | Relative economic value (REV) curve over cost–loss ratios, and CVaR in the decision summary | Fields present in `backtest.json` and in the contract | 1.5 d |
 | **S-6** | Sensitivity: move from random draws to Morris screening, then Sobol on the top 4 parameters | Sobol indices with CIs | 2 d |
 | **S-7** | **Manuscript draft** (`paper/`, Markdown → Pandoc or LaTeX): Intro, Data, Methods, Results, Limitations, using the RPSS, BSS, decision and sensitivity figures exported by the pipeline as SVG | Complete first draft, every number traced to `backtest.json` | ongoing |
+| S-9 | Ground-truth the farmer types: field bund heights and seepage, varieties, usual nursery dates (BBS / BRRI / farmer survey) | Types replaced by observed shares | 3 d |
+| S-10 | Climate-driver analogs: kernel weights instead of k-NN, add BSISO, test on gridded CHIRPS across 64 districts | RPSS with CIs per district | 3 d |
+| P-10 | Findings page polish: mobile layout of the farmer table, an explainer animation of "one message vs own threshold" | Reviewed on 375 px | 1 d |
 | S-8 | Extra engine tests: water-balance overflow, `scanOnset` edge cases, the `climatologyProbs` conditioning | Coverage of `packages/engine` ≥ 85 % | 1 d |
 
 Priority: **S-2 → S-1 → S-5 → S-3 → S-4 → S-6**, with S-7 running alongside from day one.

@@ -12,6 +12,7 @@ import { LangProvider, type TKey, useLang } from "@/lib/i18n";
 // names don't match what `output: "export"` writes.)
 const NAV: { href: string; key: TKey }[] = [
   { href: "/", key: "navOverview" },
+  { href: "/findings/", key: "navFindings" },
   { href: "/observatory/", key: "navObservatory" },
   { href: "/forecast/", key: "navForecast" },
   { href: "/decision/", key: "navDecision" },
@@ -49,7 +50,7 @@ function Nav() {
               key={n.href}
               href={n.href}
               className={clsx(
-                "rounded-lg px-3 py-2 text-sm transition-colors",
+                "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm transition-colors",
                 active(n.href)
                   ? "bg-white/[0.07] text-fg"
                   : "text-fg-muted hover:text-fg",

@@ -42,8 +42,17 @@ leave-one-year-out with a year bootstrap and a 300-draw sensitivity analysis. Th
 
 Results so far: the analog forecast beats evolving climatology by **RPSS +7.4 % [2.4, 12.5]**, and a perfect 15-day forecast would reach
 +55 %. BSS for onset within 14 days is not significant (+0.3 %). 72 % of seasons have a false onset. The fixed 15 June nursery
-is the best or close to the best decision at every site, and the forecast trigger beats it in 28 % of sensitivity draws.
+is the best or close to the best decision at every site, and the forecast trigger beat it in 28 % of sensitivity draws (46 % after the 5 Dec upgrade).
 Onset information is worth more for **quantifying risk** than for **planting earlier**.
+
+**Science upgrade (5 Dec 2026, see [`research/science-upgrade-2026-12.md`](research/science-upgrade-2026-12.md)):**
+- The model now tracks season-long crop water stress for two variety types.
+- The decision-relevant readiness forecast is verified against climatology: BSS +1.9 % [0.4, 3.3]. The 10-analog version scores −16 %, so the
+  operational ensemble now continues today's water state with every past year.
+- ENSO, IOD and MJO were tested as analog predictors: ENSO + IOD gives +4.2 % [−0.8, 9.0].
+- A 144-farmer-type value analysis: one broadcast message leaves 44 % of types worse off, against 19 % when each type uses its own threshold.
+- Mann–Kendall trend tests: 1 of 24 is significant.
+- New dashboard page: Findings.
 
 Changed from the plan above: an SVG map replaces MapLibre, analog continuation replaces k-NN/WGEN, and the archived
 CHIRPS3-GEFS forecasts are not yet integrated (task S-3). Open issues K-1…K-5 and the task split are in

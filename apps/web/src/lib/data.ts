@@ -60,7 +60,60 @@ export interface DecisionSummary {
   meanSow: number;
   vsFixed: { mean: number; lo: number; hi: number };
 }
+export interface PairedSkill extends Skill {
+  years: number;
+}
+export interface RelBin {
+  meanForecast: number | null;
+  observedFrequency: number | null;
+  count: number;
+}
+export interface ReadinessSkill {
+  cases: number;
+  baseRate: number;
+  brier: Record<"ensemble" | "analog10" | "perfect15" | "static", number>;
+  bss: Record<
+    "ensembleVsStatic" | "analog10VsStatic" | "perfect15VsStatic",
+    PairedSkill
+  >;
+  reliability: RelBin[];
+}
+export type PredictorSet = "enso" | "mjo" | "all";
+export interface PredictorSkill {
+  fromYear: number;
+  vsRainOnly: PairedSkill;
+  vsEvolving: PairedSkill;
+  rainOnlyVsEvolving: PairedSkill;
+}
+export type TrendKey =
+  | "onset"
+  | "falseOnsets"
+  | "longestDrySpellJJAS"
+  | "rainJJAS"
+  | "rainOct"
+  | "preOnsetRainMay";
+export interface Trends {
+  years: number[];
+  series: Record<TrendKey, (number | null)[]>;
+  tests: Record<
+    TrendKey,
+    { n: number; z: number; p: number; slopePerDecade: number }
+  >;
+}
+export interface FarmerType {
+  field: "lowland" | "upland";
+  variety: "sensitive" | "insensitive";
+  usual: string;
+  gamma: number;
+  calendarCe: number;
+  probabilistic: Skill;
+  broadcast: Skill;
+}
 export interface SiteBacktest {
+  readinessSkill: ReadinessSkill;
+  predictors: Record<PredictorSet, PredictorSkill>;
+  trends: Trends;
+  whoBenefits: FarmerType[];
   years: number[];
   onsets: Record<
     "chirps" | "era5",
@@ -84,7 +137,27 @@ export interface Backtest {
     issues: number[];
   };
   sites: Record<SiteId, SiteBacktest>;
-  pooled: { verification: Verification };
+  pooled: {
+    verification: Verification;
+    readinessSkill: {
+      cases: number;
+      ensembleVsStatic: PairedSkill;
+      analog10VsStatic: PairedSkill;
+      perfect15VsStatic: PairedSkill;
+      reliability: RelBin[];
+    };
+    predictors: Record<PredictorSet, PredictorSkill>;
+    whoBenefits: {
+      types: number;
+      probabilisticGain: number;
+      probabilisticSignificant: number;
+      probabilisticLoss: number;
+      broadcastGain: number;
+      broadcastSignificant: number;
+      broadcastLoss: number;
+      probabilisticBeatsBroadcast: number;
+    };
+  };
   sensitivity: {
     samples: number;
     forecastWinRate: Record<string, number>;

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  DEFAULT_CROP,
   DEFAULT_FARM,
   type FarmParams,
   runDecisions,
@@ -8,6 +9,7 @@ import {
   STRATEGIES,
   type StrategyId,
   summarize,
+  type Variety,
 } from "@monsoonsense/engine";
 import clsx from "clsx";
 import { RotateCcw } from "lucide-react";
@@ -24,6 +26,7 @@ import {
   Legend,
   Loading,
   PageHeader,
+  Segmented,
   SitePicker,
   Slider,
 } from "@/components/ui";
@@ -43,6 +46,7 @@ const NAMES: Record<StrategyId, TKey> = {
   climMedian: "sClim",
   hanConfirmed: "sHanConfirmed",
   forecast: "sForecast",
+  calendarForecast: "sCalForecast",
   forecastPerfect15: "sPerfect",
   hanHindsight: "sHindsight",
 };
@@ -56,8 +60,10 @@ interface Knobs {
   latePenalty: number;
   resowCost: number;
   threshold: number;
+  variety: Variety;
 }
 const DEFAULT_KNOBS: Knobs = {
+  variety: DEFAULT_CROP.variety,
   pStar: 0.5,
   percolation: DEFAULT_FARM.water.percolation,
   soak: DEFAULT_FARM.water.soak ?? 100,
@@ -117,6 +123,7 @@ function LabBody({
       },
       latePenalty: k.latePenalty,
       resowCost: k.resowCost,
+      crop: { ...DEFAULT_CROP, variety: k.variety },
     }),
     [k],
   );
@@ -313,6 +320,18 @@ function LabBody({
           }
         >
           <div className="space-y-5">
+            <div>
+              <p className="mb-2 text-fg-muted text-sm">{t("variety")}</p>
+              <Segmented
+                label={t("variety")}
+                value={k.variety}
+                onChange={(v) => set({ variety: v })}
+                options={[
+                  { value: "sensitive", label: t("varSensitive") },
+                  { value: "insensitive", label: t("varInsensitive") },
+                ]}
+              />
+            </div>
             <Slider
               label={t("pStar")}
               value={k.pStar}

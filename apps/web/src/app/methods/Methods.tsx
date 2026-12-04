@@ -20,12 +20,28 @@ const REFS: [string, string][] = [
     "https://doi.org/10.1007/s10584-024-03736-z",
   ],
   [
-    "Aitken et al. (2026). Blending AI weather models with evolving-expectations climatology for Indian monsoon onset. arXiv:2603.07893.",
+    "Aitken et al. (2026). Designing probabilistic AI monsoon forecasts to inform agricultural decision-making. arXiv:2603.07893.",
     "https://arxiv.org/abs/2603.07893",
   ],
   [
-    "Masiwal et al. (2026). Benchmarking AI weather models for local monsoon onset. arXiv:2602.03767.",
+    "Masiwal et al. (2026). Decision-oriented benchmarking to transform AI weather forecast access: application to the Indian monsoon. arXiv:2602.03767.",
     "https://arxiv.org/abs/2602.03767",
+  ],
+  [
+    "Aitken et al. (2026). Can we create a “race to the top” for weather forecasts to inform smallholder farmer decisions? arXiv:2610.00782.",
+    "https://arxiv.org/abs/2610.00782",
+  ],
+  [
+    "Montes C. et al. (2021). Interannual variability of monsoon onset and withdrawal in Bangladesh. Atmospheric Science Letters 22:e1069.",
+    "https://doi.org/10.1002/asl.1069",
+  ],
+  [
+    "NOAA PSL. Real-time OLR MJO Index (ROMI); NOAA CPC Oceanic Niño Index; HadISST Dipole Mode Index.",
+    "https://psl.noaa.gov/mjo/mjoindex/",
+  ],
+  [
+    "Sen P.K. (1968). Estimates of the regression coefficient based on Kendall’s tau. JASA 63:1379–1389.",
+    "https://doi.org/10.1080/01621459.1968.10480934",
   ],
   [
     "Allen R.G. et al. (1998). Crop evapotranspiration, FAO Irrigation and Drainage Paper 56.",
@@ -166,13 +182,28 @@ Ponded field:
               + 20 days)
             </li>
             <li>
-              Analog-ensemble forecast: sow on the first day the ensemble says
+              Forecast trigger: sow on the first day the readiness ensemble says
               P(field ready to transplant and establish | sow today) ≥ p*. The
               headline uses p* = 0.5 fixed in advance; a leave-one-year-out
               tuned p* is reported alongside.
             </li>
+            <li>
+              Usual date + forecast: keep the farmer&apos;s usual date, but wait
+              while P(ready) &lt; p*. The forecast acts as a brake, not a
+              trigger.
+            </li>
             <li>Bounds: perfect 15-day forecast; Han rule with hindsight</li>
           </ul>
+          <Eq>{`Stress day: no ponded water and soil deficit ≥ 20 mm
+Y = Yp · (1 − 0.25·f_veg) · (1 − 0.50·f_rep)
+Photoperiod-sensitive (BR11-type): reproductive stage 20 Sep – 25 Oct
+Short-duration: panicle initiation 35 d after transplanting, 30-d reproductive stage`}</Eq>
+          <p className="mt-3 text-fg-subtle text-xs leading-relaxed">
+            Season-long water stress follows the crop to 30 November, so
+            terminal drought counts. Maximum stage losses follow Bangladesh
+            rainfed-Aman reviews (vegetative 20–25 %, reproductive 28–50 %) and
+            are swept in the sensitivity analysis.
+          </p>
         </Card>
 
         <Card title="5 · Verification protocol">
@@ -202,6 +233,35 @@ Ponded field:
           </ul>
         </Card>
 
+        <Card title="7 · Readiness ensemble, climate drivers and farmer types">
+          <ul className="list-disc space-y-1.5 pl-5 text-fg-muted text-sm leading-relaxed">
+            <li>
+              Readiness ensemble: the field&apos;s observed water state today,
+              continued with the rain and ET0 of every other year (±3-day
+              shifts). Choosing the 10 nearest analog years by recent rain made
+              the probability overconfident, so it is kept only as a verified
+              comparison.
+            </li>
+            <li>
+              Climate drivers: the analog distance can add standardised ENSO
+              (ONI, Feb–Apr), IOD (DMI, March) and MJO (real-time ROMI, the day
+              before issue, from 1991), each known at issue time. Weights are
+              equal and fixed in advance; skill is tested against the rain-only
+              analog on identical cases.
+            </li>
+            <li>
+              Farmer types: field (lowland 150 mm bunds, upland 75 mm with 4
+              mm/day seepage) × variety × usual nursery date × risk aversion
+              (CRRA γ = 0, 1, 2). Value is a certainty-equivalent yield gain
+              over the farmer&apos;s own calendar, on held-out seasons.
+            </li>
+            <li>
+              Trends 1981–2025: Mann–Kendall test (tie-corrected) and Theil–Sen
+              slope per site.
+            </li>
+          </ul>
+        </Card>
+
         <Card title="6 · Data & provenance">
           <ul className="space-y-2 text-fg-muted text-sm leading-relaxed">
             <li>
@@ -220,7 +280,7 @@ Ponded field:
               domain).
             </li>
           </ul>
-          <Eq>{`npm run data        # fetch → validate → data/processed/sites/*.json
+          <Eq>{`npm run data        # fetch → validate → sites/*.json + indices.json
 npm run backtest    # → data/processed/backtest.json
 npm test && npm run build`}</Eq>
         </Card>
