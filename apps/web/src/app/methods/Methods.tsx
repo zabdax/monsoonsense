@@ -151,7 +151,7 @@ Ponded field:
             45 days. Transplanting happens on the first day in that window with
             ≥ 30 mm ponded water; otherwise the nursery is re-sown. Seven
             consecutive days without ponding in the 30 days after transplanting
-            is an establishment failure. Loss (kg/ha grain) = 50 × days after 31
+            is an establishment failure. Loss (kg/ha grain) = 50 × days after 25
             July + re-sowing cost + 25% of a 4.5 t/ha potential yield on
             failure. All of these are swept in the sensitivity analysis because
             Bangladesh-specific values are not published.
@@ -166,8 +166,10 @@ Ponded field:
               + 20 days)
             </li>
             <li>
-              Analog-ensemble forecast: sow when P(onset within 21 days) ≥ p*
-              (p* = 0.5, fixed in advance, not tuned)
+              Analog-ensemble forecast: sow on the first day the ensemble says
+              P(field ready to transplant and establish | sow today) ≥ p*. The
+              headline uses p* = 0.5 fixed in advance; a leave-one-year-out
+              tuned p* is reported alongside.
             </li>
             <li>Bounds: perfect 15-day forecast; Han rule with hindsight</li>
           </ul>
@@ -176,8 +178,9 @@ Ponded field:
         <Card title="5 · Verification protocol">
           <ul className="list-disc space-y-1.5 pl-5 text-fg-muted text-sm leading-relaxed">
             <li>
-              Issue dates 1 Jun – 13 Jul weekly; cases kept while onset has not
-              yet occurred.
+              Issue dates 1 Jun – 13 Jul weekly; a case is kept while the onset
+              is not yet confirmable (onset + LWS + 20 days still after the
+              issue date), which is exactly what a farmer would know.
             </li>
             <li>
               Categories: onset in week 1, 2, 3, 4 or later/never. RPS and Brier
@@ -185,7 +188,8 @@ Ponded field:
             </li>
             <li>
               References: static climatology and the evolving-expectations
-              climatology (KDE conditioned on no onset yet).
+              climatology (kernel density conditioned on the same “not yet
+              confirmable” information).
             </li>
             <li>
               Every fitted quantity (analogs, climatologies, medians) refit

@@ -161,14 +161,14 @@ const en = {
   boundNote: "Bounds use information no farmer has; they show the headroom.",
   readinessTitle: "Forecast readiness in the selected season",
   readinessBody:
-    "P(onset within the next 21 days, when seedlings will be ready). The nursery is sown the first day it crosses p*.",
+    "Probability that a nursery sown today will find a ponded field once seedlings are 21–45 days old, and that the crop then establishes. The nursery is sown the first day it crosses p*.",
   resetDefaults: "Reset",
   assumptionsNote:
     "No peer-reviewed Bangladesh values exist for several of these costs. They are swept, not asserted.",
 
   valTitle: "Validation",
   valBody:
-    "Leave-one-year-out hindcasts, 2–6 week issue dates in June–July, all four sites. Scores are proper; intervals come from resampling whole years.",
+    "Leave-one-year-out hindcasts issued weekly from 1 June to 13 July at all four sites, kept while the onset is not yet confirmable. Scores are proper; intervals come from resampling whole years.",
   rpssTitle: "Ranked probability skill of weekly onset forecasts",
   rpssBody:
     "Above 0 means better than the reference. Bars are 90% year-bootstrap intervals.",
@@ -345,14 +345,14 @@ const bn: Dict = {
     "সীমাগুলো এমন তথ্য ব্যবহার করে যা কৃষকের কাছে থাকে না; এগুলো উন্নতির সুযোগ দেখায়।",
   readinessTitle: "নির্বাচিত মৌসুমে পূর্বাভাসের প্রস্তুতি",
   readinessBody:
-    "পরের ২১ দিনে (চারা প্রস্তুত হওয়ার সময়) বর্ষা শুরুর সম্ভাবনা। যেদিন এটি p* পার হয়, সেদিন বীজতলা করা হয়।",
+    "আজ বীজতলা করলে চারার বয়স ২১–৪৫ দিনের মধ্যে জমিতে পানি জমবে এবং রোপণের পর ফসল টিকে যাবে, তার সম্ভাবনা। যেদিন এটি p* পার হয়, সেদিন বীজতলা করা হয়।",
   resetDefaults: "আগের মান",
   assumptionsNote:
     "এসব খরচের কয়েকটির জন্য বাংলাদেশের পিয়ার-রিভিউড মান নেই। তাই এগুলো একটি পরিসরে বদলে দেখা হয়, ধরে নেওয়া হয় না।",
 
   valTitle: "যাচাই",
   valBody:
-    "এক-বছর-বাদ অতীত-পরীক্ষা, জুন–জুলাইয়ের পূর্বাভাসের তারিখ, চারটি স্থান। স্কোরগুলো যথাযথ (proper); ব্যবধান পুরো বছর পুনঃনমুনায়ন করে।",
+    "এক-বছর-বাদ অতীত-পরীক্ষা: ১ জুন থেকে ১৩ জুলাই প্রতি সপ্তাহে, চারটি স্থানে, যতক্ষণ বর্ষা শুরু এখনো নিশ্চিত করা যায় না। স্কোরগুলো যথাযথ (proper); ব্যবধান পুরো বছর পুনঃনমুনায়ন করে।",
   rpssTitle: "সাপ্তাহিক বর্ষা-শুরুর পূর্বাভাসের র‍্যাংকড প্রোবাবিলিটি স্কিল",
   rpssBody: "০-এর বেশি = তুলনার চেয়ে ভালো। দাগগুলো ৯০% বছর-বুটস্ট্র্যাপ ব্যবধান।",
   vsStatic: "স্থির জলবায়ু-গড়ের তুলনায়",

@@ -69,7 +69,6 @@ export function BangladeshMap({
         const m = siteMeta(id);
         const on = selected === id;
         const name = lang === "bn" ? (m.nameBn ?? m.name) : m.name;
-        const right = id !== "barishal";
         return (
           // biome-ignore lint/a11y/noStaticElementInteractions: SVG <g> gets role="button" when interactive.
           <g
@@ -93,9 +92,9 @@ export function BangladeshMap({
               strokeWidth={2}
             />
             <text
-              x={right ? x + 14 : x - 14}
+              x={x + 14}
               y={y - 2}
-              textAnchor={right ? "start" : "end"}
+              textAnchor="start"
               className={clsx(
                 "text-[15px] font-semibold",
                 on ? "fill-fg" : "fill-fg-muted",
@@ -105,9 +104,9 @@ export function BangladeshMap({
             </text>
             {labels?.[id] && (
               <text
-                x={right ? x + 14 : x - 14}
+                x={x + 14}
                 y={y + 15}
-                textAnchor={right ? "start" : "end"}
+                textAnchor="start"
                 className="fill-rain-soft font-mono text-[12px]"
               >
                 {labels[id]}
