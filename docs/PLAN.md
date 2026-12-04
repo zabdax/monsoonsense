@@ -3,7 +3,7 @@
 > Forecast-informed, false-onset-aware, probabilistic agronomic monsoon onset and
 > planting-decision intelligence for rainfed Aman rice in Bangladesh.
 
-Status: **plan v1 · 4 Dec 2026** · Evidence base: [`research/RESEARCH_REPORT.md`](research/RESEARCH_REPORT.md)
+Status: **plan v1.1 · 5 Dec 2026** · Evidence base: [`research/RESEARCH_REPORT.md`](research/RESEARCH_REPORT.md) · Who does what: [`WORK_SPLIT.md`](WORK_SPLIT.md)
 
 ---
 
@@ -32,6 +32,22 @@ yield predictions; "+7–9% yield" without Han's caveats; that Bangladesh lacks 
 **Honest framing:** forecasts are skilful at ~1–15 days and near climatology beyond.
 Our value is *faster, risk-aware confirmation of a safe onset and quantified false-onset
 risk.* A modest or null result framed this way is still publishable.
+
+## 1b. Progress at 5 Dec 2026
+
+Built: a real-data pipeline (CHIRPS v2.0 via ClimateSERV; ERA5 rain and FAO-56 ET0 via Open-Meteo; 4 sites, 1981–2025).
+The engine covers Han Dynamic-2, the paddy water balance with soaking, the seamless analog ensemble, the
+evolving-expectations climatology, two-clock field readiness, and 7 decision strategies. The backtest runs
+leave-one-year-out with a year bootstrap and a 300-draw sensitivity analysis. The six-page EN/বাংলা dashboard is a static export.
+
+Results so far: the analog forecast beats evolving climatology by **RPSS +7.4 % [2.4, 12.5]**, and a perfect 15-day forecast would reach
++55 %. BSS for onset within 14 days is not significant (+0.3 %). 72 % of seasons have a false onset. The fixed 15 June nursery
+is the best or close to the best decision at every site, and the forecast trigger beats it in 28 % of sensitivity draws.
+Onset information is worth more for **quantifying risk** than for **planting earlier**.
+
+Changed from the plan above: an SVG map replaces MapLibre, analog continuation replaces k-NN/WGEN, and the archived
+CHIRPS3-GEFS forecasts are not yet integrated (task S-3). Open issues K-1…K-5 and the task split are in
+[`WORK_SPLIT.md`](WORK_SPLIT.md).
 
 ## 2. System architecture
 
@@ -101,6 +117,6 @@ risk.* A modest or null result framed this way is still publishable.
 
 ## 6. Open decisions for the team
 
-- Who presents the science (onset physics, ET0, water balance, verification)?
+- Who presents the science? Proposed: the Track S owner presents the method and the Track P owner drives the demo (see `WORK_SPLIT.md`).
 - Repo visibility: public now (needed for JOSS 6-month clock) vs private until the fest.
 - Names/affiliations for `CITATION.cff` and the paper author list; mentor co-author.

@@ -4,43 +4,69 @@
 
 > *We aren't simply predicting rainfall. We translate atmospheric and hydrological information into a decision about agricultural risk.*
 
-MONSOONSENSE builds on Han et al. (2024, *Climatic Change* 177:77), which defined site-specific agronomic monsoon onset rules for Barishal, Jashore, Rajshahi and Dinajpur from observed weather. We turn that rule into a forecasting and decision system and test it:
+MONSOONSENSE builds on Han et al. (2024, *Climatic Change* 177:77), which defined site-specific agronomic monsoon onset rules for Barishal, Jashore, Rajshahi and Dinajpur from observed weather. We turn that rule into a forecasting and decision system and test it on 45 years of satellite rainfall:
 
-1. **Probabilistic onset**: the joint probability that the monsoon has truly arrived *and* no damaging dry spell follows. It comes from ensemble traces that combine calibrated short-range forecasts with climatology.
-2. **Paddy water balance**: a daily ponding model (FAO-56 ET0, bunds, percolation) that tells whether the field can actually be transplanted.
-3. **Decision intelligence**: compares fixed-calendar, rainfall-threshold, agronomic-onset and forecast-informed strategies. Each is tested on past seasons using the forecasts that were actually issued at the time.
-4. **Honest verification**: reliability diagrams, proper scores, leave-one-year-out refitting, and a screen showing where the model fails.
+1. **Probabilistic onset**: a seamless analog ensemble. Each trace is observed rain up to the issue date, then the continuation of similar past years. Han's false-onset rule is applied to every trace.
+2. **Paddy water balance**: a daily ponding model (FAO-56 ET0, soil soaking, bunds, percolation) that tells whether the field can actually be transplanted.
+3. **Decision intelligence**: a two-clock model (nursery age × field ponding) compares fixed-calendar, rainfall-threshold, agronomic-onset and forecast-triggered strategies.
+4. **Honest verification**: proper scores against an evolving climatology, reliability diagrams, leave-one-year-out refitting and year-block bootstrap intervals.
+
+### Results so far (CHIRPS v2.0, 4 sites, 1981–2025)
+
+| | |
+|---|---|
+| Weekly-onset skill (RPSS) vs evolving climatology | **+7.4 %** [2.4, 12.5] |
+| Same, with a perfect 15-day forecast (headroom) | +55 % |
+| Seasons with at least one false onset | 72 % |
+| Forecast trigger beats a fixed 15 June nursery | 28 % of cost/parameter draws |
+
+The value of onset information lies in *quantifying risk*, not in planting earlier. Open issues and next steps are in [`docs/WORK_SPLIT.md`](docs/WORK_SPLIT.md).
 
 > ⚠️ Research software. Outputs are **not** official agricultural advisories. In Bangladesh, follow BMD / DAE / BAMIS guidance.
 
 ## Repository layout
 
 ```
-apps/web/            Next.js 16 dashboard (static export, runs fully offline)
-packages/engine/     Scientific core in TypeScript: onset, ET0, water balance, RNG, verification
-packages/pipeline/   (planned) Node data pipeline: CHIRPS v3, ERA5-Land ET0, CHIRPS3-GEFS, climate indices
+apps/web/            Next.js 16 dashboard (static export, runs fully offline, EN / বাংলা)
+packages/engine/     Scientific core in TypeScript: onset, ET0, water balance, analog forecast,
+                     climatology, decision model, verification
+packages/pipeline/   Node data pipeline (fetch CHIRPS + ERA5/ET0) and the backtest
+data/processed/      Per-site daily series and backtest.json (what the dashboard reads)
 docs/PLAN.md         Project plan: research claim, architecture, timeline, risks
+docs/WORK_SPLIT.md   Two-contributor task split, data contract, known issues
 docs/research/       Research report and source-cited notes
 docs/proposal/       Original MONSOONSENSE proposal
 ```
 
 ## Quick start
 
-Requires Node ≥ 22.12 (developed on Node 26).
+Requires Node ≥ 24 (the pipeline runs TypeScript directly with Node's type stripping).
 
 ```powershell
 npm install
-npm test          # engine unit tests (FAO-56 reference checks, onset rule, water balance, scores)
-npm run dev       # dashboard at http://localhost:3000
+npm test            # engine unit tests
+npm run dev         # dashboard at http://localhost:3000
+npm run build       # static site in apps/web/out
+```
+
+To regenerate the data (needs internet):
+
+```powershell
+npm run data        # fetch → validate → data/processed/sites/*.json
+npm run backtest    # → data/processed/backtest.json
 ```
 
 ## Tech stack
 
-Next.js 16 · React 19 · Tailwind CSS v4 · TypeScript · Vitest · Biome. Planned: shadcn/ui, Apache ECharts 6, MapLibre GL 6 with bundled PMTiles, Web Worker + Comlink, Playwright, next-intl (English / বাংলা).
+Next.js 16 (static export) · React 19 · Tailwind CSS v4 · Apache ECharts 6 · d3-geo · TypeScript · Vitest · Biome.
 
-## Data sources (planned; credited in-app)
+## Data sources (credited in-app)
 
-CHIRPS v3 and CHIRPS3-GEFS (UCSB Climate Hazards Center, CC BY 4.0) · ERA5 / ERA5-Land via Open-Meteo (CC BY 4.0) · NASA POWER · NOAA CPC/PSL climate indices · OpenStreetMap (ODbL).
+CHIRPS v2.0 daily (UCSB Climate Hazards Center, CC BY 4.0) via SERVIR ClimateSERV · ERA5 rainfall and FAO-56 ET0 (Copernicus, CC BY 4.0) via Open-Meteo · Natural Earth boundaries (public domain). Planned: CHIRPS3-GEFS / GEFSv12 archived forecasts.
+
+## Contributors
+
+Zubayer Hasan Shaad ([@zabdax](https://github.com/zabdax)) · Ashfaq Zarif ([@Zarif0101](https://github.com/Zarif0101)). See [`docs/WORK_SPLIT.md`](docs/WORK_SPLIT.md) for who owns what.
 
 ## Key reference
 
