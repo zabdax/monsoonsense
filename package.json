@@ -1,0 +1,27 @@
+{
+  "name": "monsoonsense",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Forecast-informed probabilistic agronomic monsoon onset and decision intelligence for rainfed Aman rice in Bangladesh.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w @monsoonsense/engine && npm run build -w web",
+    "test": "npm run test -w @monsoonsense/engine",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "biome check .",
+    "format": "biome format --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.2",
+    "typescript": "^5"
+  }
+}

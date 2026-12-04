@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+
+# builds
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# raw downloaded data (large; regenerate with the pipeline)
+data/raw/
+data/cache/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# logs
+*.log
+npm-debug.log*
+
+# test output
+coverage/
+playwright-report/
+test-results/
+
+# private brainstorming notes (not for the public repo)
+/Shibir re lal salam.md
+# original proposal (a copy lives in docs/proposal/)
+/MONSOONSENSE.pdf

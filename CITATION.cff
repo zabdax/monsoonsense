@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use MONSOONSENSE, please cite it as below."
+title: "MONSOONSENSE: forecast-informed probabilistic agronomic monsoon onset and planting-decision intelligence for rainfed Aman rice in Bangladesh"
+type: software
+authors:
+  - name: "The MONSOONSENSE Team"
+version: 0.1.0
+date-released: 2026-12-04
+license: MIT
+keywords:
+  - monsoon onset
+  - false onset
+  - probabilistic forecasting
+  - climate services
+  - rice
+  - Bangladesh
+references:
+  - type: article
+    title: "Agronomic monsoon onset definitions to support planting decisions for rainfed rice in Bangladesh"
+    authors:
+      - family-names: Han
+        given-names: E.
+      - family-names: Montes
+        given-names: C.
+      - family-names: Hussain
+        given-names: S. G.
+      - family-names: Krupnik
+        given-names: T. J.
+    journal: "Climatic Change"
+    volume: 177
+    issue: 77
+    year: 2024
+    doi: "10.1007/s10584-024-03736-z"

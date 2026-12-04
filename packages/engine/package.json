@@ -1,0 +1,27 @@
+{
+  "name": "@monsoonsense/engine",
+  "version": "0.1.0",
+  "description": "MONSOONSENSE scientific core: agronomic onset detection, FAO-56 ET0, paddy water balance, stochastic weather generation and forecast verification.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "^5"
+  }
+}
