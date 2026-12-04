@@ -3,7 +3,13 @@ message: "If you use MONSOONSENSE, please cite it as below."
 title: "MONSOONSENSE: forecast-informed probabilistic agronomic monsoon onset and planting-decision intelligence for rainfed Aman rice in Bangladesh"
 type: software
 authors:
-  - name: "The MONSOONSENSE Team"
+  - family-names: Shaad
+    given-names: Zubayer Hasan
+    alias: zabdax
+  - family-names: Zarif
+    given-names: Ashfaq
+    alias: Zarif0101
+    website: "https://github.com/Zarif0101"
 version: 0.1.0
 date-released: 2026-12-04
 license: MIT

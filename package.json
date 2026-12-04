@@ -4,6 +4,16 @@
   "private": true,
   "description": "Forecast-informed probabilistic agronomic monsoon onset and decision intelligence for rainfed Aman rice in Bangladesh.",
   "license": "MIT",
+  "contributors": [
+    {
+      "name": "Zubayer Hasan Shaad (zabdax)",
+      "url": "https://github.com/zabdax"
+    },
+    {
+      "name": "Ashfaq Zarif (Zarif0101)",
+      "url": "https://github.com/Zarif0101"
+    }
+  ],
   "type": "module",
   "workspaces": [
     "apps/*",

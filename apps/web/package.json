@@ -8,7 +8,7 @@
     "prebuild": "node scripts/sync-data.mjs",
     "build": "next build",
     "start": "npx --yes serve@14 out",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "map": "node scripts/make-map.mjs"
   },
   "dependencies": {
