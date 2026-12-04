@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "fetch": "node src/fetch.ts",
+    "indices": "node src/indices.ts",
     "backtest": "node src/backtest.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

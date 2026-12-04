@@ -25,7 +25,7 @@
   "scripts": {
     "dev": "npm run dev -w web",
     "build": "npm run build -w @monsoonsense/engine && npm run build -w web",
-    "data": "npm run build -w @monsoonsense/engine && npm run fetch -w @monsoonsense/pipeline",
+    "data": "npm run build -w @monsoonsense/engine && npm run fetch -w @monsoonsense/pipeline && npm run indices -w @monsoonsense/pipeline",
     "backtest": "npm run build -w @monsoonsense/engine && npm run backtest -w @monsoonsense/pipeline",
     "test": "npm run test -w @monsoonsense/engine",
     "typecheck": "npm run build -w @monsoonsense/engine && npm run typecheck --workspaces --if-present",
