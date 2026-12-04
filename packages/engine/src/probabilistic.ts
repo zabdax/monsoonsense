@@ -33,6 +33,14 @@ export interface AnalogOptions {
   jitter?: number;
   /** Days after the issue date copied from the truth: a perfect-forecast upper bound (default 0). */
   perfectLead?: number;
+  /**
+   * Optional large-scale predictors known on `day` (e.g. ENSO, IOD, MJO), already
+   * standardised. Return null when unknown. With covariates the analog distance
+   * becomes  d² = (d_rain / median d_rain)² + w · Σ Δz², so local rainfall and
+   * the climate drivers carry comparable weight (w = `covariateWeight`, default 1).
+   */
+  covariates?: (year: number, day: number) => readonly number[] | null;
+  covariateWeight?: number;
 }
 
 export interface Member {
@@ -87,13 +95,31 @@ export function chooseAnalogs(
   if (opts.k === undefined || opts.k >= library.length)
     return library.map((season) => ({ season, weight: 1 / library.length }));
   const window = opts.window ?? 30;
-  const ranked = library
-    .map((season) => ({
-      season,
-      d: recentDistance(target.rain, season.rain, known, window),
-    }))
-    .sort((x, y) => x.d - y.d)
-    .slice(0, Math.max(1, opts.k));
+  let scored = library.map((season) => ({
+    season,
+    d: recentDistance(target.rain, season.rain, known, window),
+  }));
+  const cov = opts.covariates;
+  const zt = cov?.(target.year, known - 1) ?? null;
+  if (cov && zt) {
+    const ds = scored.map((x) => x.d).sort((a, b) => a - b);
+    const scale = ds[ds.length >> 1] || 1;
+    const w = opts.covariateWeight ?? 1;
+    scored = scored.map(({ season, d }) => {
+      const za = cov(season.year, known - 1);
+      let c = 0;
+      if (za)
+        zt.forEach((z, i) => {
+          c += (z - (za[i] ?? z)) ** 2;
+        });
+      // An analog with unknown predictors is pushed to the back of the queue.
+      return {
+        season,
+        d: Math.sqrt((d / scale) ** 2 + w * (za ? c : 4 * zt.length)),
+      };
+    });
+  }
+  const ranked = scored.sort((x, y) => x.d - y.d).slice(0, Math.max(1, opts.k));
   const w = rankWeights(ranked.length);
   return ranked.map((r, j) => ({ season: r.season, weight: w[j] as number }));
 }

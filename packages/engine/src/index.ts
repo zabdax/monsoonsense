@@ -7,6 +7,8 @@ export * from "./probabilistic.js";
 export * from "./rng.js";
 export * from "./season.js";
 export * from "./sites.js";
+export * from "./trends.js";
 export type * from "./types.js";
+export * from "./value.js";
 export * from "./verification.js";
 export * from "./waterBalance.js";

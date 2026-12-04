@@ -21,9 +21,12 @@ export interface Season {
 }
 
 export const SEASON_START = "04-01";
-export const SEASON_END = "10-31";
-/** Days from 1 April to 31 October inclusive. */
-export const SEASON_LENGTH = 214;
+export const SEASON_END = "11-30";
+/**
+ * Days from 1 April to 30 November inclusive: long enough to follow a
+ * transplanted Aman crop through flowering and the October terminal-drought risk.
+ */
+export const SEASON_LENGTH = 244;
 
 const DAY = 86_400_000;
 const utc = (iso: string) => Date.parse(`${iso}T00:00:00Z`);

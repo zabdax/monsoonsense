@@ -61,6 +61,27 @@ export function computeReadiness(
   });
 }
 
+/**
+ * What actually happened for every possible sowing day in [from, to]: 1 if a
+ * nursery sown that day would be transplanted (field ponded while seedlings are
+ * 21–45 days old) and then establish without a damaging dry spell, else 0.
+ * This is the observed counterpart of `fieldReadinessSeries`, used to verify it.
+ */
+export function readinessOutcomes(
+  season: Season,
+  farm: FarmParams,
+  from: number,
+  to: number,
+): number[] {
+  const ponding = pondingFor(season, farm);
+  const out: number[] = [];
+  for (let t = from; t <= to; t++) {
+    const o = simulateSeason(t, farm, ponding);
+    out.push(o.resows === 0 && !o.failure && o.transplant !== null ? 1 : 0);
+  }
+  return out;
+}
+
 /** Leave-one-year-out median onset day for each season (fallback: overall median). */
 export function looClimMedians(
   seasons: readonly Season[],

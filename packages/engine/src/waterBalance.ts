@@ -5,8 +5,9 @@
  *
  * Defaults mirror the DSSAT setup in Han et al. (2024): 15 cm bunds,
  * 2 mm/day percolation, transplanting requires ≥ 30 mm ponded water.
- * This is a transparent screening model, not a crop-growth model; it does not
- * predict yield.
+ * This is a transparent screening model, not a crop-growth model. The
+ * decision model turns its daily stress signal (no ponding and a soil deficit)
+ * into a stage-weighted relative yield loss; see decision.ts.
  */
 export interface WaterBalanceParams {
   /** Bund height = maximum ponding depth, mm. */
@@ -43,6 +44,8 @@ export interface WaterBalanceStep {
   depth: number;
   overflow: number;
   irrigation: number;
+  /** Unfilled soil-water deficit at the end of the day, mm (0 while ponded). */
+  deficit: number;
 }
 
 /** Water state carried between days: ponded depth and unfilled soil-soaking deficit, mm. */
@@ -69,7 +72,8 @@ export function pondingStep(
   if (s.h === 0 && s.deficit > 0) {
     // Unsaturated soil: the day's net water goes into the soil deficit.
     s.deficit = Math.min(soakCap, s.deficit - (rain - et));
-    if (s.deficit >= 0) return { depth: 0, overflow: 0, irrigation: 0 };
+    if (s.deficit >= 0)
+      return { depth: 0, overflow: 0, irrigation: 0, deficit: s.deficit };
     next = -s.deficit; // surplus beyond saturation starts to pond
     s.deficit = 0;
   } else {
@@ -93,7 +97,7 @@ export function pondingStep(
   // A pond that drains below zero leaves the soil drying out again.
   if (s.h === 0 && soakCap > 0)
     s.deficit = Math.min(soakCap, Math.max(0, -next));
-  return { depth: s.h, overflow, irrigation };
+  return { depth: s.h, overflow, irrigation, deficit: s.deficit };
 }
 
 export function simulatePonding(

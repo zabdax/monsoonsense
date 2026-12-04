@@ -9,9 +9,23 @@
  *
  * After transplanting, a run of `dryStressDays` consecutive days with no ponded
  * water inside the establishment window counts as an establishment failure
- * (gap-filling / replanting). Losses are expressed in kg ha⁻¹ of grain so no
- * currency assumption is needed. Every number here is a swept assumption, not
- * a measured Bangladesh constant (see docs/research/RESEARCH_REPORT.md).
+ * (gap-filling / replanting).
+ *
+ * Season-long water stress: a "stress day" is a day with no ponded water and a
+ * soil deficit ≥ `crop.stressDeficit`. The fraction of stress days in the
+ * vegetative and reproductive stages reduces yield multiplicatively,
+ *   Y = Yp · (1 − vegLossMax·f_veg) · (1 − repLossMax·f_rep),
+ * with maximum losses taken from Bangladesh rainfed-Aman reviews (vegetative
+ * 20–25 %, reproductive 28–50 %). For photoperiod-sensitive varieties
+ * (BR11-type) the reproductive stage sits on fixed calendar dates, so late
+ * transplanting only shortens the vegetative stage; for short-duration,
+ * photoperiod-insensitive varieties every stage moves with the transplanting
+ * date, so early establishment lets the crop flower before the October
+ * terminal drought.
+ *
+ * Losses are in kg ha⁻¹ of grain so no currency assumption is needed. Every
+ * number here is a swept assumption, not a measured Bangladesh constant (see
+ * docs/research/RESEARCH_REPORT.md and docs/research/science-upgrade-2026-12.md).
  */
 import { scanOnset } from "./onset.js";
 import type { Season } from "./season.js";
@@ -21,8 +35,41 @@ import type { OnsetParams } from "./types.js";
 import type { WaterBalanceParams, WaterBalanceStep } from "./waterBalance.js";
 import { firstTransplantDay, simulatePonding } from "./waterBalance.js";
 
+export type Variety = "sensitive" | "insensitive";
+
+export interface CropParams {
+  /** Photoperiod-sensitive (BR11-type, fixed flowering window) or short-duration insensitive. */
+  variety: Variety;
+  /** Relative yield loss if every vegetative-stage day is a stress day. */
+  vegLossMax: number;
+  /** Relative yield loss if every reproductive-stage day is a stress day. */
+  repLossMax: number;
+  /** Soil deficit (mm) that, with no ponded water, makes a stress day. */
+  stressDeficit: number;
+  /** Insensitive variety: days from transplanting to panicle initiation. */
+  daysToPI: number;
+  /** Insensitive variety: length of the reproductive stage (PI → grain set), days. */
+  reproDays: number;
+  /** Sensitive variety: season day of panicle initiation. */
+  piDay: number;
+  /** Sensitive variety: season day the reproductive stage ends. */
+  reproEnd: number;
+}
+
+export const DEFAULT_CROP: CropParams = {
+  variety: "sensitive",
+  vegLossMax: 0.25,
+  repLossMax: 0.5,
+  stressDeficit: 20,
+  daysToPI: 35,
+  reproDays: 30,
+  piDay: seasonIndex("09-20"),
+  reproEnd: seasonIndex("10-25"),
+};
+
 export interface FarmParams {
   water: WaterBalanceParams;
+  crop: CropParams;
   minSeedlingAge: number;
   maxSeedlingAge: number;
   /** Last season day on which transplanting is still attempted. */
@@ -52,6 +99,7 @@ export const DEFAULT_FARM: FarmParams = {
     transplantThreshold: 30,
     soak: 100,
   },
+  crop: DEFAULT_CROP,
   minSeedlingAge: 21,
   maxSeedlingAge: 45,
   latestTransplant: seasonIndex("08-31"),
@@ -73,8 +121,59 @@ export interface SeasonOutcome {
   resows: number;
   failure: boolean;
   lateDays: number;
+  /** Fraction of vegetative / reproductive days that were water-stress days. */
+  vegStress: number;
+  repStress: number;
+  /** Yield lost to season-long water stress, kg/ha (part of `loss`). */
+  stressLoss: number;
   /** Total loss, kg/ha. */
   loss: number;
+}
+
+/** Stage windows [from, to) for a crop transplanted on day `t`. */
+export function cropStages(
+  t: number,
+  crop: CropParams,
+): { veg: [number, number]; rep: [number, number] } {
+  if (crop.variety === "insensitive") {
+    const pi = t + crop.daysToPI;
+    return { veg: [t, pi], rep: [pi, pi + crop.reproDays] };
+  }
+  return {
+    veg: [t, Math.max(t, crop.piDay)],
+    rep: [crop.piDay, crop.reproEnd],
+  };
+}
+
+function stressFraction(
+  ponding: readonly WaterBalanceStep[],
+  [from, to]: [number, number],
+  deficit: number,
+): number {
+  // Days beyond the record are treated as unstressed (the season ends 30 Nov).
+  if (to <= from) return 0;
+  let n = 0;
+  for (let d = from; d < to; d++) {
+    const s = ponding[d];
+    if (s && s.depth === 0 && s.deficit >= deficit) n++;
+  }
+  return n / (to - from);
+}
+
+/** Season-long water-stress yield loss for a crop transplanted on day `t`. */
+export function waterStressLoss(
+  t: number,
+  farm: FarmParams,
+  ponding: readonly WaterBalanceStep[],
+): { vegStress: number; repStress: number; loss: number } {
+  const st = cropStages(t, farm.crop);
+  const vegStress = stressFraction(ponding, st.veg, farm.crop.stressDeficit);
+  const repStress = stressFraction(ponding, st.rep, farm.crop.stressDeficit);
+  const rel =
+    1 -
+    (1 - farm.crop.vegLossMax * vegStress) *
+      (1 - farm.crop.repLossMax * repStress);
+  return { vegStress, repStress, loss: rel * farm.potentialYield };
 }
 
 export function simulateSeason(
@@ -100,16 +199,23 @@ export function simulateSeason(
         }
       }
       const lateDays = Math.max(0, t - farm.optimalBy);
+      const ws = waterStressLoss(t, farm, ponding);
       return {
         sow: s,
         transplant: t,
         resows,
         failure,
         lateDays,
-        loss:
+        vegStress: ws.vegStress,
+        repStress: ws.repStress,
+        stressLoss: ws.loss,
+        loss: Math.min(
+          farm.potentialYield + resows * farm.resowCost,
           lateDays * farm.latePenalty +
-          resows * farm.resowCost +
-          (failure ? farm.failureLoss * farm.potentialYield : 0),
+            resows * farm.resowCost +
+            (failure ? farm.failureLoss * farm.potentialYield : 0) +
+            ws.loss,
+        ),
       };
     }
     // Seedlings over-age (or the field never ponds in time): re-sow if it can still work.
@@ -121,6 +227,9 @@ export function simulateSeason(
         resows,
         failure: true,
         lateDays: Math.max(0, farm.latestTransplant - farm.optimalBy),
+        vegStress: 0,
+        repStress: 0,
+        stressLoss: 0,
         loss: farm.potentialYield + resows * farm.resowCost,
       };
     }
@@ -135,6 +244,7 @@ export type StrategyId =
   | "climMedian"
   | "hanConfirmed"
   | "forecast"
+  | "calendarForecast"
   | "forecastPerfect15"
   | "hanHindsight";
 
@@ -144,6 +254,7 @@ export const STRATEGIES: readonly StrategyId[] = [
   "climMedian",
   "hanConfirmed",
   "forecast",
+  "calendarForecast",
   "forecastPerfect15",
   "hanHindsight",
 ];
@@ -165,14 +276,17 @@ export interface StrategyInputs {
   fallbackDay?: number;
 }
 
-function firstAbove(
+/** First season day ≥ `notBefore` on which the series (indexed from `from`) reaches `pStar`. */
+export function firstAbove(
   series: readonly number[] | undefined,
   from: number,
   pStar: number,
+  notBefore = from,
 ): number | null {
   if (!series) return null;
-  const i = series.findIndex((p) => p >= pStar);
-  return i < 0 ? null : from + i;
+  for (let i = Math.max(0, notBefore - from); i < series.length; i++)
+    if ((series[i] as number) >= pStar) return from + i;
+  return null;
 }
 
 /** Nursery sowing day chosen by each strategy, using only the information that strategy is allowed. */
@@ -201,6 +315,15 @@ export function sowingDay(id: StrategyId, x: StrategyInputs): number {
     }
     case "forecast":
       return cap(firstAbove(x.readiness, x.readinessFrom ?? start, x.pStar));
+    case "calendarForecast": {
+      // The farmer's usual date, delayed while the forecast says the field
+      // is unlikely to be ready: the forecast as a "wait" signal, not a trigger.
+      const d0 = x.fixedDay ?? seasonIndex("06-15");
+      return cap(
+        firstAbove(x.readiness, x.readinessFrom ?? start, x.pStar, d0) ??
+          (x.readiness ? null : d0),
+      );
+    }
     case "forecastPerfect15":
       return cap(
         firstAbove(x.readinessPerfect, x.readinessFrom ?? start, x.pStar),
