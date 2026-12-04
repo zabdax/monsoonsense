@@ -20,7 +20,7 @@ const MAY15 = seasonIndex("05-15");
 
 /** A season with 0.5 mm/day background and a sustained 15 mm/day monsoon from `onset`. */
 function season(year: number, onset: number, falseAt?: number): Season {
-  const rain = Array.from({ length: SEASON_LENGTH }, (_, i) =>
+  const rain: number[] = Array.from({ length: SEASON_LENGTH }, (_, i) =>
     i >= onset ? 15 : 0.5,
   );
   if (falseAt !== undefined)
