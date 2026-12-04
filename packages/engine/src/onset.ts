@@ -1,13 +1,5 @@
 import type { DailyRecord, OnsetParams, OnsetResult } from "./types.js";
 
-/** Prefix sums so any window total is O(1). */
-function prefixSums(rain: readonly number[]): Float64Array {
-  const p = new Float64Array(rain.length + 1);
-  for (let i = 0; i < rain.length; i++)
-    p[i + 1] = (p[i] as number) + (rain[i] as number);
-  return p;
-}
-
 const windowSum = (p: Float64Array, start: number, len: number) =>
   (p[start + len] as number) - (p[start] as number);
 
@@ -23,32 +15,30 @@ export function indexOfMonthDay(
 }
 
 /**
- * Detect agronomic monsoon onset in a single season's daily series.
+ * Core scan for the agronomic onset rule on a plain rainfall array.
  *
- * The series should start before `params.searchStart` and run long enough to
- * cover the wet spell plus `checkWindow` days after it. Days near the end of
- * the series whose dry-spell window cannot be fully checked are not accepted
- * as onset (conservative: no onset rather than an unverified one).
+ * Returns the onset index (or null) starting the search at `start`. Every
+ * qualifying wet spell that is followed by a damaging dry spell is reported
+ * through `onFalse`. Wet spells whose dry-spell window runs past the end of the
+ * array are not accepted (conservative: no onset rather than an unverified one).
  */
-export function detectOnset(
-  series: readonly DailyRecord[],
+export function scanOnset(
+  rain: ArrayLike<number>,
+  start: number,
   params: OnsetParams,
-): OnsetResult {
-  const rain = series.map((d) => d.rain);
-  const p = prefixSums(rain);
-  const start = indexOfMonthDay(series, params.searchStart);
-  const falseOnsets: OnsetResult["falseOnsets"] = [];
-  if (start < 0) return { onsetIndex: null, onsetDate: null, falseOnsets };
-
+  onFalse?: (index: number, dryStart: number) => void,
+): number | null {
   const n = rain.length;
-  for (let i = start; i + params.lws <= n; i++) {
+  const p = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) p[i + 1] = (p[i] as number) + (rain[i] as number);
+  for (let i = Math.max(0, start); i + params.lws <= n; i++) {
     if ((rain[i] as number) < params.firstDayMin) continue;
     if (windowSum(p, i, params.lws) < params.aws) continue;
 
     // Wet spell qualifies. Check the following window for a damaging dry spell.
     const afterWet = i + params.lws;
     const checkEnd = afterWet + params.checkWindow; // exclusive
-    if (params.checkWindow > 0 && checkEnd > n) break; // cannot verify yet
+    if (params.checkWindow > 0 && checkEnd > n) return null; // cannot verify yet
 
     let dryStart = -1;
     for (let j = afterWet; j + params.lds <= checkEnd; j++) {
@@ -57,17 +47,41 @@ export function detectOnset(
         break;
       }
     }
-
-    if (dryStart === -1) {
-      return { onsetIndex: i, onsetDate: series[i]?.date ?? null, falseOnsets };
-    }
-    falseOnsets.push({
-      index: i,
-      date: series[i]?.date ?? "",
-      dryStartIndex: dryStart,
-    });
+    if (dryStart === -1) return i;
+    onFalse?.(i, dryStart);
   }
-  return { onsetIndex: null, onsetDate: null, falseOnsets };
+  return null;
+}
+
+/**
+ * Detect agronomic monsoon onset in a single season's daily series.
+ *
+ * The series should start before `params.searchStart` and run long enough to
+ * cover the wet spell plus `checkWindow` days after it.
+ */
+export function detectOnset(
+  series: readonly DailyRecord[],
+  params: OnsetParams,
+): OnsetResult {
+  const start = indexOfMonthDay(series, params.searchStart);
+  const falseOnsets: OnsetResult["falseOnsets"] = [];
+  if (start < 0) return { onsetIndex: null, onsetDate: null, falseOnsets };
+  const onsetIndex = scanOnset(
+    series.map((d) => d.rain),
+    start,
+    params,
+    (index, dryStartIndex) =>
+      falseOnsets.push({
+        index,
+        date: series[index]?.date ?? "",
+        dryStartIndex,
+      }),
+  );
+  return {
+    onsetIndex,
+    onsetDate: onsetIndex === null ? null : (series[onsetIndex]?.date ?? null),
+    falseOnsets,
+  };
 }
 
 /** Day-of-year (1-based) of an ISO date. */

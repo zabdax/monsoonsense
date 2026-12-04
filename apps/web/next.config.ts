@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 // client-side, so it works offline from a local static server and on Vercel.
 const nextConfig: NextConfig = {
   output: "export",
+  // Emit observatory/index.html etc. so any static server (even python -m http.server) works offline.
+  trailingSlash: true,
   images: { unoptimized: true },
   transpilePackages: ["@monsoonsense/engine"],
   turbopack: {

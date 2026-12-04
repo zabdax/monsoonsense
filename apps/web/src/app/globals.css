@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --font-sans:
+    var(--font-geist-sans), var(--font-bengali), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Surfaces: deep monsoon-night ink */
+  --color-ink-950: #060a13;
+  --color-ink-900: #0a1020;
+  --color-ink-850: #0e1526;
+  --color-ink-800: #131c31;
+  --color-ink-700: #1c2742;
+  --color-ink-600: #2a3758;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Text */
+  --color-fg: #e8eefb;
+  --color-fg-muted: #9aa8c4;
+  --color-fg-subtle: #6b7a99;
+
+  /* Brand + data roles (validated dark palette, see dataviz check in docs) */
+  --color-rain: #338ced;
+  --color-rain-soft: #84b9f3;
+  --color-aqua: #00a888;
+  --color-dry: #e76624;
+  --color-sun: #d28e05;
+  --color-risk: #eb6263;
+  --color-good: #0aac23;
+
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-ink-950);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+  background:
+    radial-gradient(
+      1200px 600px at 85% -10%,
+      rgb(51 140 237 / 0.14),
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 500px at -10% 10%,
+      rgb(0 168 136 / 0.1),
+      transparent 60%
+    ),
+    var(--color-ink-950);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}
+
+:lang(bn) body,
+html[lang="bn"] body {
+  line-height: 1.65;
+}
+
+::selection {
+  background: rgb(51 140 237 / 0.35);
+}
+
+/* Range input styled once for every slider */
+input[type="range"] {
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-ink-600);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-fg);
+  border: 3px solid var(--color-rain);
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-fg);
+  border: 3px solid var(--color-rain);
+  cursor: pointer;
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--color-rain);
+  outline-offset: 4px;
+}
+
+/* Falling-rain hero texture (decorative, disabled for reduced motion) */
+.rain-field {
+  background-image: repeating-linear-gradient(
+    105deg,
+    transparent 0 14px,
+    rgb(132 185 243 / 0.07) 14px 15px
+  );
+  background-size: 200% 200%;
+  animation: rainfall 6s linear infinite;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+@keyframes rainfall {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -120px 400px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rain-field {
+    animation: none;
+  }
+  * {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every animation. */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every transition. */
+    transition-duration: 0.01ms !important;
+  }
 }

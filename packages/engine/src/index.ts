@@ -1,6 +1,11 @@
+export * from "./backtest.js";
+export * from "./climatology.js";
+export * from "./decision.js";
 export * from "./et0.js";
 export * from "./onset.js";
+export * from "./probabilistic.js";
 export * from "./rng.js";
+export * from "./season.js";
 export * from "./sites.js";
 export type * from "./types.js";
 export * from "./verification.js";

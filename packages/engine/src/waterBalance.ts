@@ -22,6 +22,13 @@ export interface WaterBalanceParams {
   /** Optional supplementary irrigation: top up to this depth when below `irrigateBelow`. */
   irrigateTo?: number;
   irrigateBelow?: number;
+  /**
+   * Pre-puddling soil soaking requirement, mm. Rain must first refill this
+   * soil-water deficit before any water can pond; while the field is dry,
+   * evapotranspiration re-opens the deficit (up to this cap). Omit or 0 to
+   * start ponding immediately, as in the plain bucket.
+   */
+  soak?: number;
 }
 
 export const HAN2024_WATER: WaterBalanceParams = {
@@ -38,36 +45,64 @@ export interface WaterBalanceStep {
   irrigation: number;
 }
 
+/** Water state carried between days: ponded depth and unfilled soil-soaking deficit, mm. */
+export interface PondState {
+  h: number;
+  deficit: number;
+}
+
+export const initialPondState = (params: WaterBalanceParams): PondState => ({
+  h: params.initial,
+  deficit: params.initial > 0 ? 0 : (params.soak ?? 0),
+});
+
+/** Advance the bucket by one day, mutating `s`. Returns that day's step. */
+export function pondingStep(
+  s: PondState,
+  rain: number,
+  et0: number,
+  params: WaterBalanceParams,
+): WaterBalanceStep {
+  const soakCap = params.soak ?? 0;
+  const et = et0 * params.kc;
+  let next: number;
+  if (s.h === 0 && s.deficit > 0) {
+    // Unsaturated soil: the day's net water goes into the soil deficit.
+    s.deficit = Math.min(soakCap, s.deficit - (rain - et));
+    if (s.deficit >= 0) return { depth: 0, overflow: 0, irrigation: 0 };
+    next = -s.deficit; // surplus beyond saturation starts to pond
+    s.deficit = 0;
+  } else {
+    next = s.h + rain - et - (s.h > 0 ? params.percolation : 0);
+  }
+  let irrigation = 0;
+  if (
+    params.irrigateBelow !== undefined &&
+    params.irrigateTo !== undefined &&
+    next < params.irrigateBelow
+  ) {
+    irrigation = params.irrigateTo - Math.max(0, next);
+    next = params.irrigateTo;
+  }
+  let overflow = 0;
+  if (next > params.bund) {
+    overflow = next - params.bund;
+    next = params.bund;
+  }
+  s.h = Math.max(0, next);
+  // A pond that drains below zero leaves the soil drying out again.
+  if (s.h === 0 && soakCap > 0)
+    s.deficit = Math.min(soakCap, Math.max(0, -next));
+  return { depth: s.h, overflow, irrigation };
+}
+
 export function simulatePonding(
   rain: readonly number[],
   et0: readonly number[],
   params: WaterBalanceParams,
 ): WaterBalanceStep[] {
-  const out: WaterBalanceStep[] = [];
-  let h = params.initial;
-  for (let t = 0; t < rain.length; t++) {
-    const p = rain[t] ?? 0;
-    const et = (et0[t] ?? 0) * params.kc;
-    const perc = h > 0 ? params.percolation : 0;
-    let next = h + p - et - perc;
-    let irrigation = 0;
-    if (
-      params.irrigateBelow !== undefined &&
-      params.irrigateTo !== undefined &&
-      next < params.irrigateBelow
-    ) {
-      irrigation = params.irrigateTo - Math.max(0, next);
-      next = params.irrigateTo;
-    }
-    let overflow = 0;
-    if (next > params.bund) {
-      overflow = next - params.bund;
-      next = params.bund;
-    }
-    h = Math.max(0, next);
-    out.push({ depth: h, overflow, irrigation });
-  }
-  return out;
+  const s = initialPondState(params);
+  return rain.map((p, t) => pondingStep(s, p, et0[t] ?? 0, params));
 }
 
 /**

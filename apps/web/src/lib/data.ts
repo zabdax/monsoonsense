@@ -1,0 +1,172 @@
+"use client";
+
+import {
+  HAN2024_PARAMS,
+  type OnsetParams,
+  type Season,
+  SITES,
+  seasonDate,
+  toSeasons,
+} from "@monsoonsense/engine";
+import { useEffect, useState } from "react";
+
+export type SiteId = "barishal" | "jashore" | "rajshahi" | "dinajpur";
+export const SITE_IDS = SITES.map((s) => s.id) as SiteId[];
+export const siteMeta = (id: SiteId) =>
+  SITES.find((s) => s.id === id) as (typeof SITES)[number];
+export const onsetParams = (id: SiteId) => HAN2024_PARAMS[id] as OnsetParams;
+
+export interface SiteData {
+  id: SiteId;
+  start: string;
+  seasons: Season[];
+  seasonsEra5: Season[];
+  provenance: Record<string, unknown>;
+}
+
+interface Skill {
+  value: number;
+  lo: number;
+  hi: number;
+}
+export type Method = "static" | "evolving" | "analog" | "perfect15";
+export interface Verification {
+  cases: number;
+  meanRps: Record<Method, number>;
+  rpss: Record<
+    "analog" | "perfect15" | "evolving",
+    { vsStatic: Skill; vsEvolving: Skill | null }
+  >;
+  brier14: Record<Method, number>;
+  bss14: Record<
+    "analog" | "perfect15" | "evolving",
+    { vsStatic: Skill; vsEvolving: Skill | null }
+  >;
+  reliability: Record<
+    Method,
+    {
+      meanForecast: number | null;
+      observedFrequency: number | null;
+      count: number;
+    }[]
+  >;
+}
+export interface DecisionSummary {
+  meanLoss: number;
+  cvar10: number;
+  failureRate: number;
+  resowRate: number;
+  meanTransplant: number | null;
+  meanSow: number;
+  vsFixed: { mean: number; lo: number; hi: number };
+}
+export interface SiteBacktest {
+  years: number[];
+  onsets: Record<
+    "chirps" | "era5",
+    { han: number | null; threshold: number | null; falseOnsets: number[] }[]
+  >;
+  wetDayFraction: { chirps: number; era5: number };
+  readiness: { year: number; analog: number[]; perfect15: number[] }[];
+  climMedianLoo: number[];
+  verification: Verification;
+  decisions: Record<string, DecisionSummary>;
+  pStarSweep: { pStar: number; forecast: number; forecastPerfect15: number }[];
+}
+export interface Backtest {
+  generated: string;
+  config: {
+    analog: { k: number; jitter: number; window: number };
+    readinessFrom: number;
+    readinessTo: number;
+    lead: number;
+    pStar: number;
+    issues: number[];
+  };
+  sites: Record<SiteId, SiteBacktest>;
+  pooled: { verification: Verification };
+  sensitivity: {
+    samples: number;
+    forecastWinRate: Record<string, number>;
+    forecastLooWinRate: Record<string, number>;
+    byYieldDeclineDate: {
+      from: string;
+      to: string;
+      n: number;
+      forecastLooBeatsFixed: number;
+      medianLossReduction: number;
+    }[];
+    lossReductionVsFixed: { p10: number; median: number; p90: number };
+  };
+}
+
+const cache = new Map<string, Promise<unknown>>();
+function load<T>(url: string): Promise<T> {
+  let p = cache.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => {
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      return r.json();
+    });
+    cache.set(url, p);
+  }
+  return p as Promise<T>;
+}
+
+function useAsync<T>(fn: () => Promise<T>, key: string) {
+  const [state, setState] = useState<{ data?: T; error?: string }>({});
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` identifies the request.
+  useEffect(() => {
+    let live = true;
+    setState({});
+    fn().then(
+      (data) => live && setState({ data }),
+      (e: unknown) => live && setState({ error: String(e) }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return state;
+}
+
+export const useBacktest = () =>
+  useAsync(() => load<Backtest>("/data/backtest.json"), "backtest");
+
+interface SiteFile {
+  id: SiteId;
+  start: string;
+  rainChirps: number[];
+  rainEra5: number[];
+  et0: number[];
+  provenance: Record<string, unknown>;
+}
+
+export function useSite(id: SiteId) {
+  return useAsync(
+    () =>
+      load<SiteFile>(`/data/sites/${id}.json`).then(
+        (f): SiteData => ({
+          id: f.id,
+          start: f.start,
+          seasons: toSeasons({
+            id: f.id,
+            start: f.start,
+            rain: f.rainChirps,
+            et0: f.et0,
+          }),
+          seasonsEra5: toSeasons({
+            id: f.id,
+            start: f.start,
+            rain: f.rainEra5,
+            et0: f.et0,
+          }),
+          provenance: f.provenance,
+        }),
+      ),
+    `site-${id}`,
+  );
+}
+
+/** ISO date for a season day, in a fixed non-leap reference year (for axis labels). */
+export const dayIso = (index: number, year = 2001) => seasonDate(year, index);

@@ -35,6 +35,10 @@ playwright-report/
 test-results/
 
 # private brainstorming notes (not for the public repo)
-/Shibir re lal salam.md
+/Shibir re lal salam*.md
 # original proposal (a copy lives in docs/proposal/)
 /MONSOONSENSE.pdf
+/Monsoon.pdf
+
+# generated copy of data/processed (see apps/web/scripts/sync-data.mjs)
+apps/web/public/data/

@@ -1,0 +1,531 @@
+"use client";
+
+import {
+  DEFAULT_FARM,
+  type FarmParams,
+  runDecisions,
+  type Season,
+  STRATEGIES,
+  type StrategyId,
+  summarize,
+} from "@monsoonsense/engine";
+import clsx from "clsx";
+import { RotateCcw } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  axisStyle,
+  C,
+  type ChartOption,
+  EChart,
+  tooltipStyle,
+} from "@/components/EChart";
+import {
+  Card,
+  Legend,
+  Loading,
+  PageHeader,
+  SitePicker,
+  Slider,
+} from "@/components/ui";
+import {
+  type Backtest,
+  dayIso,
+  onsetParams,
+  type SiteId,
+  useBacktest,
+  useSite,
+} from "@/lib/data";
+import { type TKey, useLang } from "@/lib/i18n";
+
+const NAMES: Record<StrategyId, TKey> = {
+  fixed: "sFixed",
+  threshold: "sThreshold",
+  climMedian: "sClim",
+  hanConfirmed: "sHanConfirmed",
+  forecast: "sForecast",
+  forecastPerfect15: "sPerfect",
+  hanHindsight: "sHindsight",
+};
+const ORDER = [...STRATEGIES];
+const BOUND: StrategyId[] = ["forecastPerfect15", "hanHindsight"];
+
+interface Knobs {
+  pStar: number;
+  percolation: number;
+  soak: number;
+  latePenalty: number;
+  resowCost: number;
+  threshold: number;
+}
+const DEFAULT_KNOBS: Knobs = {
+  pStar: 0.5,
+  percolation: DEFAULT_FARM.water.percolation,
+  soak: DEFAULT_FARM.water.soak ?? 100,
+  latePenalty: DEFAULT_FARM.latePenalty,
+  resowCost: DEFAULT_FARM.resowCost,
+  threshold: DEFAULT_FARM.water.transplantThreshold,
+};
+
+export function DecisionLab() {
+  const { t } = useLang();
+  const [site, setSite] = useState<SiteId>("rajshahi");
+  const s = useSite(site);
+  const b = useBacktest();
+  return (
+    <div>
+      <PageHeader
+        eyebrow="03 · Decision lab"
+        title={t("dlTitle")}
+        body={t("dlBody")}
+      />
+      <div className="mb-6">
+        <SitePicker value={site} onChange={setSite} />
+      </div>
+      {!s.data || !b.data ? (
+        <Loading error={s.error ?? b.error} />
+      ) : (
+        <LabBody seasons={s.data.seasons} site={site} backtest={b.data} />
+      )}
+    </div>
+  );
+}
+
+function LabBody({
+  seasons,
+  site,
+  backtest,
+}: {
+  seasons: Season[];
+  site: SiteId;
+  backtest: Backtest;
+}) {
+  const { t, num, date } = useLang();
+  const [k, setK] = useState<Knobs>(DEFAULT_KNOBS);
+  const [year, setYear] = useState(2019);
+  const set = (p: Partial<Knobs>) => setK((o) => ({ ...o, ...p }));
+  const bt = backtest.sites[site];
+  const from = backtest.config.readinessFrom;
+
+  const farm: FarmParams = useMemo(
+    () => ({
+      ...DEFAULT_FARM,
+      water: {
+        ...DEFAULT_FARM.water,
+        percolation: k.percolation,
+        soak: k.soak,
+        transplantThreshold: k.threshold,
+      },
+      latePenalty: k.latePenalty,
+      resowCost: k.resowCost,
+    }),
+    [k],
+  );
+  const outcomes = useMemo(
+    () =>
+      runDecisions(
+        seasons,
+        onsetParams(site),
+        farm,
+        bt.readiness,
+        from,
+        k.pStar,
+        bt.climMedianLoo,
+      ),
+    [seasons, site, farm, bt, from, k.pStar],
+  );
+  const summary = useMemo(
+    () =>
+      Object.fromEntries(
+        STRATEGIES.map((id) => [id, summarize(outcomes[id])]),
+      ) as Record<StrategyId, ReturnType<typeof summarize>>,
+    [outcomes],
+  );
+
+  const lossOption: ChartOption = useMemo(
+    () => ({
+      grid: { left: 210, right: 40, top: 10, bottom: 34 },
+      tooltip: {
+        ...tooltipStyle,
+        trigger: "axis",
+        axisPointer: {
+          type: "shadow",
+          shadowStyle: { color: "rgba(255,255,255,0.03)" },
+        },
+        formatter: (
+          ps: { name: string; seriesName: string; value: number }[],
+        ) =>
+          `${ps[0]?.name ?? ""}<br/>${ps.map((p) => `${p.seriesName}: <b>${num(p.value)} ${t("kgha")}</b>`).join("<br/>")}`,
+      },
+      xAxis: {
+        type: "value",
+        name: t("kgha"),
+        nameLocation: "middle",
+        nameGap: 24,
+        ...axisStyle,
+      },
+      yAxis: {
+        type: "category",
+        inverse: true,
+        data: ORDER.map((id) => t(NAMES[id])),
+        ...axisStyle,
+        axisLabel: { ...axisStyle.axisLabel, color: C.text, fontSize: 12 },
+      },
+      series: [
+        {
+          name: t("meanLoss"),
+          type: "bar",
+          barWidth: 16,
+          data: ORDER.map((id) => ({
+            value: Math.round(summary[id].meanLoss),
+            itemStyle: {
+              color: BOUND.includes(id)
+                ? "rgba(154,168,196,0.35)"
+                : id === "forecast"
+                  ? C.aqua
+                  : C.rain,
+              borderRadius: [0, 4, 4, 0],
+            },
+          })),
+          label: {
+            show: true,
+            position: "right",
+            color: C.text,
+            fontSize: 11,
+            formatter: (p: { value: number }) => num(p.value),
+          },
+        },
+        {
+          name: t("cvar"),
+          type: "scatter",
+          symbol: "diamond",
+          symbolSize: 11,
+          itemStyle: { color: C.dry, borderColor: C.surface, borderWidth: 2 },
+          data: ORDER.map((id) => Math.round(summary[id].cvar10)),
+        },
+      ],
+    }),
+    [summary, t, num],
+  );
+
+  const yr =
+    bt.readiness.find((r) => r.year === year) ??
+    bt.readiness[bt.readiness.length - 1];
+  const yi = seasons.findIndex((s) => s.year === yr?.year);
+  const readinessOption: ChartOption = useMemo(() => {
+    const xs = (yr?.analog ?? []).map((_, i) => from + i);
+    const sowMarks = (
+      ["forecast", "fixed", "hanConfirmed"] as StrategyId[]
+    ).map((id, j) => {
+      const o = outcomes[id][yi];
+      return {
+        xAxis: o?.sow ?? 0,
+        lineStyle: {
+          color: [C.aqua, C.rain, C.sun][j],
+          width: 1.5,
+          type: j === 0 ? "solid" : "dotted",
+        },
+        label: {
+          formatter: t(NAMES[id]),
+          color: [C.aqua, C.rainSoft, C.sun][j],
+          position: "insideEndTop",
+          fontSize: 10,
+        },
+      };
+    });
+    return {
+      grid: { left: 44, right: 16, top: 24, bottom: 30 },
+      tooltip: {
+        ...tooltipStyle,
+        trigger: "axis",
+        formatter: (ps: { seriesName: string; value: [number, number] }[]) =>
+          `${date(dayIso(ps[0]?.value[0] ?? from, yr?.year))}<br/>${ps.map((p) => `${p.seriesName}: <b>${num(p.value[1] * 100)}%</b>`).join("<br/>")}`,
+      },
+      xAxis: {
+        type: "value",
+        min: from,
+        max: Math.max(from + 1, (xs[xs.length - 1] ?? from) + 25),
+        ...axisStyle,
+        splitLine: { show: false },
+        axisLabel: {
+          ...axisStyle.axisLabel,
+          formatter: (v: number) => date(dayIso(v)),
+        },
+      },
+      yAxis: {
+        type: "value",
+        min: 0,
+        max: 1,
+        ...axisStyle,
+        axisLabel: {
+          ...axisStyle.axisLabel,
+          formatter: (v: number) => `${v * 100}%`,
+        },
+      },
+      series: [
+        {
+          name: t("mAnalog"),
+          type: "line",
+          showSymbol: false,
+          data: (yr?.analog ?? []).map((p, i) => [xs[i], p]),
+          lineStyle: { color: C.aqua, width: 2 },
+          markLine: {
+            symbol: "none",
+            silent: true,
+            data: [
+              {
+                yAxis: k.pStar,
+                lineStyle: { color: C.muted, type: "dashed" },
+                label: { formatter: "p*", color: C.muted },
+              },
+              ...sowMarks,
+            ],
+          },
+        },
+        {
+          name: t("mPerfect"),
+          type: "line",
+          showSymbol: false,
+          data: (yr?.perfect15 ?? []).map((p, i) => [xs[i], p]),
+          lineStyle: { color: C.neutral, width: 1.5, type: "dashed" },
+        },
+      ],
+    };
+  }, [yr, yi, from, outcomes, k.pStar, t, num, date]);
+
+  const maxLoss = Math.max(
+    1,
+    ...STRATEGIES.flatMap((id) => outcomes[id].map((o) => o.loss)),
+  );
+
+  return (
+    <div className="grid gap-6 xl:grid-cols-[300px_1fr]">
+      <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
+        <Card
+          title={t("assumptions")}
+          action={
+            <button
+              type="button"
+              onClick={() => setK(DEFAULT_KNOBS)}
+              className="flex items-center gap-1 rounded-md px-2 py-1 text-fg-muted text-xs hover:text-fg"
+            >
+              <RotateCcw className="size-3.5" /> {t("resetDefaults")}
+            </button>
+          }
+        >
+          <div className="space-y-5">
+            <Slider
+              label={t("pStar")}
+              value={k.pStar}
+              min={0.1}
+              max={0.9}
+              step={0.05}
+              onChange={(v) => set({ pStar: v })}
+              display={num(k.pStar, 2)}
+            />
+            <Slider
+              label={t("percolation")}
+              value={k.percolation}
+              min={0.5}
+              max={6}
+              step={0.5}
+              onChange={(v) => set({ percolation: v })}
+              display={num(k.percolation, 1)}
+            />
+            <Slider
+              label={t("soak")}
+              value={k.soak}
+              min={0}
+              max={250}
+              step={10}
+              onChange={(v) => set({ soak: v })}
+              display={num(k.soak)}
+            />
+            <Slider
+              label={t("threshold")}
+              value={k.threshold}
+              min={10}
+              max={60}
+              step={5}
+              onChange={(v) => set({ threshold: v })}
+              display={num(k.threshold)}
+            />
+            <Slider
+              label={t("latePenalty")}
+              value={k.latePenalty}
+              min={20}
+              max={110}
+              step={5}
+              onChange={(v) => set({ latePenalty: v })}
+              display={num(k.latePenalty)}
+            />
+            <Slider
+              label={t("resowCost")}
+              value={k.resowCost}
+              min={0}
+              max={500}
+              step={25}
+              onChange={(v) => set({ resowCost: v })}
+              display={num(k.resowCost)}
+            />
+          </div>
+          <p className="mt-5 text-[11px] text-fg-subtle leading-relaxed">
+            {t("assumptionsNote")} {t("modelNote")}
+          </p>
+        </Card>
+      </aside>
+
+      <div className="min-w-0 space-y-6">
+        <div className="rounded-2xl border border-sun/30 bg-sun/[0.06] p-5">
+          <p className="font-medium text-sm text-sun">{t("findingTitle")}</p>
+          <p className="mt-1 text-fg-muted text-sm leading-relaxed">
+            {t("findingBody")}
+          </p>
+        </div>
+        <Card
+          title={t("lossChart")}
+          subtitle={t("boundNote")}
+          action={
+            <Legend
+              items={[
+                { color: C.rain, label: t("meanLoss") },
+                { color: C.aqua, label: t("sForecast") },
+                { color: C.dry, label: `◆ ${t("cvar")}` },
+              ]}
+            />
+          }
+        >
+          <EChart option={lossOption} height={320} ariaLabel={t("lossChart")} />
+        </Card>
+
+        <Card title={t("strategy")}>
+          <div className="-mx-2 overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr className="text-left text-fg-subtle text-xs">
+                  <th className="px-2 py-2 font-medium">{t("strategy")}</th>
+                  <th className="px-2 py-2 text-right font-medium">
+                    {t("meanLoss")}
+                  </th>
+                  <th className="px-2 py-2 text-right font-medium">CVaR 10%</th>
+                  <th className="px-2 py-2 text-right font-medium">
+                    {t("failure")}
+                  </th>
+                  <th className="px-2 py-2 text-right font-medium">
+                    {t("resow")}
+                  </th>
+                  <th className="px-2 py-2 text-right font-medium">
+                    {t("transplantDate")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {ORDER.map((id) => {
+                  const s = summary[id];
+                  return (
+                    <tr
+                      key={id}
+                      className={clsx(
+                        "border-white/[0.05] border-t",
+                        BOUND.includes(id) && "text-fg-subtle",
+                        id === "forecast" && "bg-aqua/[0.06]",
+                      )}
+                    >
+                      <td className="px-2 py-2.5">{t(NAMES[id])}</td>
+                      <td className="px-2 py-2.5 text-right font-mono tabular-nums">
+                        {num(s.meanLoss)}
+                      </td>
+                      <td className="px-2 py-2.5 text-right font-mono tabular-nums">
+                        {num(s.cvar10)}
+                      </td>
+                      <td className="px-2 py-2.5 text-right font-mono tabular-nums">
+                        {num(s.failureRate * 100)}%
+                      </td>
+                      <td className="px-2 py-2.5 text-right font-mono tabular-nums">
+                        {num(s.resowRate * 100)}%
+                      </td>
+                      <td className="px-2 py-2.5 text-right font-mono tabular-nums">
+                        {s.meanTransplant !== null
+                          ? date(dayIso(Math.round(s.meanTransplant)))
+                          : "—"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        <Card
+          title={t("seasonGrid")}
+          subtitle={`${seasons[0]?.year}–${seasons[seasons.length - 1]?.year} · ${t("kgha")}`}
+        >
+          <div className="overflow-x-auto">
+            <div className="min-w-[720px] space-y-1">
+              {ORDER.map((id) => (
+                <div key={id} className="flex items-center gap-2">
+                  <div className="w-44 shrink-0 truncate text-fg-muted text-xs">
+                    {t(NAMES[id])}
+                  </div>
+                  <div className="flex flex-1 gap-[2px]">
+                    {outcomes[id].map((o, i) => {
+                      const v = o.loss / maxLoss;
+                      const yrI = seasons[i]?.year ?? 0;
+                      return (
+                        <button
+                          type="button"
+                          key={yrI}
+                          onClick={() => setYear(yrI)}
+                          title={`${yrI}: ${num(o.loss)} ${t("kgha")}${o.failure ? ` · ${t("failure")}` : ""}${o.resows ? ` · ${t("resow")} ×${o.resows}` : ""}`}
+                          className={clsx(
+                            "h-5 flex-1 rounded-[3px] transition hover:ring-1 hover:ring-fg",
+                            yrI === yr?.year && "ring-1 ring-sun",
+                          )}
+                          style={{
+                            background:
+                              o.loss === 0
+                                ? "#131c31"
+                                : `rgba(231,102,36,${0.18 + 0.82 * v})`,
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              <div className="flex items-center gap-2 pt-1">
+                <div className="w-44 shrink-0" />
+                <div className="flex flex-1 justify-between font-mono text-[10px] text-fg-subtle">
+                  <span>{seasons[0]?.year}</span>
+                  <span>{seasons[Math.floor(seasons.length / 2)]?.year}</span>
+                  <span>{seasons[seasons.length - 1]?.year}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <Card
+          title={`${t("readinessTitle")} · ${yr?.year ?? ""}`}
+          subtitle={t("readinessBody")}
+        >
+          <div className="mb-4 max-w-sm">
+            <Slider
+              label={t("year")}
+              value={yr?.year ?? year}
+              min={seasons[0]?.year ?? 1981}
+              max={seasons[seasons.length - 1]?.year ?? 2025}
+              onChange={setYear}
+              display={String(yr?.year ?? year)}
+            />
+          </div>
+          <EChart
+            option={readinessOption}
+            height={260}
+            ariaLabel={t("readinessTitle")}
+          />
+        </Card>
+      </div>
+    </div>
+  );
+}
