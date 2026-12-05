@@ -123,7 +123,8 @@ for (const f of adm1.features) {
   const id = ISO[f.properties.shapeISO];
   if (!id) throw new Error(`unknown division ${f.properties.shapeISO}`);
   const g = rewind(f);
-  if (geoArea(g) > 0.01) throw new Error(`${id}: area still wrong after rewind`);
+  if (geoArea(g) > 0.01)
+    throw new Error(`${id}: area still wrong after rewind`);
   divisions[id] = {
     d: round(path(g)),
     label: path.centroid(g).map((v) => Math.round(v)),

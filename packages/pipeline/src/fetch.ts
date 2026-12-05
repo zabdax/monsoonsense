@@ -105,7 +105,9 @@ export async function fetchChirpsArea(
       const [m, day, y] = d.date.split("/");
       out.set(`${y}-${m}-${day}`, d.value.avg);
     }
-    process.stdout.write(`  CHIRPS ${label}${a}..${b}: ${res.data.length} days\n`);
+    process.stdout.write(
+      `  CHIRPS ${label}${a}..${b}: ${res.data.length} days\n`,
+    );
   }
   return out;
 }

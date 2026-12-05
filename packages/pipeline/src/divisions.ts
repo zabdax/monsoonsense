@@ -21,7 +21,16 @@ import {
 
 const ROOT = join(import.meta.dirname, "../../..");
 const DATA = join(ROOT, "data/processed");
-const IDS = ["rangpur", "rajshahi", "mymensingh", "sylhet", "dhaka", "khulna", "barishal", "chattogram"];
+const IDS = [
+  "rangpur",
+  "rajshahi",
+  "mymensingh",
+  "sylhet",
+  "dhaka",
+  "khulna",
+  "barishal",
+  "chattogram",
+];
 
 interface DivisionFile {
   id: string;
@@ -34,7 +43,10 @@ interface DivisionFile {
   provenance: unknown;
 }
 interface Backtest {
-  sites: Record<string, { years: number[]; onsets: { chirps: { han: number | null }[] } }>;
+  sites: Record<
+    string,
+    { years: number[]; onsets: { chirps: { han: number | null }[] } }
+  >;
 }
 
 const median = (xs: number[]) => {
@@ -43,7 +55,9 @@ const median = (xs: number[]) => {
 };
 
 async function main() {
-  const bt = JSON.parse(await readFile(join(DATA, "backtest.json"), "utf8")) as Backtest;
+  const bt = JSON.parse(
+    await readFile(join(DATA, "backtest.json"), "utf8"),
+  ) as Backtest;
   const out = [];
   for (const id of IDS) {
     const f = JSON.parse(
@@ -76,15 +90,21 @@ async function main() {
       const stationHan = st.onsets.chirps.map((o) => o.han);
       const pairs = onsets
         .map((o, i) => [o.han, stationHan[i]] as const)
-        .filter((p): p is readonly [number, number] => p[0] !== null && p[1] !== null);
+        .filter(
+          (p): p is readonly [number, number] => p[0] !== null && p[1] !== null,
+        );
       const by20 = (xs: (number | null)[]) =>
         xs.filter((h) => h !== null && h <= seasonIndex("06-20")).length;
       check = {
         station: f.rule.site,
         bothOnset: pairs.length,
         within7Days: pairs.filter(([a, b]) => Math.abs(a - b) <= 7).length,
-        medianDivision: median(onsets.flatMap((o) => (o.han === null ? [] : [o.han]))),
-        medianStation: median(stationHan.flatMap((h) => (h === null ? [] : [h]))),
+        medianDivision: median(
+          onsets.flatMap((o) => (o.han === null ? [] : [o.han])),
+        ),
+        medianStation: median(
+          stationHan.flatMap((h) => (h === null ? [] : [h])),
+        ),
         by20JunDivision: by20(onsets.map((o) => o.han)),
         by20JunStation: by20(stationHan),
       };
