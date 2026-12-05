@@ -32,8 +32,10 @@ import {
 } from "@/components/ui";
 import {
   type Backtest,
+  type DecisionSummary,
   dayIso,
   onsetParams,
+  type SiteBacktest,
   type SiteId,
   useBacktest,
   useSite,
@@ -416,6 +418,8 @@ function LabBody({
           <EChart option={lossOption} height={320} ariaLabel={t("lossChart")} />
         </Card>
 
+        <TunedCard bt={bt} />
+
         <Card title={t("strategy")}>
           <div className="-mx-2 overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
@@ -545,6 +549,105 @@ function LabBody({
           />
         </Card>
       </div>
+    </div>
+  );
+}
+
+// Tuned (leave-one-year-out) versus fixed p*, from the precomputed backtest at default assumptions.
+// Rows can be identical when field readiness saturates (issue K-1 in docs/WORK_SPLIT.md).
+const TUNED_ROWS = [
+  { id: "fixed", name: "sFixed" },
+  { id: "forecast", name: "sForecast" },
+  { id: "forecastLoo", name: "sForecastTuned" },
+  { id: "forecastPerfect15", name: "sPerfect" },
+] as const satisfies readonly { id: string; name: TKey }[];
+
+function TunedCard({ bt }: { bt: SiteBacktest }) {
+  const { t, num } = useLang();
+  const rows = TUNED_ROWS.map((r) => ({ ...r, d: bt.decisions[r.id] })).filter(
+    (r): r is typeof r & { d: DecisionSummary } => r.d !== undefined,
+  );
+  const dec = bt.decisions;
+  const chosen = dec.forecastLoo?.pStarChosen ?? [];
+  const counts = new Map<number, number>();
+  for (const p of chosen) counts.set(p, (counts.get(p) ?? 0) + 1);
+  const [top, topN] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? [
+    0, 0,
+  ];
+  const atEdge =
+    chosen.filter((p) => p <= 0.1 || p >= 0.9).length >= 0.9 * chosen.length;
+  const sameAsPerfect =
+    dec.forecast !== undefined &&
+    dec.forecastPerfect15 !== undefined &&
+    Math.abs(dec.forecast.meanLoss - dec.forecastPerfect15.meanLoss) < 0.5;
+  const maxLoss = Math.max(1, ...rows.map((r) => r.d.meanLoss));
+
+  return (
+    <Card title={t("tunedTitle")} subtitle={t("tunedBody")}>
+      <div className="-mx-2 overflow-x-auto">
+        <table className="w-full min-w-[560px] text-sm">
+          <thead>
+            <tr className="text-left text-fg-subtle text-xs">
+              <th className="px-2 py-2 font-medium">{t("strategy")}</th>
+              <th className="px-2 py-2 font-medium">{t("meanLoss")}</th>
+              <th className="px-2 py-2 text-right font-medium">CVaR 10%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="border-white/[0.05] border-t">
+                <td className="px-2 py-2.5">
+                  {t(r.name)}
+                  {r.id === "forecastLoo" && chosen.length > 0 && (
+                    <span className="ml-2 text-fg-subtle text-xs">
+                      {t("tunedChosen")} {num(top, 2)} · {num(topN)}/
+                      {num(chosen.length)} {t("tunedYears")}
+                    </span>
+                  )}
+                </td>
+                <td className="px-2 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <div className="w-32 shrink-0">
+                      <div
+                        className="h-2 rounded-sm bg-aqua/70"
+                        style={{
+                          width: `${(r.d.meanLoss / maxLoss) * 100}%`,
+                          minWidth: 2,
+                        }}
+                      />
+                    </div>
+                    <span className="font-mono tabular-nums">
+                      {num(r.d.meanLoss)}
+                    </span>
+                  </div>
+                </td>
+                <td className="px-2 py-2.5 text-right font-mono tabular-nums">
+                  {num(r.d.cvar10)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {(sameAsPerfect || atEdge) && (
+        <div className="mt-4 space-y-3">
+          {sameAsPerfect && (
+            <Callout title={t("tunedSameTitle")} body={t("tunedSameBody")} />
+          )}
+          {atEdge && (
+            <Callout title={t("tunedEdgeTitle")} body={t("tunedEdgeBody")} />
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function Callout({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="rounded-xl border border-sun/30 bg-sun/[0.06] p-4">
+      <p className="font-medium text-sm text-sun">{title}</p>
+      <p className="mt-1 text-fg-muted text-sm leading-relaxed">{body}</p>
     </div>
   );
 }
