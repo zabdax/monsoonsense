@@ -11,8 +11,7 @@ import { LangProvider, type TKey, useLang } from "@/lib/i18n";
 // names don't match what `output: "export"` writes.)
 const NAV: { href: string; key: TKey }[] = [
   { href: "/", key: "navOverview" },
-  // Onset Atlas is WIP: its data (data/processed/divisions.json) is not generated yet.
-  // Re-add { href: "/atlas/", key: "navAtlas" } when it is.
+  { href: "/atlas/", key: "navAtlas" },
   { href: "/findings/", key: "navFindings" },
   { href: "/observatory/", key: "navObservatory" },
   { href: "/forecast/", key: "navForecast" },

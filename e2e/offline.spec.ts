@@ -10,6 +10,7 @@ const routes = [
   "/validation/",
   "/methods/",
   "/findings/",
+  "/atlas/",
 ];
 
 for (const route of routes) {

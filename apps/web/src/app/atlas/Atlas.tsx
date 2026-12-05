@@ -42,19 +42,22 @@ export function Atlas() {
   const base = useMemo(
     () =>
       data?.divisions.map((v) => {
-        const hs = v.onsets
+        // Every place-season counts once: 5 sample points × 45 seasons.
+        const all = v.onsets.flat();
+        const hs = all
           .flatMap((o) => (o.han === null ? [] : [o.han]))
           .sort((a, b) => a - b);
         return {
           ...v,
-          n: v.onsets.length,
+          all,
+          places: v.points.length,
+          n: all.length,
           med: q(hs, 0.5),
           p10: q(hs, 0.1),
           p90: q(hs, 0.9),
-          none: v.onsets.length - hs.length,
+          none: all.length - hs.length,
           falsePct:
-            (v.onsets.filter((o) => o.falseDays > 0).length / v.onsets.length) *
-            100,
+            (all.filter((o) => o.falseDays > 0).length / all.length) * 100,
         };
       }) ?? [],
     [data],
@@ -63,7 +66,7 @@ export function Atlas() {
   const rows = useMemo(
     () =>
       base.map((v) => {
-        const k = v.onsets.filter((o) => o.han !== null && o.han <= day).length;
+        const k = v.all.filter((o) => o.han !== null && o.han <= day).length;
         return { ...v, k, share: k / v.n };
       }),
     [base, day],
@@ -86,11 +89,17 @@ export function Atlas() {
       })),
     [rows, lang, num],
   );
-  const sites = useMemo(
+  // Every sample point, drawn on its division's block; stations as survey triangles.
+  const markers = useMemo(
     () =>
-      base
-        .filter((v) => v.rule.calibrated)
-        .map((v) => ({ id: v.rule.site, division: v.id })),
+      base.flatMap((v) =>
+        v.points.map((p) => ({
+          division: v.id,
+          lon: p.lon,
+          lat: p.lat,
+          station: p.station !== null,
+        })),
+      ),
     [base],
   );
 
@@ -108,7 +117,7 @@ export function Atlas() {
             <DivisionMap
               divisions={views}
               selected={sel}
-              sites={sites}
+              sites={markers}
               ariaLabel={t("atAria")}
               noWebgl={t("noWebgl")}
               bayLabel={t("bay")}
@@ -121,7 +130,7 @@ export function Atlas() {
             </div>
           )}
           <figcaption className="mt-2 text-[13px] text-fg-subtle">
-            {t("hint3d")} · {t("atNote")}
+            {t("atHint")} · {t("atNote")}
           </figcaption>
         </figure>
 
@@ -250,6 +259,7 @@ export function Atlas() {
                       date: d(day),
                       k: num(focus.k),
                       n: num(focus.n),
+                      pts: num(focus.places),
                       p: num(focus.share * 100),
                     })}
                   </strong>{" "}
@@ -406,20 +416,21 @@ export function Atlas() {
                           </span>
                         </th>
                         <td className="text-right text-[16px]">
-                          {v.check.medianDivision === null
-                            ? "–"
-                            : d(v.check.medianDivision)}{" "}
-                          /{" "}
                           {v.check.medianStation === null
                             ? "–"
                             : d(v.check.medianStation)}
                         </td>
                         <td className="text-right text-[16px]">
-                          {num(v.check.within7Days)} / {num(v.check.bothOnset)}
+                          {v.check.otherMedians
+                            .map((m) => (m === null ? "–" : d(m)))
+                            .join(", ")}
                         </td>
                         <td className="text-right text-[16px]">
-                          {num(v.check.by20JunDivision)} /{" "}
-                          {num(v.check.by20JunStation)}
+                          {num((v.check.by20Station / v.years.length) * 100)}% /{" "}
+                          {num(
+                            (v.check.by20Others / v.check.othersSeasons) * 100,
+                          )}
+                          %
                         </td>
                       </tr>,
                     ]
