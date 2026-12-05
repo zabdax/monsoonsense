@@ -35,8 +35,11 @@ const rpssV = pct(rp.analog.vsEvolving.value, 1);
 const rpssLo = pct(rp.analog.vsEvolving.lo, 1);
 const rpssHi = pct(rp.analog.vsEvolving.hi, 1);
 const perfect = pct(rp.perfect15.vsEvolving.value);
-const win = pct(b.sensitivity.forecastLooWinRate.fixed);
-const draws = b.sensitivity.samples;
+const siteIds = Object.keys(b.sites);
+// "Matches or beats": the 90% interval of (expected-loss rule − fixed 15 June) reaches zero or below.
+const bayesOk = siteIds.filter(
+  (id) => b.sites[id].decisions.forecastBayes.vsFixed.lo <= 0,
+).length;
 const cases = b.pooled.verification.cases;
 
 const siteRows = sites
@@ -133,8 +136,8 @@ footer p + p { margin-top: 5px; }
       <div class="note">${cases} test cases, each year hidden in turn.</div></div></div>
     <div class="find"><div class="fig two"><span class="a">${pct(wb.broadcastLoss)}%</span> <small>to</small> ${pct(wb.probabilisticLoss)}%</div><div><b>Farmers worse off</b>One go-or-wait message, against each farmer using the probability with their own risk limit.
       <div class="note">${wb.types} modelled farmer types. <span style="font-family:'Hind Siliguri',sans-serif;font-size:24px">একটি বার্তা বনাম নিজের ঝুঁকির সীমা</span></div></div></div>
-    <div class="find"><div class="fig">${win}%</div><div><b>Beats a fixed 15 June nursery</b>Share of ${draws} cost and parameter draws where the tuned forecast did better. A fixed mid-June date is hard to beat.
-      <div class="note">Main value: measuring risk, not planting earlier.</div></div></div>
+    <div class="find"><div class="fig">${bayesOk} <small>of</small> ${siteIds.length}</div><div><b>Sites where it matches 15 June</b>Our rule weighs sowing today against waiting, with nothing to tune. It finds mid-June on its own.
+      <div class="note">Helps most where rain varies most.</div></div></div>
   </div>
 </section>
 
@@ -142,7 +145,7 @@ footer p + p { margin-top: 5px; }
   <h3>What we do not claim</h3>
   <div>It does not predict the monsoon a month ahead.</div>
   <div>It is not a yield forecast.</div>
-  <div>The forecast replays similar past years. It does not use archived real forecasts yet.</div>
+  <div>Satellite onset dates run 8 to 27 days later than station dates.</div>
   <div>Farmer types are modelled, not surveyed.</div>
 </section>
 

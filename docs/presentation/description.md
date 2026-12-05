@@ -4,7 +4,7 @@ Aman rice farmers in Bangladesh plant with the monsoon. If they transplant after
 
 MONSOONSENSE turns that risk into a probability. We took the published onset rule of Han et al. (2024) and ran it on 45 years of satellite rainfall (1981 to 2025) at four sites: Barishal, Jashore, Rajshahi and Dinajpur. Each day, the model replays what followed in past years with a similar start, checks whether the field would hold enough water to transplant, and reports how likely a safe planting is.
 
-We tested it by hiding each year in turn. It beats plain climatology by 7.4 percent, a small but real gain. It does not predict the monsoon a month ahead, and we say so. Main finding: one go-or-wait message leaves 44 percent of simulated farmer types worse off, while a probability that each farmer compares with their own risk limit cuts that to 19 percent.
+We tested it by hiding each year in turn. It beats plain climatology by 7.4 percent, a small but real gain. It does not predict the monsoon a month ahead, and we say so. Main finding: one go-or-wait message leaves 73 percent of simulated farmer types worse off, while a probability that each farmer compares with their own risk limit cuts that to 18 percent.
 
 The dashboard runs offline in English and Bangla.
 
