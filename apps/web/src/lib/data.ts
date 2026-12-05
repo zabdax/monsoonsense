@@ -128,8 +128,19 @@ export interface SiteBacktest {
   decisions: Record<string, DecisionSummary>;
   pStarSweep: { pStar: number; forecast: number; forecastPerfect15: number }[];
 }
+/** One point of a relative-economic-value curve (Richardson 2000). */
+export interface RevPoint {
+  alpha: number;
+  value: number;
+  envelope: number;
+}
+
 export interface Backtest {
+  /** Contract version (docs/WORK_SPLIT.md §1); bumped on breaking changes. */
+  schemaVersion: number;
   generated: string;
+  /** Commit of the code that produced the file; `dirty` = uncommitted engine/pipeline edits. */
+  code: { sha: string | null; dirty: boolean | null };
   config: {
     analog: { k: number; jitter: number; window: number };
     readinessFrom: number;
@@ -146,6 +157,15 @@ export interface Backtest {
       ensembleVsStatic: PairedSkill;
       analog10VsStatic: PairedSkill;
       perfect15VsStatic: PairedSkill;
+      /** REV of the readiness forecast for the event "a nursery sown today fails". */
+      rev: {
+        event: string;
+        baseRate: number;
+        ensemble: RevPoint[];
+        analog10: RevPoint[];
+        perfect15: RevPoint[];
+        static: RevPoint[];
+      };
       reliability: RelBin[];
     };
     predictors: Record<PredictorSet, PredictorSkill>;

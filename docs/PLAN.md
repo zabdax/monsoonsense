@@ -54,8 +54,14 @@ Onset information is worth more for **quantifying risk** than for **planting ear
 - Mann–Kendall trend tests: 1 of 24 is significant.
 - New dashboard page: Findings.
 
+**Track S, 5 Dec 2026 (see [`research/track-s-results-2026-12.md`](research/track-s-results-2026-12.md)):**
+- Early-transplant cost added. An expected-loss sowing rule on the same ensemble matches or beats the calendar at every site with nothing tuned, while p* triggers fail.
+- REV of the readiness forecast: 0.65 at α = 0.05. Archived CHIRPS-GEFS 10-day forecasts are now integrated, with no skill gain (an honest null).
+- Han replication: CHIRPS onsets are 8–27 days later than station onsets, and Han's recipe does not transfer to CHIRPS.
+- Morris: decision value is driven by transplanting economics. Manuscript draft in `paper/`.
+
 Changed from the plan above: an SVG map replaces MapLibre, analog continuation replaces k-NN/WGEN, and the archived
-CHIRPS3-GEFS forecasts are not yet integrated (task S-3). Open issues K-1…K-5 and the task split are in
+CHIRPS-GEFS forecasts were integrated on 5 Dec (task S-3, no skill gain). Open issues K-1…K-5 and the task split are in
 [`WORK_SPLIT.md`](WORK_SPLIT.md).
 
 ## 2. System architecture
