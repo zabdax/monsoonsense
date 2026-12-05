@@ -233,6 +233,18 @@ const en = {
   readinessTitle: "Forecast readiness in the selected season",
   readinessBody:
     "Probability that a nursery sown today will find a ponded field once seedlings are 21–45 days old, and that the crop then establishes. The nursery is sown the first day it crosses p*.",
+  tunedTitle: "Fixed p* versus tuned p*",
+  tunedBody:
+    "Backtest at the default assumptions; the sliders do not change this card. The tuned forecast picks p* each year using only the other 44 years.",
+  sForecastTuned: "Forecast, p* tuned (leave-one-year-out)",
+  tunedChosen: "Most chosen p*",
+  tunedYears: "years",
+  tunedSameTitle: "Why do some forecast bars match?",
+  tunedSameBody:
+    "From about 15 May the chance of a ponded field is close to 1, so every forecast rule sows on the first day. A forecast that always says yes and a perfect forecast then make the same choice and lose the same amount. The model does not yet charge for sowing too early (task S-2), so this shows a gap in the model, not a perfect forecast.",
+  tunedEdgeTitle: "The tuned p* is not really tuned",
+  tunedEdgeBody:
+    "The chosen p* sits at the edge of the search range (0.1 or 0.95) in nearly every year. That is a symptom of the same gap: with no early-sowing cost, the search just pushes to the extreme.",
   resetDefaults: "Reset",
   assumptionsNote:
     "No peer-reviewed Bangladesh values exist for several of these costs. They are swept, not asserted.",
@@ -487,6 +499,18 @@ const bn: Dict = {
   readinessTitle: "নির্বাচিত মৌসুমে পূর্বাভাসের প্রস্তুতি",
   readinessBody:
     "আজ বীজতলা করলে চারার বয়স ২১–৪৫ দিনের মধ্যে জমিতে পানি জমবে এবং রোপণের পর ফসল টিকে যাবে, তার সম্ভাবনা। যেদিন এটি p* পার হয়, সেদিন বীজতলা করা হয়।",
+  tunedTitle: "নির্দিষ্ট p* বনাম বাছাই করা p*",
+  tunedBody:
+    "ডিফল্ট ধারণায় ব্যাকটেস্ট; স্লাইডার এই কার্ড বদলায় না। বাছাই করা পূর্বাভাস প্রতি বছর শুধু বাকি ৪৪ বছর দেখে p* ঠিক করে।",
+  sForecastTuned: "পূর্বাভাস, p* বাছাই করা (এক বছর বাদ দিয়ে)",
+  tunedChosen: "সবচেয়ে বেশি বাছাই হওয়া p*",
+  tunedYears: "বছর",
+  tunedSameTitle: "পূর্বাভাসের কিছু বার একই কেন?",
+  tunedSameBody:
+    'প্রায় ১৫ মে থেকে জমিতে পানি জমার সম্ভাবনা ১-এর কাছাকাছি, তাই প্রতিটি পূর্বাভাস নিয়ম প্রথম দিনেই বীজতলা করে। সবসময় "হ্যাঁ" বলা পূর্বাভাস আর নিখুঁত পূর্বাভাস তখন একই সিদ্ধান্ত নেয় এবং সমান ক্ষতি করে। মডেল এখনও আগেভাগে বীজতলা করার খরচ ধরে না (কাজ S-2), তাই এটি মডেলের ফাঁক দেখায়, পূর্বাভাস নিখুঁত তা নয়।',
+  tunedEdgeTitle: "বাছাই করা p* আসলে বাছাই নয়",
+  tunedEdgeBody:
+    "প্রায় প্রতি বছরই বাছাই করা p* খোঁজার সীমার একদম প্রান্তে (০.১ বা ০.৯৫) থাকে। এটি একই ফাঁকের লক্ষণ: আগেভাগে বীজতলার খরচ না থাকায় খোঁজ শুধু চরম মানে চলে যায়।",
   resetDefaults: "আগের মান",
   assumptionsNote:
     "এসব খরচের কয়েকটির জন্য বাংলাদেশের পিয়ার-রিভিউড মান নেই। তাই এগুলো একটি পরিসরে বদলে দেখা হয়, ধরে নেওয়া হয় না।",

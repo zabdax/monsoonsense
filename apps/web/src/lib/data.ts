@@ -59,6 +59,8 @@ export interface DecisionSummary {
   meanTransplant: number | null;
   meanSow: number;
   vsFixed: { mean: number; lo: number; hi: number };
+  /** Only on the leave-one-year-out strategies: the p* chosen for each year. */
+  pStarChosen?: number[];
 }
 export interface PairedSkill extends Skill {
   years: number;
