@@ -3,6 +3,9 @@
 Status: implemented 5 Dec 2026. Results: `data/processed/backtest.json` (see §4).
 Owner: Track S (see `docs/WORK_SPLIT.md`).
 
+> **Update, same day:** the Track S work in [`track-s-results-2026-12.md`](track-s-results-2026-12.md) added an
+> early-transplant cost. R3 (who benefits) is now 73 % / 18 % and R4 is 11 %. R1, R2 and R5 are unchanged.
+
 ## 1. What the closest work does, and where we differ
 
 | Work | What it does | Gap we fill |
