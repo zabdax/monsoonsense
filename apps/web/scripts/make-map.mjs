@@ -136,7 +136,25 @@ writeFileSync(
     width: W,
     height: H,
     source: "geoBoundaries gbOpen BGD ADM1 simplified (CC0), 2015",
+    // Spherical Mercator: x = tx + k·λ, y = ty − k·ln tan(π/4 + φ/2), λ φ in radians.
+    projection: {
+      scale: projection.scale(),
+      translate: projection.translate(),
+    },
     divisions,
   }),
 );
+// Self-check: the stored projection must place the sites where map.json puts them.
+{
+  const k = projection.scale();
+  const [tx, ty] = projection.translate();
+  const r = Math.PI / 180;
+  for (const [id, [lon, lat]] of Object.entries(sites)) {
+    const x = tx + k * lon * r;
+    const y = ty - k * Math.log(Math.tan(Math.PI / 4 + (lat * r) / 2));
+    const [px, py] = projection([lon, lat]);
+    if (Math.hypot(x - px, y - py) > 0.01)
+      throw new Error(`projection mismatch at ${id}`);
+  }
+}
 console.log("divisions-map.json", Object.keys(divisions).length, "divisions");

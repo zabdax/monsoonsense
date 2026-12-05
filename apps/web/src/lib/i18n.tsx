@@ -191,19 +191,20 @@ const en = {
   navAtlas: "Onset Atlas",
   atTitle: "Has the real monsoon started? Division by division",
   atBody:
-    "Each of Bangladesh's eight divisions rises by the share of the last 45 seasons (1981–2025) in which its real monsoon had started by the chosen date. Rain is CHIRPS satellite data averaged over the whole division.",
+    "Each of Bangladesh's eight divisions rises by the share of the last 45 seasons (1981–2025) in which its real monsoon had started by the chosen date. Rain is CHIRPS satellite data at 5 places in each division, each read exactly like a study station.",
   atDate: "Date",
   atPlay: "Play the season",
   atPause: "Pause",
-  atRead1: "Each block is one division.",
+  atRead1:
+    "Each block is one division. Dots are its 5 sample places; triangles are study stations.",
   atRead2:
     "Taller and darker: in more of the 45 seasons, the real monsoon had started by this date.",
   atRead3:
     "Striped top: the onset rule is borrowed from the nearest study site, so read it with more caution.",
   atShare:
-    "By {date}, the real monsoon had started in {k} of {n} seasons ({p}%).",
+    "By {date}, the real monsoon had started in {p}% of past seasons at {pts} places in this division ({k} of {n} place-seasons).",
   atStats:
-    "Median onset {med}; 8 in 10 onsets fell between {p10} and {p90}. {false}% of seasons had at least one false start; {none} had no real onset.",
+    "Median onset {med}; 8 in 10 onsets fell between {p10} and {p90}. {false}% of place-seasons had at least one false start; {none} had no real onset.",
   atCalibrated:
     "Onset rule: the {site} study site, inside this division (calibrated).",
   atBorrowed:
@@ -211,15 +212,16 @@ const en = {
   atRank: "Divisions on {date}",
   atOwn: "own site",
   atBor: "borrowed",
-  atCheckTitle: "Does a division average match its station?",
+  atCheckTitle: "How much do places inside one division differ?",
   atCheckBody:
-    "Averaging rain over a whole division smooths it, and the onset rule was tuned on station rain. For the four divisions that hold a study station, this compares the two over the same 45 seasons.",
-  atColMed: "Median onset, division / station",
-  atColWithin: "Same onset within 7 days",
-  atColBy20: "Onset by 20 Jun, division / station",
+    "In the four divisions with a study station, the station is one of the five places, and its numbers equal the station's own results exactly. The other four places show how much the onset varies inside one division.",
+  atColMed: "Median onset at the station",
+  atColWithin: "Median at the other 4 places",
+  atColBy20: "Onset by 20 Jun: station / other places",
   atAria:
     "3D map of Bangladesh's eight divisions. Each rises by the share of 45 seasons with a real monsoon onset by the chosen date. The table gives the same numbers.",
   atNote: "Past frequencies, not a forecast.",
+  atHint: "Drag to turn · scroll to zoom · point at a division to read it",
   division: "Division",
 
   obsTitle: "Monsoon Observatory",
@@ -520,31 +522,33 @@ const bn: Dict = {
   navAtlas: "বর্ষা-শুরুর মানচিত্র",
   atTitle: "প্রকৃত বর্ষা কি শুরু হয়েছে? বিভাগ ধরে ধরে",
   atBody:
-    "বাংলাদেশের আটটি বিভাগের প্রতিটি উঁচু হয় গত ৪৫ মৌসুমের (১৯৮১–২০২৫) কতটিতে বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হয়েছিল সেই হারে। বৃষ্টি CHIRPS উপগ্রহ-তথ্য, পুরো বিভাগের গড়।",
+    "বাংলাদেশের আটটি বিভাগের প্রতিটি উঁচু হয় গত ৪৫ মৌসুমের (১৯৮১–২০২৫) কতটিতে বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হয়েছিল সেই হারে। বৃষ্টি CHIRPS উপগ্রহ-তথ্য, প্রতিটি বিভাগের ৫টি স্থানে, প্রতিটি গবেষণা-স্টেশনের মতো করেই পড়া।",
   atDate: "তারিখ",
   atPlay: "মৌসুম চালান",
   atPause: "থামান",
-  atRead1: "প্রতিটি ব্লক একটি বিভাগ।",
+  atRead1: "প্রতিটি ব্লক একটি বিভাগ। বিন্দুগুলো তার ৫টি নমুনা-স্থান; ত্রিভুজ গবেষণা-স্টেশন।",
   atRead2: "উঁচু ও গাঢ়: ৪৫ মৌসুমের বেশিগুলোতে এই তারিখের মধ্যে প্রকৃত বর্ষা শুরু হয়েছিল।",
   atRead3:
     "ডোরাকাটা ছাদ: শুরুর নিয়মটি নিকটতম গবেষণা-স্থান থেকে ধার করা, তাই বেশি সতর্কভাবে পড়ুন।",
-  atShare: "{date}-এর মধ্যে {n}টি মৌসুমের {k}টিতে প্রকৃত বর্ষা শুরু হয়েছিল ({p}%)।",
+  atShare:
+    "{date}-এর মধ্যে এই বিভাগের {pts}টি স্থানে অতীত মৌসুমের {p}%-এ প্রকৃত বর্ষা শুরু হয়েছিল ({n}টি স্থান-মৌসুমের {k}টি)।",
   atStats:
-    "মধ্যমা বর্ষা শুরু {med}; প্রতি ১০টির ৮টি শুরু {p10} থেকে {p90}-এর মধ্যে। {false}% মৌসুমে অন্তত একবার ভুয়া শুরু; {none}টিতে প্রকৃত শুরু হয়নি।",
+    "মধ্যমা বর্ষা শুরু {med}; প্রতি ১০টির ৮টি শুরু {p10} থেকে {p90}-এর মধ্যে। {false}% স্থান-মৌসুমে অন্তত একবার ভুয়া শুরু; {none}টিতে প্রকৃত শুরু হয়নি।",
   atCalibrated: "শুরুর নিয়ম: এই বিভাগের ভেতরের {site} গবেষণা-স্থান (যাচাইকৃত)।",
   atBorrowed: "শুরুর নিয়ম {km} কিমি দূরের {site} গবেষণা-স্থান থেকে ধার করা। কম নিশ্চিত।",
   atRank: "{date}-এ বিভাগগুলো",
   atOwn: "নিজস্ব স্থান",
   atBor: "ধার করা",
-  atCheckTitle: "বিভাগের গড় কি স্টেশনের সাথে মেলে?",
+  atCheckTitle: "একই বিভাগের ভেতরে স্থানভেদে কতটা পার্থক্য?",
   atCheckBody:
-    "পুরো বিভাগের বৃষ্টির গড় নিলে তা মসৃণ হয়ে যায়, আর শুরুর নিয়মটি স্টেশনের বৃষ্টিতে ঠিক করা। যে চারটি বিভাগে গবেষণা-স্টেশন আছে, সেখানে একই ৪৫ মৌসুমে দুটোর তুলনা।",
-  atColMed: "মধ্যমা শুরু, বিভাগ / স্টেশন",
-  atColWithin: "৭ দিনের মধ্যে একই শুরু",
-  atColBy20: "২০ জুনের মধ্যে শুরু, বিভাগ / স্টেশন",
+    "যে চারটি বিভাগে গবেষণা-স্টেশন আছে, সেখানে স্টেশনটি পাঁচটি স্থানের একটি, আর তার সংখ্যা স্টেশনের নিজের ফলাফলের সাথে হুবহু মেলে। বাকি চারটি স্থান দেখায় একই বিভাগের ভেতরে বর্ষা শুরু কতটা বদলায়।",
+  atColMed: "স্টেশনে মধ্যমা শুরু",
+  atColWithin: "অন্য ৪টি স্থানে মধ্যমা",
+  atColBy20: "২০ জুনের মধ্যে শুরু: স্টেশন / অন্য স্থান",
   atAria:
     "বাংলাদেশের আটটি বিভাগের ৩ডি মানচিত্র। প্রতিটি উঁচু হয় বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হওয়া মৌসুমের হারে। সারণিতে একই সংখ্যা আছে।",
   atNote: "অতীতের হার, পূর্বাভাস নয়।",
+  atHint: "ঘোরাতে টানুন · জুম করতে স্ক্রল করুন · পড়তে বিভাগের ওপর রাখুন",
   division: "বিভাগ",
 
   obsTitle: "বর্ষা পর্যবেক্ষণাগার",

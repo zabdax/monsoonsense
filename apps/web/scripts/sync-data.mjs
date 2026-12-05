@@ -10,5 +10,10 @@ if (!existsSync(new URL("backtest.json", src))) {
   );
   process.exit(1);
 }
-cpSync(src, dst, { recursive: true });
+// Per-place division rain (data/processed/divisions/) feeds the pipeline only; the page
+// reads the 52 KB divisions.json summary, so the raw series stay out of the site.
+cpSync(src, dst, {
+  recursive: true,
+  filter: (p) => !p.replaceAll("\\", "/").endsWith("/processed/divisions"),
+});
 console.log("synced data/processed -> apps/web/public/data");

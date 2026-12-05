@@ -266,7 +266,7 @@ export function useSite(id: SiteId) {
 /** ISO date for a season day, in a fixed non-leap reference year (for axis labels). */
 export const dayIso = (index: number, year = 2001) => seasonDate(year, index);
 
-/** One division's onset history (pipeline: packages/pipeline/src/divisions.ts). */
+/** One division's onset history at its 5 sample points (pipeline: packages/pipeline/src/divisions.ts). */
 export interface DivisionOnsets {
   id: string;
   name: string;
@@ -274,18 +274,19 @@ export interface DivisionOnsets {
   centroid: [number, number];
   /** Han rule site: the study site inside the division, else the nearest one. */
   rule: { site: SiteId; calibrated: boolean; distanceKm: number };
+  /** Sample points; a division with a study station has it as point 0. */
+  points: { lon: number; lat: number; station: SiteId | null }[];
   years: number[];
-  /** Season day of onset (0 = 1 April) or null; falseDays = false-onset days before it. */
-  onsets: { han: number | null; falseDays: number }[];
-  /** Division average vs its station, for divisions that hold a study site. */
+  /** onsets[point][season]: season day of onset (0 = 1 April) or null, and false-onset days. */
+  onsets: { han: number | null; falseDays: number }[][];
+  /** Station vs the division's other 4 points, where a station exists. */
   check: {
     station: SiteId;
-    bothOnset: number;
-    within7Days: number;
-    medianDivision: number | null;
     medianStation: number | null;
-    by20JunDivision: number;
-    by20JunStation: number;
+    otherMedians: (number | null)[];
+    by20Station: number;
+    by20Others: number;
+    othersSeasons: number;
   } | null;
 }
 
