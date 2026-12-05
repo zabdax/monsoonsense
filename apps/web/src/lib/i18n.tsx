@@ -119,7 +119,7 @@ const en = {
     "The forecast model assumes the default field; the sliders change the real field, so this also tests a misspecified soil model.",
   findingTitle: "Key finding",
   findingBody:
-    "A fixed mid-June nursery is hard to beat. Every onset-triggered strategy — even perfect hindsight of the Han onset — acts earlier than it needs to and pays for early-season dry spells. In this model the value of onset information for transplanted rice is not in starting earlier, but in quantifying risk.",
+    "A fixed mid-June nursery is hard to beat. Every onset-triggered strategy, even perfect hindsight of the Han onset, acts earlier than it needs to and pays for early-season dry spells. A rule that weighs the cost of sowing today against waiting finds a mid-June date on its own and matches or beats it at all four sites. The forecast earns its keep where rain varies most between years, as at Rajshahi.",
   decisionValueTitle: "Decision value depends on the yield calendar",
   decisionValueBody:
     "Share of sensitivity draws in which the forecast strategy (p* chosen by leave-one-year-out cross-validation) has lower mean loss than a fixed 15 June nursery, grouped by the date after which late transplanting starts to cost yield.",
@@ -298,18 +298,20 @@ const en = {
   readinessTitle: "Forecast readiness in the selected season",
   readinessBody:
     "Probability that a nursery sown today will find a ponded field once seedlings are 21–45 days old, and that the crop then establishes. The nursery is sown the first day it crosses p*.",
-  tunedTitle: "Fixed p* versus tuned p*",
+  tunedTitle: "Threshold rules versus the expected-loss rule",
   tunedBody:
-    "Backtest at the default assumptions; the sliders do not change this card. The tuned forecast picks p* each year using only the other 44 years.",
+    "Backtest at the default assumptions; the sliders do not change this card. The tuned forecast picks p* each year using only the other 44 years. The expected-loss rule has no p*: each day it compares sowing today with sowing in 3 to 28 days, across every forecast member, and sows when today costs least.",
+  sBayes: "Expected-loss rule (no p*)",
+  sBayesPerfect: "Expected-loss rule, perfect 15 days (bound)",
   sForecastTuned: "Forecast, p* tuned (leave-one-year-out)",
   tunedChosen: "Most chosen p*",
   tunedYears: "years",
   tunedSameTitle: "Why do some forecast bars match?",
   tunedSameBody:
-    "From about 15 May the chance of a ponded field is close to 1, so every forecast rule sows on the first day. A forecast that always says yes and a perfect forecast then make the same choice and lose the same amount. The model does not yet charge for sowing too early (task S-2), so this shows a gap in the model, not a perfect forecast.",
+    "From about 15 May the chance of a ponded field is close to 1, so a rule that sows once P ≥ p* sows on the first day, whatever the forecast says. A perfect forecast makes the same choice. Transplanting before 1 July costs yield, because the field is still under another crop, so both lose heavily. The fault is in the rule, not the forecast: the chance that the field is ready does not say whether it is worth sowing yet. The expected-loss rule asks that question directly.",
   tunedEdgeTitle: "The tuned p* is not really tuned",
   tunedEdgeBody:
-    "The chosen p* sits at the edge of the search range (0.1 or 0.95) in nearly every year. That is a symptom of the same gap: with no early-sowing cost, the search just pushes to the extreme.",
+    "The chosen p* sits at the edge of the search range (0.1 or 0.95) in nearly every year. No threshold can work on a probability that is almost always near 1, so the search runs to the extreme. The expected-loss rule replaces the threshold.",
   resetDefaults: "Reset",
   assumptionsNote:
     "No peer-reviewed Bangladesh values exist for several of these costs. They are swept, not asserted.",
@@ -452,7 +454,7 @@ const bn: Dict = {
     "পূর্বাভাস মডেল ডিফল্ট জমি ধরে নেয়; স্লাইডার আসল জমি বদলায়, তাই এটি ভুল মাটি-মডেলের বিরুদ্ধেও পরীক্ষা।",
   findingTitle: "মূল ফলাফল",
   findingBody:
-    "জুনের মাঝামাঝি নির্দিষ্ট বীজতলাকে হারানো কঠিন। বর্ষা-শুরু দেখে নেওয়া প্রতিটি কৌশল — এমনকি পরে জেনে নেওয়া Han তারিখও — প্রয়োজনের আগে কাজ শুরু করে এবং মৌসুমের শুরুর খরার মূল্য দেয়। এই মডেলে রোপা ধানের জন্য বর্ষা-শুরুর তথ্যের মূল্য আগে শুরু করায় নয়, ঝুঁকি পরিমাপে।",
+    "জুনের মাঝামাঝি নির্দিষ্ট বীজতলাকে হারানো কঠিন। বর্ষা-শুরু দেখে নেওয়া প্রতিটি কৌশল, এমনকি পরে জেনে নেওয়া Han তারিখও, প্রয়োজনের আগে কাজ শুরু করে এবং মৌসুমের শুরুর খরার মূল্য দেয়। যে নিয়ম আজ বীজতলা করার খরচকে অপেক্ষার খরচের সাথে তুলনা করে, সেটি নিজে থেকেই জুনের মাঝামাঝি তারিখ খুঁজে পায় এবং চারটি স্থানেই তার সমান বা ভালো করে। যেখানে বছরে বছরে বৃষ্টির তারতম্য সবচেয়ে বেশি, যেমন রাজশাহী, সেখানে পূর্বাভাস সবচেয়ে কাজে লাগে।",
   decisionValueTitle: "সিদ্ধান্তের মূল্য নির্ভর করে ফলনের পঞ্জিকার উপর",
   decisionValueBody:
     "সংবেদনশীলতা নমুনার কত অংশে পূর্বাভাস কৌশল (p* ক্রস-ভ্যালিডেশনে বাছাই) ১৫ জুনের নির্দিষ্ট বীজতলার চেয়ে কম গড় ক্ষতি দেয় — কোন তারিখের পর দেরিতে রোপণে ফলন কমে, সেই অনুযায়ী ভাগ করা।",
@@ -622,18 +624,20 @@ const bn: Dict = {
   readinessTitle: "নির্বাচিত মৌসুমে পূর্বাভাসের প্রস্তুতি",
   readinessBody:
     "আজ বীজতলা করলে চারার বয়স ২১–৪৫ দিনের মধ্যে জমিতে পানি জমবে এবং রোপণের পর ফসল টিকে যাবে, তার সম্ভাবনা। যেদিন এটি p* পার হয়, সেদিন বীজতলা করা হয়।",
-  tunedTitle: "নির্দিষ্ট p* বনাম বাছাই করা p*",
+  tunedTitle: "সীমা-নিয়ম বনাম প্রত্যাশিত-ক্ষতি নিয়ম",
   tunedBody:
-    "ডিফল্ট ধারণায় ব্যাকটেস্ট; স্লাইডার এই কার্ড বদলায় না। বাছাই করা পূর্বাভাস প্রতি বছর শুধু বাকি ৪৪ বছর দেখে p* ঠিক করে।",
+    "ডিফল্ট ধারণায় ব্যাকটেস্ট; স্লাইডার এই কার্ড বদলায় না। বাছাই করা পূর্বাভাস প্রতি বছর শুধু বাকি ৪৪ বছর দেখে p* ঠিক করে। প্রত্যাশিত-ক্ষতি নিয়মে কোনো p* নেই: প্রতিদিন এটি পূর্বাভাসের প্রতিটি সদস্যে আজ বীজতলা করা আর ৩ থেকে ২৮ দিন পরে করার তুলনা করে, এবং আজকের খরচ সবচেয়ে কম হলে বীজতলা করে।",
+  sBayes: "প্রত্যাশিত-ক্ষতি নিয়ম (p* ছাড়া)",
+  sBayesPerfect: "প্রত্যাশিত-ক্ষতি নিয়ম, নিখুঁত ১৫ দিন (সীমা)",
   sForecastTuned: "পূর্বাভাস, p* বাছাই করা (এক বছর বাদ দিয়ে)",
   tunedChosen: "সবচেয়ে বেশি বাছাই হওয়া p*",
   tunedYears: "বছর",
   tunedSameTitle: "পূর্বাভাসের কিছু বার একই কেন?",
   tunedSameBody:
-    'প্রায় ১৫ মে থেকে জমিতে পানি জমার সম্ভাবনা ১-এর কাছাকাছি, তাই প্রতিটি পূর্বাভাস নিয়ম প্রথম দিনেই বীজতলা করে। সবসময় "হ্যাঁ" বলা পূর্বাভাস আর নিখুঁত পূর্বাভাস তখন একই সিদ্ধান্ত নেয় এবং সমান ক্ষতি করে। মডেল এখনও আগেভাগে বীজতলা করার খরচ ধরে না (কাজ S-2), তাই এটি মডেলের ফাঁক দেখায়, পূর্বাভাস নিখুঁত তা নয়।',
+    "প্রায় ১৫ মে থেকে জমিতে পানি জমার সম্ভাবনা ১-এর কাছাকাছি, তাই P ≥ p* হলেই বীজতলা করার নিয়ম পূর্বাভাস যা-ই বলুক প্রথম দিনেই বীজতলা করে। নিখুঁত পূর্বাভাসও একই সিদ্ধান্ত নেয়। ১ জুলাইয়ের আগে রোপণে ফলন কমে, কারণ জমিতে তখনও অন্য ফসল থাকে, তাই দুটিই বড় ক্ষতি করে। দোষ নিয়মের, পূর্বাভাসের নয়: জমি তৈরি হওয়ার সম্ভাবনা বলে না যে এখনই বীজতলা করা লাভজনক কি না। প্রত্যাশিত-ক্ষতি নিয়ম সরাসরি এই প্রশ্নটি করে।",
   tunedEdgeTitle: "বাছাই করা p* আসলে বাছাই নয়",
   tunedEdgeBody:
-    "প্রায় প্রতি বছরই বাছাই করা p* খোঁজার সীমার একদম প্রান্তে (০.১ বা ০.৯৫) থাকে। এটি একই ফাঁকের লক্ষণ: আগেভাগে বীজতলার খরচ না থাকায় খোঁজ শুধু চরম মানে চলে যায়।",
+    "প্রায় প্রতি বছরই বাছাই করা p* খোঁজার সীমার একদম প্রান্তে (০.১ বা ০.৯৫) থাকে। যে সম্ভাবনা প্রায় সবসময় ১-এর কাছে, তার উপর কোনো সীমা কাজ করে না, তাই খোঁজ চরম মানে চলে যায়। প্রত্যাশিত-ক্ষতি নিয়ম এই সীমার জায়গা নেয়।",
   resetDefaults: "আগের মান",
   assumptionsNote:
     "এসব খরচের কয়েকটির জন্য বাংলাদেশের পিয়ার-রিভিউড মান নেই। তাই এগুলো একটি পরিসরে বদলে দেখা হয়, ধরে নেওয়া হয় না।",
