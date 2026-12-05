@@ -23,6 +23,13 @@
  * date, so early establishment lets the crop flower before the October
  * terminal drought.
  *
+ * Early transplanting has a cost too (S-2): before `earlyBefore` the field is
+ * usually still under Aus rice, jute or a fallow crop, and a photoperiod-sensitive
+ * crop gains nothing from a longer vegetative stage. Each day of transplanting
+ * before `earlyBefore` costs `earlyPenalty` (an opportunity cost, swept 0–30
+ * kg/ha/day in the sensitivity analysis). Without it, every forecast trigger at
+ * a wet delta site sows on the first possible day (issue K-1).
+ *
  * Losses are in kg ha⁻¹ of grain so no currency assumption is needed. Every
  * number here is a swept assumption, not a measured Bangladesh constant (see
  * docs/research/RESEARCH_REPORT.md and docs/research/science-upgrade-2026-12.md).
@@ -78,6 +85,10 @@ export interface FarmParams {
   optimalBy: number;
   /** Yield loss per day of late transplanting, kg/ha/day (literature: ~24–109). */
   latePenalty: number;
+  /** Season day before which transplanting costs `earlyPenalty` per day (field still occupied). */
+  earlyBefore: number;
+  /** Opportunity cost per day of transplanting before `earlyBefore`, kg/ha/day. */
+  earlyPenalty: number;
   /** Attainable rainfed yield, kg/ha. */
   potentialYield: number;
   /** Cost of re-sowing the nursery, in kg/ha grain equivalent. */
@@ -107,6 +118,9 @@ export const DEFAULT_FARM: FarmParams = {
   // (Bangladesh Rice Journal; see docs/research/RESEARCH_REPORT.md). Swept 15 Jul–15 Aug.
   optimalBy: seasonIndex("07-25"),
   latePenalty: 50,
+  // Aus rice / jute harvest and land preparation in July; swept 15 Jun–15 Jul and 0–30 kg/ha/day.
+  earlyBefore: seasonIndex("07-01"),
+  earlyPenalty: 10,
   potentialYield: 4500,
   resowCost: 150,
   dryStressDays: 7,
@@ -121,6 +135,8 @@ export interface SeasonOutcome {
   resows: number;
   failure: boolean;
   lateDays: number;
+  /** Days transplanted before `earlyBefore`. */
+  earlyDays: number;
   /** Fraction of vegetative / reproductive days that were water-stress days. */
   vegStress: number;
   repStress: number;
@@ -199,6 +215,7 @@ export function simulateSeason(
         }
       }
       const lateDays = Math.max(0, t - farm.optimalBy);
+      const earlyDays = Math.max(0, farm.earlyBefore - t);
       const ws = waterStressLoss(t, farm, ponding);
       return {
         sow: s,
@@ -206,12 +223,14 @@ export function simulateSeason(
         resows,
         failure,
         lateDays,
+        earlyDays,
         vegStress: ws.vegStress,
         repStress: ws.repStress,
         stressLoss: ws.loss,
         loss: Math.min(
           farm.potentialYield + resows * farm.resowCost,
           lateDays * farm.latePenalty +
+            earlyDays * farm.earlyPenalty +
             resows * farm.resowCost +
             (failure ? farm.failureLoss * farm.potentialYield : 0) +
             ws.loss,
@@ -227,6 +246,7 @@ export function simulateSeason(
         resows,
         failure: true,
         lateDays: Math.max(0, farm.latestTransplant - farm.optimalBy),
+        earlyDays: 0,
         vegStress: 0,
         repStress: 0,
         stressLoss: 0,

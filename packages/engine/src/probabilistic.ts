@@ -41,6 +41,51 @@ export interface AnalogOptions {
    */
   covariates?: (year: number, day: number) => readonly number[] | null;
   covariateWeight?: number;
+  /**
+   * Optional archived quantitative precipitation forecast (e.g. CHIRPS-GEFS):
+   * `total(year, known)` is the forecast rain total for days [known, known + lead)
+   * of the target season `year`, issued on day `known`, or null if none. Each member's first `lead` days are
+   * rescaled to that total, keeping the analog's day-to-day pattern
+   * (a "forecast-conditioned analog" ensemble).
+   */
+  qpf?: {
+    lead: number;
+    total: (year: number, known: number) => number | null;
+  };
+}
+
+/**
+ * Fill `rain`/`et0` from day `known` on with an analog season shifted by `shift`
+ * days, then apply the optional QPF rescaling for target season `year`. Days before `known` are left as they are.
+ */
+export function spliceMember(
+  rain: Float64Array,
+  et0: Float64Array,
+  season: Season,
+  known: number,
+  shift: number,
+  qpf?: AnalogOptions["qpf"],
+  year = 0,
+): void {
+  const n = rain.length;
+  for (let i = known; i < n; i++) {
+    const j = Math.min(n - 1, Math.max(0, i + shift));
+    rain[i] = season.rain[j] as number;
+    et0[i] = season.et0[j] as number;
+  }
+  const total = qpf?.total(year, known);
+  if (!qpf || total === null || total === undefined || total < 0) return;
+  const end = Math.min(n, known + qpf.lead);
+  if (end <= known) return;
+  let s = 0;
+  for (let i = known; i < end; i++) s += rain[i] as number;
+  if (s >= 0.5) {
+    const f = total / s;
+    for (let i = known; i < end; i++) rain[i] = (rain[i] as number) * f;
+  } else {
+    // A dry analog cannot carry the forecast pattern: spread the total evenly.
+    for (let i = known; i < end; i++) rain[i] = total / (end - known);
+  }
 }
 
 export interface Member {
@@ -139,15 +184,13 @@ export function analogForecast(
 
   const searchStart = seasonIndex(params.searchStart);
   const trace = new Float64Array(n);
+  const et0 = new Float64Array(n);
   for (let i = 0; i < known; i++) trace[i] = target.rain[i] as number;
   const members: Member[] = [];
   const shifts = 2 * jitter + 1;
   for (const { season, weight } of chosen) {
     for (let shift = -jitter; shift <= jitter; shift++) {
-      for (let i = known; i < n; i++) {
-        const j = Math.min(n - 1, Math.max(0, i + shift));
-        trace[i] = season.rain[j] as number;
-      }
+      spliceMember(trace, et0, season, known, shift, opts.qpf, target.year);
       const onset = scanOnset(trace, searchStart, params);
       let firstFalse: number | null = null;
       const fromIssue = scanOnset(
@@ -288,24 +331,29 @@ export function fieldReadinessSeries(
     );
   }
   const out: number[] = [];
+  const rain = new Float64Array(n);
+  const et0 = new Float64Array(n);
   for (let t = from; t <= to; t++) {
     const known = Math.min(n, t + lead);
     const chosen = chooseAnalogs(target, library, known, opts);
     const lastTransplant = t + clock.maxSeedlingAge;
     let p = 0;
+    for (let d = t; d < known; d++) {
+      rain[d] = target.rain[d] as number;
+      et0[d] = target.et0[d] as number;
+    }
     for (const { season, weight } of chosen) {
       for (let shift = -jitter; shift <= jitter; shift++) {
+        spliceMember(rain, et0, season, known, shift, opts.qpf, target.year);
         const st = { ...(states[t] as PondState) };
         let transplant = -1;
         let dryRun = 0;
         let ok = false;
         for (let d = t; d < n; d++) {
-          const j = d < known ? d : Math.min(n - 1, Math.max(0, d + shift));
-          const src = d < known ? target : season;
           const step = pondingStep(
             st,
-            src.rain[j] as number,
-            src.et0[j] as number,
+            rain[d] as number,
+            et0[d] as number,
             clock.water,
           );
           if (transplant < 0) {
