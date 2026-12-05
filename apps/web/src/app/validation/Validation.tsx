@@ -300,7 +300,7 @@ function Body({ data }: { data: Backtest }) {
                     ? "—"
                     : `${x >= 0 ? "+" : ""}${num(x * 100, 1)}%`;
                 return (
-                  <tr key={id} className="border-white/[0.05] border-t">
+                  <tr key={id} className="border-rule border-t">
                     <td className="px-2 py-2.5 text-fg">
                       {lang === "bn" ? m.nameBn : m.name}
                     </td>
@@ -359,9 +359,9 @@ function Body({ data }: { data: Backtest }) {
                     <span className="truncate text-[11px] text-fg-subtle">
                       {r.label}
                     </span>
-                    <div className="h-2 rounded-full bg-ink-700">
+                    <div className="h-2 bg-ink-700">
                       <div
-                        className={`h-2 rounded-full ${r.c}`}
+                        className={`h-2 ${r.c}`}
                         style={{ width: `${r.w * 100}%` }}
                       />
                     </div>
@@ -385,9 +385,9 @@ function Body({ data }: { data: Backtest }) {
                   {t("yieldDecline")} {date(`2001-${band.from}`)}–
                   {date(`2001-${band.to}`)}
                 </span>
-                <div className="h-2 rounded-full bg-ink-700">
+                <div className="h-2 bg-ink-700">
                   <div
-                    className="h-2 rounded-full bg-aqua"
+                    className="h-2 bg-aqua"
                     style={{ width: `${band.forecastLooBeatsFixed * 100}%` }}
                   />
                 </div>
@@ -397,7 +397,7 @@ function Body({ data }: { data: Backtest }) {
               </div>
             ))}
           </div>
-          <div className="mt-5 rounded-xl border border-sun/30 bg-sun/[0.06] p-4">
+          <div className="mt-5 border border-sun bg-[#fbf3dd] p-4">
             <p className="font-medium text-sm text-sun">{t("findingTitle")}</p>
             <p className="mt-1 text-fg-muted text-sm leading-relaxed">
               {t("findingBody")}

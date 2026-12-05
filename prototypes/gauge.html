@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MonsoonSense · Danger Level</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Archivo:wdth,wght@62..125,400..800&family=Hind+Siliguri:wght@400;600&display=swap"><style>
+:root{--red:#C4122F;--ink:#121212;--steel:#E4E6E3;--teal:#0F6E6B}
+*{box-sizing:border-box}body{margin:0;background:var(--steel);color:var(--ink);font-family:'Archivo',sans-serif;font-variant-numeric:tabular-nums}::selection{background:#F2C6CD}
+.bar{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:0 40px;height:64px}
+.brand{font-family:'Saira Stencil One';font-size:30px;letter-spacing:.06em}
+.bar nav{display:flex;gap:4px}.bar a{color:#fff;text-decoration:none;padding:8px 12px;font-size:15px}.bar a[aria-current]{background:var(--red)}.bar a:hover{background:#333}.bar a:focus-visible{outline:2px solid #fff}
+main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:64px;max-width:1360px;margin:0 auto;padding:40px}
+.gauge{margin:0;display:flex;gap:10px;height:720px}
+.staff{position:relative;width:110px;background:#fff;border:3px solid var(--ink)}
+.band{position:absolute;left:0;width:55%;height:5%;background:#fff}.band.red{background:var(--red)}
+.band.red::after{content:"";position:absolute;left:100%;top:40%;width:30px;height:20%;background:var(--red)}
+.water{position:absolute;left:0;right:0;bottom:0;background:rgba(15,110,107,.55);border-top:3px solid var(--teal)}
+.line{position:absolute;left:-14px;right:-60px;border-top:3px dashed var(--ink)}.line span{position:absolute;left:calc(100% + 8px);top:-10px;background:var(--steel);padding:0 4px;font-weight:700;font-size:13px;white-space:nowrap}
+.scale{position:relative;width:60px}.n{position:absolute;transform:translateY(50%);font-family:'Saira Stencil One';font-size:26px}
+h1{margin:0;font-size:56px;font-weight:800;font-stretch:88%;line-height:1;max-width:16ch;letter-spacing:-.015em}
+.answer{font-size:26px;line-height:1.35;margin:22px 0 0;max-width:34ch}.answer strong{color:var(--red)}
+.why{font-size:17px;line-height:1.55;max-width:62ch;margin:18px 0 34px}
+table{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--ink)}caption{text-align:left;font-weight:700;padding:0 0 8px;font-size:15px}
+th,td{padding:12px 16px;border-bottom:1px solid #CFD2CE;text-align:left;font-size:16px}thead th{background:var(--ink);color:#fff;font-size:13px;font-weight:600}
+.big{font-family:'Saira Stencil One';font-size:26px}.cur{background:#FBEFF1}.bn{font-family:'Hind Siliguri';font-weight:400;color:#555;font-size:14px}
+.mini{position:relative;display:inline-block;width:16px;height:40px;border:2px solid var(--ink);vertical-align:middle}.mini span{position:absolute;left:0;right:0;bottom:0;background:var(--teal)}.mini i{position:absolute;left:-5px;right:-5px;border-top:2px dashed var(--ink)}
+.go{color:var(--teal);font-weight:700}.wait{color:var(--red);font-weight:700}.sr{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}
+footer{max-width:1360px;margin:0 auto;padding:0 40px 32px;font-size:13px;color:#444}
+</style></head><body>
+<header class="bar"><span class="brand">MONSOONSENSE</span><nav aria-label="Pages"><a href="#" aria-current="page">Overview</a><a href="#">Observatory</a><a href="#">Forecast</a><a href="#">Decision lab</a><a href="#">Findings</a><a href="#">Validation</a><a href="#">Methods</a></nav></header>
+<main>
+  <figure class="gauge" aria-label="Staff gauge: 33% of Barishal seasons had their real onset by 20 June. The planting line is at 50%.">
+    <div class="staff"><span class="band red" style="bottom:0%"></span><span class="band" style="bottom:5%"></span><span class="band red" style="bottom:10%"></span><span class="band" style="bottom:15%"></span><span class="band red" style="bottom:20%"></span><span class="band" style="bottom:25%"></span><span class="band red" style="bottom:30%"></span><span class="band" style="bottom:35%"></span><span class="band red" style="bottom:40%"></span><span class="band" style="bottom:45%"></span><span class="band red" style="bottom:50%"></span><span class="band" style="bottom:55%"></span><span class="band red" style="bottom:60%"></span><span class="band" style="bottom:65%"></span><span class="band red" style="bottom:70%"></span><span class="band" style="bottom:75%"></span><span class="band red" style="bottom:80%"></span><span class="band" style="bottom:85%"></span><span class="band red" style="bottom:90%"></span><span class="band" style="bottom:95%"></span><div class="water" style="height:33%"></div><div class="line" style="bottom:50%"><span>Planting line 50%</span></div></div>
+    <div class="scale"><span class="n" style="bottom:0%">0</span><span class="n" style="bottom:10%">10</span><span class="n" style="bottom:20%">20</span><span class="n" style="bottom:30%">30</span><span class="n" style="bottom:40%">40</span><span class="n" style="bottom:50%">50</span><span class="n" style="bottom:60%">60</span><span class="n" style="bottom:70%">70</span><span class="n" style="bottom:80%">80</span><span class="n" style="bottom:90%">90</span><span class="n" style="bottom:100%">100</span></div>
+  </figure>
+  <section>
+    <h1>Barishal: has the real monsoon arrived by 20&nbsp;June?</h1>
+    <p class="answer">In <strong>15 of 45</strong> seasons, yes. The water stands at <strong>33%</strong>, below the 50% planting line.</p>
+    <p class="why">Each farmer sets their own line. A risk-averse farmer may wait for 70%; one with a well can plant at 30%. One message for everyone leaves 44% of farmer types worse off; their own line, 19%.</p>
+    <table><caption>Onset bulletin · real onset by 20 June · CHIRPS 1981–2025</caption>
+      <thead><tr><th scope="col">Station</th><th scope="col">Seasons</th><th scope="col">Share</th><th scope="col"><span class="sr">Gauge</span></th><th scope="col">vs 50% line</th></tr></thead>
+      <tbody><tr class="cur"><th scope="row">Barishal <span class="bn">বরিশাল</span></th><td>15 of 45</td><td class="big">33%</td><td><span class="mini"><span style="height:33%"></span><i style="bottom:50%"></i></span></td><td class="wait">Below line</td></tr><tr><th scope="row">Jashore <span class="bn">যশোর</span></th><td>23 of 45</td><td class="big">51%</td><td><span class="mini"><span style="height:51%"></span><i style="bottom:50%"></i></span></td><td class="go">Above line</td></tr><tr><th scope="row">Rajshahi <span class="bn">রাজশাহী</span></th><td>26 of 45</td><td class="big">58%</td><td><span class="mini"><span style="height:58%"></span><i style="bottom:50%"></i></span></td><td class="go">Above line</td></tr><tr><th scope="row">Dinajpur <span class="bn">দিনাজপুর</span></th><td>38 of 45</td><td class="big">84%</td><td><span class="mini"><span style="height:84%"></span><i style="bottom:50%"></i></span></td><td class="go">Above line</td></tr></tbody></table>
+  </section>
+</main>
+<footer>Research software. Not an official advisory: follow BMD, DAE and BAMIS guidance.</footer></body></html>

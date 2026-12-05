@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@monsoonsense/engine": "*",
+    "@types/three": "^0.170.0",
     "clsx": "^2.1.1",
     "d3-geo": "^3.1.2",
     "echarts": "^6.1.0",
@@ -21,6 +22,7 @@
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "three": "^0.170.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
   },

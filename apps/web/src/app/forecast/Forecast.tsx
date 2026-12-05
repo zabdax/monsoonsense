@@ -401,8 +401,8 @@ function ForecastBody({
       },
       yAxis: { type: "value", name: "mm", ...axisStyle },
       series: [
-        ...band(p10, p90, "rgba(51,140,237,0.14)", "outer"),
-        ...band(p25, p75, "rgba(51,140,237,0.28)", "inner"),
+        ...band(p10, p90, "rgba(11,111,168,0.14)", "outer"),
+        ...band(p25, p75, "rgba(11,111,168,0.28)", "inner"),
         {
           name: t("analogMedian"),
           type: "line",
@@ -522,7 +522,7 @@ function ForecastBody({
               { color: C.sun, label: t("observed") },
               { color: C.rainSoft, label: t("analogMedian"), dashed: true },
               {
-                color: "rgba(51,140,237,0.55)",
+                color: "rgba(11,111,168,0.55)",
                 label: `${t("bandInner")} / ${t("bandOuter")}`,
               },
             ]}

@@ -88,7 +88,7 @@ const en = {
   chk6: "Negative results are reported, including where forecasts make farmers worse off.",
   langToggle: "বাংলা",
   disclaimer:
-    "Research software. Not an official agricultural advisory — in Bangladesh, follow BMD, DAE and BAMIS guidance.",
+    "Research software. Not an official agricultural advisory: in Bangladesh, follow BMD, DAE and BAMIS guidance.",
   loading: "Loading data…",
   loadError:
     "Could not load data. Run the pipeline (npm run data) and rebuild.",
@@ -156,6 +156,71 @@ const en = {
   claimNo3: "Yield forecasts or official advisories",
   sitesTitle: "Four stations across the rainfall gradient",
   meanOnset: "Median onset",
+  metaRain: "Rain",
+  metaRainV: "CHIRPS v2.0, 0.05°",
+  metaSeasons: "Seasons",
+  metaSeasonsV: "1981–2025",
+  metaRule: "Onset rule",
+  metaRuleV: "Han et al. 2024",
+  towerTitle: "45 monsoons, stacked",
+  read1: "Each tower is one rain site.",
+  read2: "Each slice is one season: 1981 at the bottom, 2025 at the top.",
+  read3:
+    "Darker blue: the real monsoon came earlier. Sand: it came late. White: the onset rule found no real start that season.",
+  keyEarly: "Early",
+  keyLate: "Late",
+  keyNone: "No onset",
+  hint3d: "Drag to turn · scroll to zoom · point at a slice to read its season",
+  noWebgl:
+    "The 3D map needs WebGL, which this browser has turned off. The table shows the same numbers.",
+  mapAria:
+    "3D map of Bangladesh. Each of the four sites has a tower of 45 slices, one per season from 1981 at the bottom to 2025 at the top, coloured by onset date. The table gives the same numbers.",
+  colRange: "Middle 8 of 10 onset dates (seasons with no onset left out)",
+  colFalse: "Seasons with a false onset",
+  sumText:
+    "{n} of {total} seasons had a real onset. Their median is {med}, and 8 in 10 of them fell between {p10} and {p90}. {none} seasons had no real onset. {false}% of all seasons had at least one false start.",
+  yrOnset: "Real onset on {date}.",
+  yrNone: "No real onset by the rule this season.",
+  yrFalse:
+    "{n} days when rain met the onset test, then a damaging dry spell followed.",
+  yrFalse1:
+    "1 day when rain met the onset test, then a damaging dry spell followed.",
+  yrNoFalse: "No false-start days.",
+  bay: "Bay of Bengal",
+  resultsTitle: "What the 45 years show",
+  navAtlas: "Onset Atlas",
+  atTitle: "Has the real monsoon started? Division by division",
+  atBody:
+    "Each of Bangladesh's eight divisions rises by the share of the last 45 seasons (1981–2025) in which its real monsoon had started by the chosen date. Rain is CHIRPS satellite data averaged over the whole division.",
+  atDate: "Date",
+  atPlay: "Play the season",
+  atPause: "Pause",
+  atRead1: "Each block is one division.",
+  atRead2:
+    "Taller and darker: in more of the 45 seasons, the real monsoon had started by this date.",
+  atRead3:
+    "Striped top: the onset rule is borrowed from the nearest study site, so read it with more caution.",
+  atShare:
+    "By {date}, the real monsoon had started in {k} of {n} seasons ({p}%).",
+  atStats:
+    "Median onset {med}; 8 in 10 onsets fell between {p10} and {p90}. {false}% of seasons had at least one false start; {none} had no real onset.",
+  atCalibrated:
+    "Onset rule: the {site} study site, inside this division (calibrated).",
+  atBorrowed:
+    "Onset rule borrowed from the {site} study site, {km} km away. Less certain.",
+  atRank: "Divisions on {date}",
+  atOwn: "own site",
+  atBor: "borrowed",
+  atCheckTitle: "Does a division average match its station?",
+  atCheckBody:
+    "Averaging rain over a whole division smooths it, and the onset rule was tuned on station rain. For the four divisions that hold a study station, this compares the two over the same 45 seasons.",
+  atColMed: "Median onset, division / station",
+  atColWithin: "Same onset within 7 days",
+  atColBy20: "Onset by 20 Jun, division / station",
+  atAria:
+    "3D map of Bangladesh's eight divisions. Each rises by the share of 45 seasons with a real monsoon onset by the chosen date. The table gives the same numbers.",
+  atNote: "Past frequencies, not a forecast.",
+  division: "Division",
 
   obsTitle: "Monsoon Observatory",
   obsBody:
@@ -421,6 +486,64 @@ const bn: Dict = {
   claimNo3: "ফলনের পূর্বাভাস বা সরকারি পরামর্শ",
   sitesTitle: "বৃষ্টির ঢাল বরাবর চারটি স্টেশন",
   meanOnset: "মধ্যমা বর্ষা শুরু",
+  metaRain: "বৃষ্টি",
+  metaRainV: "CHIRPS v2.0, ০.০৫°",
+  metaSeasons: "মৌসুম",
+  metaSeasonsV: "১৯৮১–২০২৫",
+  metaRule: "বর্ষা শুরুর নিয়ম",
+  metaRuleV: "হান ও অন্যান্য ২০২৪",
+  towerTitle: "৪৫টি বর্ষা, স্তরে স্তরে",
+  read1: "প্রতিটি স্তম্ভ একটি বৃষ্টি-স্থান।",
+  read2: "প্রতিটি চাকতি একটি মৌসুম: নিচে ১৯৮১, উপরে ২০২৫।",
+  read3:
+    "গাঢ় নীল: প্রকৃত বর্ষা আগে এসেছে। বালুরঙা: দেরিতে এসেছে। সাদা: নিয়ম অনুযায়ী সেই মৌসুমে প্রকৃত শুরু হয়নি।",
+  keyEarly: "আগে",
+  keyLate: "দেরিতে",
+  keyNone: "শুরু হয়নি",
+  hint3d: "ঘোরাতে টানুন · জুম করতে স্ক্রল করুন · মৌসুম দেখতে চাকতির ওপর রাখুন",
+  noWebgl: "৩ডি মানচিত্রের জন্য WebGL দরকার, যা এই ব্রাউজারে বন্ধ। সারণিতে একই সংখ্যা আছে।",
+  mapAria:
+    "বাংলাদেশের ৩ডি মানচিত্র। চারটি স্থানের প্রতিটিতে ৪৫টি চাকতির স্তম্ভ, নিচে ১৯৮১ থেকে উপরে ২০২৫, রং বর্ষা শুরুর তারিখ অনুযায়ী। সারণিতে একই সংখ্যা আছে।",
+  colRange: "মাঝের ১০টির ৮টি শুরুর তারিখ (শুরু না হওয়া মৌসুম বাদে)",
+  colFalse: "ভুয়া শুরু হওয়া মৌসুম",
+  sumText:
+    "{total}টি মৌসুমের {n}টিতে প্রকৃত বর্ষা শুরু হয়েছে। সেগুলোর মধ্যমা {med}, এবং প্রতি ১০টির ৮টি {p10} থেকে {p90}-এর মধ্যে। {none}টি মৌসুমে প্রকৃত শুরু হয়নি। সব মৌসুমের {false}%-এ অন্তত একবার ভুয়া শুরু হয়েছে।",
+  yrOnset: "প্রকৃত বর্ষা শুরু {date}।",
+  yrNone: "এই মৌসুমে নিয়ম অনুযায়ী প্রকৃত বর্ষা শুরু হয়নি।",
+  yrFalse: "{n} দিন বৃষ্টি শুরুর শর্ত পূরণ করেছিল, তারপর ক্ষতিকর খরা এসেছে।",
+  yrFalse1: "১ দিন বৃষ্টি শুরুর শর্ত পূরণ করেছিল, তারপর ক্ষতিকর খরা এসেছে।",
+  yrNoFalse: "কোনো ভুয়া শুরুর দিন নেই।",
+  bay: "বঙ্গোপসাগর",
+  resultsTitle: "৪৫ বছর যা দেখায়",
+  navAtlas: "বর্ষা-শুরুর মানচিত্র",
+  atTitle: "প্রকৃত বর্ষা কি শুরু হয়েছে? বিভাগ ধরে ধরে",
+  atBody:
+    "বাংলাদেশের আটটি বিভাগের প্রতিটি উঁচু হয় গত ৪৫ মৌসুমের (১৯৮১–২০২৫) কতটিতে বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হয়েছিল সেই হারে। বৃষ্টি CHIRPS উপগ্রহ-তথ্য, পুরো বিভাগের গড়।",
+  atDate: "তারিখ",
+  atPlay: "মৌসুম চালান",
+  atPause: "থামান",
+  atRead1: "প্রতিটি ব্লক একটি বিভাগ।",
+  atRead2: "উঁচু ও গাঢ়: ৪৫ মৌসুমের বেশিগুলোতে এই তারিখের মধ্যে প্রকৃত বর্ষা শুরু হয়েছিল।",
+  atRead3:
+    "ডোরাকাটা ছাদ: শুরুর নিয়মটি নিকটতম গবেষণা-স্থান থেকে ধার করা, তাই বেশি সতর্কভাবে পড়ুন।",
+  atShare: "{date}-এর মধ্যে {n}টি মৌসুমের {k}টিতে প্রকৃত বর্ষা শুরু হয়েছিল ({p}%)।",
+  atStats:
+    "মধ্যমা বর্ষা শুরু {med}; প্রতি ১০টির ৮টি শুরু {p10} থেকে {p90}-এর মধ্যে। {false}% মৌসুমে অন্তত একবার ভুয়া শুরু; {none}টিতে প্রকৃত শুরু হয়নি।",
+  atCalibrated: "শুরুর নিয়ম: এই বিভাগের ভেতরের {site} গবেষণা-স্থান (যাচাইকৃত)।",
+  atBorrowed: "শুরুর নিয়ম {km} কিমি দূরের {site} গবেষণা-স্থান থেকে ধার করা। কম নিশ্চিত।",
+  atRank: "{date}-এ বিভাগগুলো",
+  atOwn: "নিজস্ব স্থান",
+  atBor: "ধার করা",
+  atCheckTitle: "বিভাগের গড় কি স্টেশনের সাথে মেলে?",
+  atCheckBody:
+    "পুরো বিভাগের বৃষ্টির গড় নিলে তা মসৃণ হয়ে যায়, আর শুরুর নিয়মটি স্টেশনের বৃষ্টিতে ঠিক করা। যে চারটি বিভাগে গবেষণা-স্টেশন আছে, সেখানে একই ৪৫ মৌসুমে দুটোর তুলনা।",
+  atColMed: "মধ্যমা শুরু, বিভাগ / স্টেশন",
+  atColWithin: "৭ দিনের মধ্যে একই শুরু",
+  atColBy20: "২০ জুনের মধ্যে শুরু, বিভাগ / স্টেশন",
+  atAria:
+    "বাংলাদেশের আটটি বিভাগের ৩ডি মানচিত্র। প্রতিটি উঁচু হয় বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হওয়া মৌসুমের হারে। সারণিতে একই সংখ্যা আছে।",
+  atNote: "অতীতের হার, পূর্বাভাস নয়।",
+  division: "বিভাগ",
 
   obsTitle: "বর্ষা পর্যবেক্ষণাগার",
   obsBody:

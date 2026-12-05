@@ -8,7 +8,7 @@ import { useLang } from "@/lib/i18n";
 
 function Eq({ children }: { children: ReactNode }) {
   return (
-    <pre className="overflow-x-auto rounded-lg border border-white/[0.06] bg-ink-950/70 px-4 py-3 font-mono text-[13px] text-rain-soft leading-relaxed">
+    <pre className="overflow-x-auto border border-rule bg-ink-800 px-4 py-3 font-[ui-monospace,Consolas,monospace] text-[13px] text-fg leading-relaxed">
       {children}
     </pre>
   );
@@ -102,7 +102,7 @@ export function Methods() {
                 const p = HAN2024_PARAMS[id];
                 const m = siteMeta(id);
                 return (
-                  <tr key={id} className="border-white/[0.05] border-t">
+                  <tr key={id} className="border-rule border-t">
                     <td className="py-1.5 font-sans text-fg">
                       {lang === "bn" ? m.nameBn : m.name}
                     </td>

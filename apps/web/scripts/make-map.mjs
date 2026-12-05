@@ -3,7 +3,7 @@
 // Usage: node apps/web/scripts/make-map.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { geoMercator, geoPath } from "d3-geo";
+import { geoArea, geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 
 const require = createRequire(import.meta.url);
@@ -81,3 +81,61 @@ writeFileSync(
   JSON.stringify(out),
 );
 console.log("map.json", JSON.stringify(out).length, "bytes");
+
+// Divisions (geoBoundaries gbOpen BGD ADM1, CC0), in the same projection as map.json so
+// they line up with the sites. Kept in their own file so the overview bundle stays small.
+const adm1 = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../../data/raw/boundaries/bgd-adm1-simplified.geojson",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+);
+const ISO = {
+  "BD-A": "barishal",
+  "BD-B": "chattogram",
+  "BD-C": "dhaka",
+  "BD-D": "khulna",
+  "BD-E": "rajshahi",
+  "BD-F": "rangpur",
+  "BD-G": "sylhet",
+  "BD-H": "mymensingh",
+};
+// d3-geo reads exterior rings clockwise on the sphere; GeoJSON files use the opposite
+// order, which d3 would read as "the whole globe minus the division".
+const rewind = (f) => {
+  if (geoArea(f) <= 2 * Math.PI) return f;
+  const g = f.geometry;
+  const flip = (poly) => poly.map((ring) => [...ring].reverse());
+  return {
+    ...f,
+    geometry: {
+      type: g.type,
+      coordinates:
+        g.type === "Polygon" ? flip(g.coordinates) : g.coordinates.map(flip),
+    },
+  };
+};
+const divisions = {};
+for (const f of adm1.features) {
+  const id = ISO[f.properties.shapeISO];
+  if (!id) throw new Error(`unknown division ${f.properties.shapeISO}`);
+  const g = rewind(f);
+  if (geoArea(g) > 0.01) throw new Error(`${id}: area still wrong after rewind`);
+  divisions[id] = {
+    d: round(path(g)),
+    label: path.centroid(g).map((v) => Math.round(v)),
+  };
+}
+writeFileSync(
+  new URL("../src/data/divisions-map.json", import.meta.url),
+  JSON.stringify({
+    width: W,
+    height: H,
+    source: "geoBoundaries gbOpen BGD ADM1 simplified (CC0), 2015",
+    divisions,
+  }),
+);
+console.log("divisions-map.json", Object.keys(divisions).length, "divisions");

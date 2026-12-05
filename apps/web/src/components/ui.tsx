@@ -20,16 +20,15 @@ export function Card({
 }) {
   return (
     <section
-      className={clsx(
-        "rounded-2xl border border-white/[0.07] bg-ink-850/80 p-5 shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset] backdrop-blur sm:p-6",
-        className,
-      )}
+      className={clsx("border border-line bg-ink-850 p-5 sm:p-6", className)}
     >
       {(title || action) && (
         <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             {title && (
-              <h2 className="font-semibold text-fg tracking-tight">{title}</h2>
+              <h2 className="font-display font-semibold text-[22px] text-fg leading-tight tracking-[0.01em]">
+                {title}
+              </h2>
             )}
             {subtitle && (
               <p className="mt-1 max-w-prose text-fg-muted text-sm">
@@ -46,7 +45,8 @@ export function Card({
 }
 
 export function PageHeader({
-  eyebrow,
+  // Kickers above headings are out of the survey-sheet language; the prop stays for callers.
+  eyebrow: _eyebrow,
   title,
   body,
 }: {
@@ -55,16 +55,13 @@ export function PageHeader({
   body: string;
 }) {
   return (
-    <header className="animate-rise mb-8 max-w-3xl">
-      {eyebrow && (
-        <p className="mb-3 font-mono text-[11px] text-rain-soft uppercase tracking-[0.2em]">
-          {eyebrow}
-        </p>
-      )}
-      <h1 className="font-semibold text-3xl text-fg tracking-tight sm:text-4xl">
+    <header className="mb-8 max-w-3xl">
+      <h1 className="text-balance font-display font-bold text-[clamp(2.25rem,4vw,3.25rem)] text-fg leading-[1.02]">
         {title}
       </h1>
-      <p className="mt-3 text-fg-muted leading-relaxed">{body}</p>
+      <p className="mt-3 max-w-[68ch] text-[17px] text-fg-muted leading-relaxed">
+        {body}
+      </p>
     </header>
   );
 }
@@ -81,10 +78,10 @@ export function Stat({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-ink-900/60 p-4">
+    <div className="border-line border-t-2 pt-3">
       <div
         className={clsx(
-          "font-semibold text-2xl tabular-nums tracking-tight",
+          "font-display font-semibold text-[32px] leading-none",
           tone === "rain" && "text-rain-soft",
           tone === "aqua" && "text-aqua",
           tone === "dry" && "text-dry",
@@ -115,7 +112,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex flex-wrap gap-1 rounded-xl border border-white/[0.07] bg-ink-900/70 p-1"
+      className="inline-flex flex-wrap border-line border-t border-l"
     >
       {options.map((o) => (
         // biome-ignore lint/a11y/useSemanticElements: styled segmented control inside a radiogroup.
@@ -126,10 +123,10 @@ export function Segmented<T extends string>({
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
           className={clsx(
-            "rounded-lg px-3 py-1.5 font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-rain",
+            "border-line border-r border-b px-3 py-1.5 font-display text-[15px] tracking-[0.03em] transition-colors",
             o.value === value
-              ? "bg-ink-600 text-fg shadow-sm"
-              : "text-fg-muted hover:bg-ink-700/60 hover:text-fg",
+              ? "bg-line text-ink-900"
+              : "bg-ink-850 text-fg hover:bg-sea",
           )}
         >
           {o.label}
@@ -184,9 +181,7 @@ export function Slider({
     <label className="block">
       <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
         <span className="text-fg-muted">{label}</span>
-        <span className="font-medium font-mono text-fg tabular-nums">
-          {display ?? value}
-        </span>
+        <span className="font-semibold text-fg">{display ?? value}</span>
       </div>
       <input
         type="range"
