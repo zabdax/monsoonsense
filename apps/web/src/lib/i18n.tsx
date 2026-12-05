@@ -189,6 +189,9 @@ const en = {
   bay: "Bay of Bengal",
   resultsTitle: "What the 45 years show",
   navAtlas: "Onset Atlas",
+  viewLabel: "Map view",
+  viewDivisions: "8 divisions, by date",
+  viewStations: "4 stations, 45 seasons",
   atTitle: "Has the real monsoon started? Division by division",
   atBody:
     "Each of Bangladesh's eight divisions rises by the share of the last 45 seasons (1981–2025) in which its real monsoon had started by the chosen date. Rain is CHIRPS satellite data at 5 places in each division, each read exactly like a study station.",
@@ -518,6 +521,9 @@ const bn: Dict = {
   bay: "বঙ্গোপসাগর",
   resultsTitle: "৪৫ বছর যা দেখায়",
   navAtlas: "বর্ষা-শুরুর মানচিত্র",
+  viewLabel: "মানচিত্রের ধরন",
+  viewDivisions: "৮ বিভাগ, তারিখ অনুযায়ী",
+  viewStations: "৪ স্টেশন, ৪৫ মৌসুম",
   atTitle: "প্রকৃত বর্ষা কি শুরু হয়েছে? বিভাগ ধরে ধরে",
   atBody:
     "বাংলাদেশের আটটি বিভাগের প্রতিটি উঁচু হয় গত ৪৫ মৌসুমের (১৯৮১–২০২৫) কতটিতে বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হয়েছিল সেই হারে। বৃষ্টি CHIRPS উপগ্রহ-তথ্য, প্রতিটি বিভাগের ৫টি স্থানে, প্রতিটি গবেষণা-স্টেশনের মতো করেই পড়া।",

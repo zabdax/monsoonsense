@@ -11,6 +11,7 @@ import {
   TowerMap,
   type TowerSeason,
 } from "@/components/TowerMap";
+import { Segmented } from "@/components/ui";
 import {
   dayIso,
   SITE_IDS,
@@ -19,6 +20,7 @@ import {
   useBacktest,
 } from "@/lib/data";
 import { type TKey, useLang } from "@/lib/i18n";
+import { Atlas } from "./atlas/Atlas";
 
 const quantile = (sorted: number[], p: number) =>
   sorted[Math.round((sorted.length - 1) * p)] ?? 0;
@@ -35,6 +37,7 @@ export function Overview() {
   const { t, num, date, lang } = useLang();
   const { data } = useBacktest();
   const [sel, setSel] = useState<SiteId>("barishal");
+  const [view, setView] = useState<"divisions" | "stations">("divisions");
   const [hover, setHover] = useState<{
     id: SiteId;
     season: TowerSeason;
@@ -196,232 +199,250 @@ export function Overview() {
 
   return (
     <div className="space-y-24">
-      {/* First viewport: the question, and the 45-season answer on the map. */}
-      <section className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:gap-12">
-        <figure className="m-0 xl:order-none">
-          {model ? (
-            <TowerMap
-              towers={model.towers}
-              selected={sel}
-              labels={labels}
-              bayLabel={t("bay")}
-              ariaLabel={t("mapAria")}
-              noWebgl={t("noWebgl")}
-              onSelect={setSel}
-              onHover={setHover}
-            />
-          ) : (
-            <div className="grid h-[clamp(420px,62vh,660px)] place-items-center border border-line text-fg-muted">
-              {t("loading")}
-            </div>
-          )}
-          <figcaption className="mt-2 text-[13px] text-fg-subtle">
-            {t("hint3d")}
-          </figcaption>
-        </figure>
-
-        <div>
-          <h1 className="text-balance font-display font-bold text-[clamp(2.5rem,4.4vw,3.75rem)] leading-[0.98]">
-            {t("heroTitle1")} {t("heroTitle2")}
-          </h1>
-          <p className="mt-4 max-w-[62ch] text-[17px] text-fg-muted leading-relaxed">
-            {t("heroBody")}
-          </p>
-
-          <h2 className="mt-8 font-display font-semibold text-[24px]">
-            {t("towerTitle")}
-          </h2>
-          <ol className="mt-3 grid gap-2">
-            {(["read1", "read2", "read3"] as const).map((k, i) => (
-              <li
-                key={k}
-                className="grid grid-cols-[28px_1fr] items-start text-[15px] leading-snug"
-              >
-                <span
-                  aria-hidden
-                  className="grid size-[22px] place-items-center border border-line font-display font-bold text-[14px]"
-                >
-                  {num(i + 1)}
-                </span>
-                {t(k)}
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-4" aria-hidden>
-            <div className="flex items-start gap-2.5 text-[13px]">
-              <span>{t("keyEarly")}</span>
-              {/* Date anchors sit under the ramp so colour reads as a date. */}
-              <span className="relative mb-5 flex-1">
-                <span
-                  className="block h-3.5 border border-line"
-                  style={{ background: ramp }}
+      <div className="space-y-6">
+        <Segmented
+          label={t("viewLabel")}
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "divisions", label: t("viewDivisions") },
+            { value: "stations", label: t("viewStations") },
+          ]}
+        />
+        {view === "divisions" ? (
+          <Atlas />
+        ) : (
+          <section className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:gap-12">
+            <figure className="m-0 xl:order-none">
+              {model ? (
+                <TowerMap
+                  towers={model.towers}
+                  selected={sel}
+                  labels={labels}
+                  bayLabel={t("bay")}
+                  ariaLabel={t("mapAria")}
+                  noWebgl={t("noWebgl")}
+                  onSelect={setSel}
+                  onHover={setHover}
                 />
-                {ticks.map((x, i) => (
-                  <span
-                    key={x}
-                    className="absolute top-4 whitespace-nowrap text-[12px] text-fg-muted"
-                    style={{
-                      left: `${pos(x)}%`,
-                      transform:
-                        i === 0
-                          ? "none"
-                          : i === ticks.length - 1
-                            ? "translateX(-100%)"
-                            : "translateX(-50%)",
-                    }}
-                  >
-                    {d(x)}
-                  </span>
-                ))}
-              </span>
-              <span>{t("keyLate")}</span>
-              <span className="ml-2 inline-flex items-center gap-1.5">
-                <i className="inline-block size-3.5 border border-line bg-white" />
-                {t("keyNone")}
-              </span>
-            </div>
-          </div>
+              ) : (
+                <div className="grid h-[clamp(420px,62vh,660px)] place-items-center border border-line text-fg-muted">
+                  {t("loading")}
+                </div>
+              )}
+              <figcaption className="mt-2 text-[13px] text-fg-subtle">
+                {t("hint3d")}
+              </figcaption>
+            </figure>
 
-          <div
-            aria-live="polite"
-            className="mt-4 min-h-[92px] border border-line px-4 py-3"
-          >
-            {readout && (
-              <>
-                <p className="font-display font-semibold text-[20px] tracking-[0.02em]">
-                  {readout.head}
-                </p>
-                <p className="mt-1 text-[15px] leading-snug">{readout.body}</p>
-              </>
-            )}
-          </div>
+            <div>
+              <h1 className="text-balance font-display font-bold text-[clamp(2.5rem,4.4vw,3.75rem)] leading-[0.98]">
+                {t("heroTitle1")} {t("heroTitle2")}
+              </h1>
+              <p className="mt-4 max-w-[62ch] text-[17px] text-fg-muted leading-relaxed">
+                {t("heroBody")}
+              </p>
 
-          {model && (
-            <table className="mt-4 w-full border-collapse">
-              <thead>
-                <tr className="border-line border-b">
-                  <th
-                    scope="col"
-                    className="pb-1.5 text-left font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+              <h2 className="mt-8 font-display font-semibold text-[24px]">
+                {t("towerTitle")}
+              </h2>
+              <ol className="mt-3 grid gap-2">
+                {(["read1", "read2", "read3"] as const).map((k, i) => (
+                  <li
+                    key={k}
+                    className="grid grid-cols-[28px_1fr] items-start text-[15px] leading-snug"
                   >
-                    {t("site")}
-                  </th>
-                  <th
-                    scope="col"
-                    className="w-[44%] pr-4 pb-1.5 text-left font-normal"
-                  >
-                    <span className="sr-only">{t("colRange")}</span>
                     <span
                       aria-hidden
-                      className="relative block h-4 text-[12px] text-fg-muted"
+                      className="grid size-[22px] place-items-center border border-line font-display font-bold text-[14px]"
                     >
-                      {ticks.map((x, i) => (
-                        <span
-                          key={x}
-                          className="absolute whitespace-nowrap"
-                          style={{
-                            left: `${pos(x)}%`,
-                            transform:
-                              i === 0
-                                ? "none"
-                                : i === ticks.length - 1
-                                  ? "translateX(-100%)"
-                                  : "translateX(-50%)",
-                          }}
-                        >
-                          {d(x)}
-                        </span>
-                      ))}
+                      {num(i + 1)}
                     </span>
-                  </th>
-                  <th
-                    scope="col"
-                    className="pb-1.5 text-right font-display font-medium text-[12px] uppercase tracking-[0.06em]"
-                  >
-                    {t("meanOnset")}
-                  </th>
-                  <th
-                    scope="col"
-                    className="pb-1.5 pl-3 text-right font-display font-medium text-[12px] uppercase leading-tight tracking-[0.06em]"
-                  >
-                    {t("colFalse")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {ORDER.map((id) => {
-                  const s = model.sites[id];
-                  const on = id === sel;
-                  return (
-                    <tr
-                      key={id}
-                      className={
-                        on
-                          ? "border-rule border-b bg-sea"
-                          : "border-rule border-b"
-                      }
-                    >
-                      <th scope="row" className="py-1.5 text-left font-normal">
-                        <button
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => setSel(id)}
-                          className="block px-1.5 py-0.5 text-left hover:underline"
-                        >
-                          <span className="block font-display font-semibold text-[18px] tracking-[0.03em]">
-                            {name(id)}
-                          </span>
-                        </button>
+                    {t(k)}
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-4" aria-hidden>
+                <div className="flex items-start gap-2.5 text-[13px]">
+                  <span>{t("keyEarly")}</span>
+                  {/* Date anchors sit under the ramp so colour reads as a date. */}
+                  <span className="relative mb-5 flex-1">
+                    <span
+                      className="block h-3.5 border border-line"
+                      style={{ background: ramp }}
+                    />
+                    {ticks.map((x, i) => (
+                      <span
+                        key={x}
+                        className="absolute top-4 whitespace-nowrap text-[12px] text-fg-muted"
+                        style={{
+                          left: `${pos(x)}%`,
+                          transform:
+                            i === 0
+                              ? "none"
+                              : i === ticks.length - 1
+                                ? "translateX(-100%)"
+                                : "translateX(-50%)",
+                        }}
+                      >
+                        {d(x)}
+                      </span>
+                    ))}
+                  </span>
+                  <span>{t("keyLate")}</span>
+                  <span className="ml-2 inline-flex items-center gap-1.5">
+                    <i className="inline-block size-3.5 border border-line bg-white" />
+                    {t("keyNone")}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                aria-live="polite"
+                className="mt-4 min-h-[92px] border border-line px-4 py-3"
+              >
+                {readout && (
+                  <>
+                    <p className="font-display font-semibold text-[20px] tracking-[0.02em]">
+                      {readout.head}
+                    </p>
+                    <p className="mt-1 text-[15px] leading-snug">
+                      {readout.body}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {model && (
+                <table className="mt-4 w-full border-collapse">
+                  <thead>
+                    <tr className="border-line border-b">
+                      <th
+                        scope="col"
+                        className="pb-1.5 text-left font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                      >
+                        {t("site")}
                       </th>
-                      <td className="pr-4">
+                      <th
+                        scope="col"
+                        className="w-[44%] pr-4 pb-1.5 text-left font-normal"
+                      >
+                        <span className="sr-only">{t("colRange")}</span>
                         <span
-                          className="relative block h-5"
-                          role="img"
-                          aria-label={`${d(s.p10)} – ${d(s.p90)}`}
+                          aria-hidden
+                          className="relative block h-4 text-[12px] text-fg-muted"
                         >
-                          <span
-                            className="absolute top-[7px] h-1.5 bg-rain"
-                            style={{
-                              left: `${pos(s.p10)}%`,
-                              width: `${pos(s.p90) - pos(s.p10)}%`,
-                            }}
-                          />
-                          <span
-                            className="absolute top-0.5 -ml-[1.5px] h-[18px] w-[3px] bg-line"
-                            style={{ left: `${pos(s.med)}%` }}
-                          />
+                          {ticks.map((x, i) => (
+                            <span
+                              key={x}
+                              className="absolute whitespace-nowrap"
+                              style={{
+                                left: `${pos(x)}%`,
+                                transform:
+                                  i === 0
+                                    ? "none"
+                                    : i === ticks.length - 1
+                                      ? "translateX(-100%)"
+                                      : "translateX(-50%)",
+                              }}
+                            >
+                              {d(x)}
+                            </span>
+                          ))}
                         </span>
-                      </td>
-                      <td className="text-right text-[17px]">{d(s.med)}</td>
-                      <td className="text-right text-[17px]">
-                        {num(s.falsePct)}%
-                      </td>
+                      </th>
+                      <th
+                        scope="col"
+                        className="pb-1.5 text-right font-display font-medium text-[12px] uppercase tracking-[0.06em]"
+                      >
+                        {t("meanOnset")}
+                      </th>
+                      <th
+                        scope="col"
+                        className="pb-1.5 pl-3 text-right font-display font-medium text-[12px] uppercase leading-tight tracking-[0.06em]"
+                      >
+                        {t("colFalse")}
+                      </th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
+                  </thead>
+                  <tbody>
+                    {ORDER.map((id) => {
+                      const s = model.sites[id];
+                      const on = id === sel;
+                      return (
+                        <tr
+                          key={id}
+                          className={
+                            on
+                              ? "border-rule border-b bg-sea"
+                              : "border-rule border-b"
+                          }
+                        >
+                          <th
+                            scope="row"
+                            className="py-1.5 text-left font-normal"
+                          >
+                            <button
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() => setSel(id)}
+                              className="block px-1.5 py-0.5 text-left hover:underline"
+                            >
+                              <span className="block font-display font-semibold text-[18px] tracking-[0.03em]">
+                                {name(id)}
+                              </span>
+                            </button>
+                          </th>
+                          <td className="pr-4">
+                            <span
+                              className="relative block h-5"
+                              role="img"
+                              aria-label={`${d(s.p10)} – ${d(s.p90)}`}
+                            >
+                              <span
+                                className="absolute top-[7px] h-1.5 bg-rain"
+                                style={{
+                                  left: `${pos(s.p10)}%`,
+                                  width: `${pos(s.p90) - pos(s.p10)}%`,
+                                }}
+                              />
+                              <span
+                                className="absolute top-0.5 -ml-[1.5px] h-[18px] w-[3px] bg-line"
+                                style={{ left: `${pos(s.med)}%` }}
+                              />
+                            </span>
+                          </td>
+                          <td className="text-right text-[17px]">{d(s.med)}</td>
+                          <td className="text-right text-[17px]">
+                            {num(s.falsePct)}%
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href="/forecast/"
-              className="group inline-flex items-center gap-2 bg-line px-5 py-3 font-display font-semibold text-[17px] text-ink-900 tracking-[0.03em] no-underline hover:bg-rain"
-            >
-              {t("heroCta")}
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
-            <a
-              href="/validation/"
-              className="inline-flex items-center gap-2 border border-line px-5 py-3 font-display font-semibold text-[17px] text-fg tracking-[0.03em] no-underline hover:bg-sea"
-            >
-              {t("heroCta2")}
-            </a>
-          </div>
-        </div>
-      </section>
-
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href="/forecast/"
+                  className="group inline-flex items-center gap-2 bg-line px-5 py-3 font-display font-semibold text-[17px] text-ink-900 tracking-[0.03em] no-underline hover:bg-rain"
+                >
+                  {t("heroCta")}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </a>
+                <a
+                  href="/validation/"
+                  className="inline-flex items-center gap-2 border border-line px-5 py-3 font-display font-semibold text-[17px] text-fg tracking-[0.03em] no-underline hover:bg-sea"
+                >
+                  {t("heroCta2")}
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
       {/* Results, set like a map legend: figure, statement, source note. */}
       <section aria-labelledby="results">
         <h2 id="results" className="font-display font-bold text-[34px]">
@@ -448,7 +469,6 @@ export function Overview() {
           </tbody>
         </table>
       </section>
-
       {/* The problem: what a false onset looks like. */}
       <section className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
@@ -461,7 +481,6 @@ export function Overview() {
         </div>
         <FalseOnsetSketch />
       </section>
-
       {/* The four modules, listed like adjoining sheets. */}
       <section aria-labelledby="modules">
         <h2 id="modules" className="font-display font-bold text-[34px]">
@@ -489,7 +508,6 @@ export function Overview() {
           ))}
         </ul>
       </section>
-
       {/* Claims, both sides stated. */}
       <section aria-labelledby="claims">
         <h2 id="claims" className="font-display font-bold text-[34px]">
