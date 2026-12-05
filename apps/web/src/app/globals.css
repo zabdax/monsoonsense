@@ -1,38 +1,48 @@
 @import "tailwindcss";
 
+/* Survey Sheet: the app is printed like a Survey of Bangladesh 1:50,000 map sheet.
+   White sheet on a grey desk, black lettering, process-cyan water, sienna for dryness. */
 @theme {
   --font-sans:
-    var(--font-geist-sans), var(--font-bengali), ui-sans-serif, system-ui,
+    var(--font-barlow), var(--font-bengali), ui-sans-serif, system-ui,
     sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-barlow-condensed), var(--font-bengali), sans-serif;
+  --font-water: var(--font-serif), serif;
+  /* Numbers use the body face with tabular figures, not a costume mono. */
+  --font-mono:
+    var(--font-barlow), var(--font-bengali), ui-sans-serif, sans-serif;
 
-  /* Surfaces: deep monsoon-night ink */
-  --color-ink-950: #060a13;
-  --color-ink-900: #0a1020;
-  --color-ink-850: #0e1526;
-  --color-ink-800: #131c31;
-  --color-ink-700: #1c2742;
-  --color-ink-600: #2a3758;
+  /* Surfaces. Names kept from the old theme so every page restyles at once:
+     950 = desk, 900 = sheet, 850 = panel, 800/700/600 = rules and fills. */
+  --color-ink-950: #e9e8e3;
+  --color-ink-900: #fbfbf8;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #f2f0ea;
+  --color-ink-700: #e4e1d8;
+  --color-ink-600: #cfcac0;
+  --color-rule: #cfcac0;
+  --color-line: #111111;
+  --color-sea: #dceef8;
 
-  /* Text */
-  --color-fg: #e8eefb;
-  --color-fg-muted: #9aa8c4;
-  --color-fg-subtle: #6b7a99;
+  /* Text (contrast on white: 18.9, 8.6, 5.7) */
+  --color-fg: #111111;
+  --color-fg-muted: #474747;
+  --color-fg-subtle: #666666;
 
-  /* Brand + data roles (validated dark palette, see dataviz check in docs) */
-  --color-rain: #338ced;
-  --color-rain-soft: #84b9f3;
-  --color-aqua: #00a888;
-  --color-dry: #e76624;
-  --color-sun: #d28e05;
-  --color-risk: #eb6263;
-  --color-good: #0aac23;
+  /* Data roles, darkened so each passes 4.5:1 as text on the white sheet */
+  --color-rain: #0b6fa8;
+  --color-rain-soft: #0b6fa8;
+  --color-aqua: #00715f;
+  --color-dry: #a64b1c;
+  --color-sun: #8a6100;
+  --color-risk: #b8322a;
+  --color-good: #2b6e2f;
 
-  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-rise: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
@@ -42,7 +52,7 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html {
@@ -51,20 +61,9 @@ html {
 
 body {
   overflow-x: clip;
-  background:
-    radial-gradient(
-      1200px 600px at 85% -10%,
-      rgb(51 140 237 / 0.14),
-      transparent 60%
-    ),
-    radial-gradient(
-      900px 500px at -10% 10%,
-      rgb(0 168 136 / 0.1),
-      transparent 60%
-    ),
-    var(--color-ink-950);
   color: var(--color-fg);
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 :lang(bn) body,
@@ -73,62 +72,56 @@ html[lang="bn"] body {
 }
 
 ::selection {
-  background: rgb(51 140 237 / 0.35);
+  background: var(--color-sea);
+  color: var(--color-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-rain);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* The sheet: a neatline with a double outer rule, like a printed map sheet. */
+.sheet {
+  background: var(--color-ink-900);
+  border: 1px solid var(--color-line);
+  outline: 5px double var(--color-line);
+  outline-offset: 6px;
 }
 
 /* Range input styled once for every slider */
 input[type="range"] {
   appearance: none;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--color-ink-600);
+  height: 2px;
+  background: var(--color-line);
   outline: none;
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: var(--color-fg);
-  border: 3px solid var(--color-rain);
+  width: 14px;
+  height: 18px;
+  background: var(--color-ink-850);
+  border: 2px solid var(--color-line);
   cursor: pointer;
 }
 input[type="range"]::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  background: var(--color-fg);
-  border: 3px solid var(--color-rain);
+  width: 10px;
+  height: 14px;
+  border-radius: 0;
+  background: var(--color-ink-850);
+  border: 2px solid var(--color-line);
   cursor: pointer;
 }
 input[type="range"]:focus-visible {
   outline: 2px solid var(--color-rain);
-  outline-offset: 4px;
+  outline-offset: 6px;
 }
 
-/* Falling-rain hero texture (decorative, disabled for reduced motion) */
-.rain-field {
-  background-image: repeating-linear-gradient(
-    105deg,
-    transparent 0 14px,
-    rgb(132 185 243 / 0.07) 14px 15px
-  );
-  background-size: 200% 200%;
-  animation: rainfall 6s linear infinite;
-  mask-image: linear-gradient(to bottom, black, transparent 85%);
-}
-@keyframes rainfall {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: -120px 400px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .rain-field {
-    animation: none;
-  }
   * {
     /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every animation. */
     animation-duration: 0.01ms !important;

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MonsoonSense · logo marks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{--ink:#111;--cyan:#0B4F7A;--sea:#DCEEF8;--paper:#FBFBF8}
+*{box-sizing:border-box}html{background:#E9E8E3}body{margin:0;font-family:Barlow,sans-serif;color:var(--ink)}
+.sheet{max-width:1320px;margin:24px auto;background:var(--paper);border:1px solid var(--ink);outline:5px double var(--ink);outline-offset:6px;padding:28px 36px}
+h1{margin:0 0 4px;font-family:'Barlow Condensed';font-size:40px}
+.lede{margin:0 0 24px;font-size:16px;color:#474747;max-width:70ch}
+.opt{display:grid;grid-template-columns:200px 1fr;gap:32px;border-top:1px solid var(--ink);padding:24px 0}
+.opt h2{margin:0;font-family:'Barlow Condensed';font-size:28px}
+.opt p{margin:6px 0 0;font-size:15px;line-height:1.5;max-width:60ch}
+.row{display:flex;align-items:end;gap:28px;flex-wrap:wrap;margin-top:14px}
+.cap{display:block;font-size:12px;color:#666;margin-top:6px;text-align:center}
+.dark{background:var(--ink);padding:14px;display:flex;align-items:center;gap:14px}
+.lock{display:flex;align-items:center;gap:12px;border:1px solid #CFCAC0;padding:12px 16px;background:#fff}
+.word{font-family:'Barlow Condensed';font-weight:700;font-size:34px;letter-spacing:.06em;line-height:.9}
+.tab{display:flex;align-items:center;gap:6px;background:#dee1e6;border-radius:8px 8px 0 0;padding:6px 10px;font-size:12px;width:180px}
+svg{display:block}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- A · Trig Tower: the survey trig-point triangle, filled with stacked seasons. -->
+    <symbol id="a" viewBox="0 0 64 64">
+      <path d="M32 5 L60 57 H4 Z" fill="#fff" stroke="currentColor" stroke-width="4" stroke-linejoin="miter"/>
+      <clipPath id="ca"><path d="M32 5 L60 57 H4 Z"/></clipPath>
+      <g clip-path="url(#ca)">
+        <rect x="0" y="45" width="64" height="12" fill="#0B4F7A"/>
+        <rect x="0" y="36" width="64" height="6" fill="#3F86B0"/>
+        <rect x="0" y="27" width="64" height="6" fill="#9DC4D8"/>
+      </g>
+      <path d="M32 5 L60 57 H4 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="miter"/>
+    </symbol>
+    <!-- B · Season Stack: three slices of the 3D tower, newest on top. -->
+    <symbol id="b" viewBox="0 0 64 64">
+      <path d="M10 44 v6 a22 7 0 0 0 44 0 v-6" fill="#0B4F7A" stroke="currentColor" stroke-width="3"/>
+      <ellipse cx="32" cy="44" rx="22" ry="7" fill="#0B4F7A" stroke="currentColor" stroke-width="3"/>
+      <path d="M10 31 v6 a22 7 0 0 0 44 0 v-6" fill="#9DC4D8" stroke="currentColor" stroke-width="3"/>
+      <ellipse cx="32" cy="31" rx="22" ry="7" fill="#9DC4D8" stroke="currentColor" stroke-width="3"/>
+      <path d="M10 18 v6 a22 7 0 0 0 44 0 v-6" fill="#fff" stroke="currentColor" stroke-width="3"/>
+      <ellipse cx="32" cy="18" rx="22" ry="7" fill="#fff" stroke="currentColor" stroke-width="3"/>
+    </symbol>
+    <!-- C · Sheet Corner: a map sheet's neatline with one trig point above hatched water. -->
+    <symbol id="c" viewBox="0 0 64 64">
+      <rect x="3" y="3" width="58" height="58" fill="#fff" stroke="currentColor" stroke-width="3"/>
+      <rect x="9" y="9" width="46" height="46" fill="#DCEEF8" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M9 34 C20 30 26 38 36 33 S50 28 55 31 V9 H9 Z" fill="#fff"/>
+      <path d="M9 34 C20 30 26 38 36 33 S50 28 55 31" fill="none" stroke="currentColor" stroke-width="2"/>
+      <g stroke="#0B6FA8" stroke-width="1.5"><path d="M12 41 H52"/><path d="M12 46 H52"/><path d="M12 51 H52"/></g>
+      <path d="M30 13 L39 27 H21 Z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="sheet">
+  <h1>MonsoonSense: three logo marks</h1>
+  <p class="lede">Each mark comes from the survey-sheet world, shown at 160 px, 48 px, browser-tab size (16 px), on black, and next to the wordmark. Pick one, or name a mix.</p>
+
+  <section class="opt">
+    <div><h2>A · Trig Tower</h2><p>The triangle every survey map uses for a measured point, which is also the site marker in the app. Inside it, seasons stack from early (dark blue) at the bottom to late (pale) at the top.</p></div>
+    <div class="row">
+      <div><svg width="160" height="160"><use href="#a"/></svg><span class="cap">160</span></div>
+      <div><svg width="48" height="48"><use href="#a"/></svg><span class="cap">48</span></div>
+      <div><svg width="16" height="16"><use href="#a"/></svg><span class="cap">16</span></div>
+      <div class="dark" style="color:#FBFBF8"><svg width="48" height="48"><use href="#a"/></svg></div>
+      <div class="lock"><svg width="44" height="44"><use href="#a"/></svg><span class="word">MONSOONSENSE</span></div>
+      <div class="tab"><svg width="16" height="16"><use href="#a"/></svg>MonsoonSense</div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div><h2>B · Season Stack</h2><p>Three slices of the 3D tower on the overview. The mark is the product's main visual: one season per slice, the newest on top.</p></div>
+    <div class="row">
+      <div><svg width="160" height="160"><use href="#b"/></svg><span class="cap">160</span></div>
+      <div><svg width="48" height="48"><use href="#b"/></svg><span class="cap">48</span></div>
+      <div><svg width="16" height="16"><use href="#b"/></svg><span class="cap">16</span></div>
+      <div class="dark" style="color:#FBFBF8"><svg width="48" height="48"><use href="#b"/></svg></div>
+      <div class="lock"><svg width="44" height="44"><use href="#b"/></svg><span class="word">MONSOONSENSE</span></div>
+      <div class="tab"><svg width="16" height="16"><use href="#b"/></svg>MonsoonSense</div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div><h2>C · Sheet Corner</h2><p>A tiny map sheet: the double neatline, a coast, hatched water and one trig point. It reads as "a map of a place", not as a weather app.</p></div>
+    <div class="row">
+      <div><svg width="160" height="160"><use href="#c"/></svg><span class="cap">160</span></div>
+      <div><svg width="48" height="48"><use href="#c"/></svg><span class="cap">48</span></div>
+      <div><svg width="16" height="16"><use href="#c"/></svg><span class="cap">16</span></div>
+      <div class="dark" style="color:#FBFBF8"><svg width="48" height="48"><use href="#c"/></svg></div>
+      <div class="lock"><svg width="44" height="44"><use href="#c"/></svg><span class="word">MONSOONSENSE</span></div>
+      <div class="tab"><svg width="16" height="16"><use href="#c"/></svg>MonsoonSense</div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

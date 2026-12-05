@@ -9,7 +9,12 @@
     "fetch": "node src/fetch.ts",
     "indices": "node src/indices.ts",
     "backtest": "node src/backtest.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "fetch:divisions": "node src/fetch-divisions.ts",
+    "divisions": "node src/divisions.ts",
+    "fetch:gefs": "node src/fetch-gefs.ts",
+    "science": "node src/science.ts",
+    "figures": "node src/figures.ts"
   },
   "dependencies": {
     "@monsoonsense/engine": "*"

@@ -158,7 +158,7 @@ function LabBody({
         trigger: "axis",
         axisPointer: {
           type: "shadow",
-          shadowStyle: { color: "rgba(255,255,255,0.03)" },
+          shadowStyle: { color: "rgba(14,134,200,0.06)" },
         },
         formatter: (
           ps: { name: string; seriesName: string; value: number }[],
@@ -188,7 +188,7 @@ function LabBody({
             value: Math.round(summary[id].meanLoss),
             itemStyle: {
               color: BOUND.includes(id)
-                ? "rgba(154,168,196,0.35)"
+                ? "#cfcac0"
                 : id === "forecast"
                   ? C.aqua
                   : C.rain,
@@ -396,7 +396,7 @@ function LabBody({
       </aside>
 
       <div className="min-w-0 space-y-6">
-        <div className="rounded-2xl border border-sun/30 bg-sun/[0.06] p-5">
+        <div className="border border-sun bg-[#fbf3dd] p-5">
           <p className="font-medium text-sm text-sun">{t("findingTitle")}</p>
           <p className="mt-1 text-fg-muted text-sm leading-relaxed">
             {t("findingBody")}
@@ -448,7 +448,7 @@ function LabBody({
                     <tr
                       key={id}
                       className={clsx(
-                        "border-white/[0.05] border-t",
+                        "border-rule border-t",
                         BOUND.includes(id) && "text-fg-subtle",
                         id === "forecast" && "bg-aqua/[0.06]",
                       )}
@@ -501,14 +501,14 @@ function LabBody({
                           onClick={() => setYear(yrI)}
                           title={`${yrI}: ${num(o.loss)} ${t("kgha")}${o.failure ? ` · ${t("failure")}` : ""}${o.resows ? ` · ${t("resow")} ×${o.resows}` : ""}`}
                           className={clsx(
-                            "h-5 flex-1 rounded-[3px] transition hover:ring-1 hover:ring-fg",
+                            "h-5 flex-1 transition hover:ring-1 hover:ring-fg",
                             yrI === yr?.year && "ring-1 ring-sun",
                           )}
                           style={{
                             background:
                               o.loss === 0
-                                ? "#131c31"
-                                : `rgba(231,102,36,${0.18 + 0.82 * v})`,
+                                ? "#e4e1d8"
+                                : `rgba(166,75,28,${0.18 + 0.82 * v})`,
                           }}
                         />
                       );

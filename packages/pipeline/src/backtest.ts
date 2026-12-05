@@ -5,10 +5,12 @@
  *
  * Usage: npm run build -w @monsoonsense/engine && node packages/pipeline/src/backtest.ts
  */
+import { execSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   type AnalogOptions,
+  bayesSowingDay,
   bootstrapCeGain,
   bootstrapMeanDiff,
   brierScore,
@@ -35,6 +37,7 @@ import {
   rankedProbabilityScore,
   readinessOutcomes,
   reliabilityBins,
+  revCurve,
   runDecisions,
   type Season,
   SITES,
@@ -54,6 +57,12 @@ import {
 
 const DATA = join(import.meta.dirname, "../../../data/processed");
 
+/**
+ * Version of the backtest.json contract (docs/WORK_SPLIT.md §1). Bump on every
+ * breaking change (rename or removal); adding fields does not need a bump.
+ */
+export const SCHEMA_VERSION = 2;
+
 export const CONFIG = {
   analog: { k: 10, jitter: 3, window: 30 } satisfies AnalogOptions,
   /**
@@ -72,6 +81,10 @@ export const CONFIG = {
   ),
   bootstrap: 2000,
   sensitivitySamples: 300,
+  /** Expected-loss rule: all other years, no jitter (cost), fallback 15 July. */
+  bayes: { jitter: 0 } satisfies AnalogOptions,
+  /** Cost/loss ratios for the relative-economic-value curve. */
+  revAlphas: Array.from({ length: 19 }, (_, i) => (i + 1) / 20),
   /** Upland / terrace field (Barind-type): lower bunds, faster seepage. Assumed, not measured. */
   uplandWater: { bund: 75, percolation: 4 },
   /** Farmer-type grid for the "who benefits" analysis. */
@@ -88,7 +101,10 @@ export const CONFIG = {
 };
 
 type Field = (typeof CONFIG.farmers.fields)[number];
-const farmFor = (field: Field, variety: Variety = "sensitive"): FarmParams => ({
+export const farmFor = (
+  field: Field,
+  variety: Variety = "sensitive",
+): FarmParams => ({
   ...DEFAULT_FARM,
   water:
     field === "upland"
@@ -140,8 +156,8 @@ interface SiteFile {
   et0: number[];
 }
 
-const r3 = (x: number) => Math.round(x * 1000) / 1000;
-const r1 = (x: number) => Math.round(x * 10) / 10;
+export const r3 = (x: number) => Math.round(x * 1000) / 1000;
+export const r1 = (x: number) => Math.round(x * 10) / 10;
 
 /** Year-block bootstrap of a skill score 1 − ΣS_m / ΣS_ref (all sites/issues of a year move together). */
 function skillWithCi(
@@ -183,7 +199,7 @@ function skillWithCi(
 }
 
 /** Skill 1 − Σa/Σb with a year-block bootstrap interval, for arbitrary paired scores. */
-function pairedSkill(
+export function pairedSkill(
   items: readonly { year: number; a: number; b: number }[],
   seed: number,
 ) {
@@ -279,7 +295,7 @@ function verificationSummary(cases: readonly VerificationCase[], seed: number) {
   };
 }
 
-function decisionSummary(
+export function decisionSummary(
   seasons: Season[],
   onset: OnsetParams,
   farm: FarmParams,
@@ -304,7 +320,7 @@ const P_GRID = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95];
  * Forecast strategy with p* chosen by leave-one-year-out cross-validation:
  * for each held-out season, p* minimises mean loss over the other seasons.
  */
-function looTunedForecast(
+export function looTunedForecast(
   seasons: Season[],
   onset: OnsetParams,
   farm: FarmParams,
@@ -517,6 +533,22 @@ function whoBenefits(
   return out;
 }
 
+/** Commit the code was run from, and whether the working tree had uncommitted changes. */
+function gitVersion() {
+  try {
+    const sha = execSync("git rev-parse --short HEAD", {
+      encoding: "utf8",
+    }).trim();
+    const dirty =
+      execSync("git status --porcelain -- packages", {
+        encoding: "utf8",
+      }).trim() !== "";
+    return { sha, dirty };
+  } catch {
+    return { sha: null, dirty: null };
+  }
+}
+
 async function main() {
   const indices = JSON.parse(
     await readFile(join(DATA, "indices.json"), "utf8"),
@@ -719,6 +751,44 @@ async function main() {
         pStarChosen: loo.map((x) => x.pStar),
       };
     }
+    // Expected-loss rule (no threshold to tune), with and without 15 perfect days.
+    for (const [key, lead] of [
+      ["forecastBayes", 0],
+      ["forecastBayesPerfect15", 15],
+    ] as const) {
+      const xs = seasons.map((target) => {
+        const lib = seasons.filter((x) => x.year !== target.year);
+        const sow = bayesSowingDay(
+          target,
+          lib,
+          CONFIG.readinessFrom,
+          seasonIndex("07-15"),
+          DEFAULT_FARM,
+          { ...CONFIG.bayes, perfectLead: lead },
+        );
+        return simulateSeason(
+          sow,
+          DEFAULT_FARM,
+          pondingFor(target, DEFAULT_FARM),
+        );
+      });
+      const s = summarize(xs);
+      const d = bootstrapMeanDiff(
+        xs.map((x) => x.loss),
+        fixedLoss,
+        CONFIG.bootstrap,
+      );
+      decisions[key] = {
+        meanLoss: r1(s.meanLoss),
+        cvar10: r1(s.cvar10),
+        failureRate: r3(s.failureRate),
+        resowRate: r3(s.resowRate),
+        meanTransplant: s.meanTransplant === null ? null : r1(s.meanTransplant),
+        meanSow: r1(s.meanSow),
+        vsFixed: { mean: r1(d.mean), lo: r1(d.lo), hi: r1(d.hi) },
+        sow: xs.map((x) => x.sow),
+      };
+    }
     const pStarSweep = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map(
       (p) => {
         const o = decisionSummary(
@@ -795,6 +865,8 @@ async function main() {
         transplantThreshold: u(20, 50),
       },
       latePenalty: u(20, 110),
+      earlyBefore: Math.round(u(seasonIndex("06-15"), seasonIndex("07-15"))),
+      earlyPenalty: u(0, 30),
       optimalBy: Math.round(u(seasonIndex("07-01"), seasonIndex("08-15"))),
       resowCost: u(50, 400),
       dryStressDays: Math.round(u(5, 10)),
@@ -856,8 +928,21 @@ async function main() {
     };
   });
 
+  const fail = (x: (typeof pooledReadiness)[number]) => 1 - x.o;
+  const rev = (m: "ensemble" | "static" | "perfect15" | "analog10") =>
+    revCurve(
+      pooledReadiness.map((x) => 1 - x.p[m]),
+      pooledReadiness.map(fail),
+      CONFIG.revAlphas,
+    ).map((r) => ({
+      alpha: r3(r.alpha),
+      value: r3(r.value),
+      envelope: r3(r.envelope),
+    }));
   const result = {
+    schemaVersion: SCHEMA_VERSION,
     generated: new Date().toISOString().slice(0, 10),
+    code: gitVersion(),
     config: { ...CONFIG, farm: DEFAULT_FARM },
     sites,
     pooled: {
@@ -888,6 +973,21 @@ async function main() {
           })),
           53,
         ),
+        /**
+         * Relative economic value (Richardson 2000) of the readiness forecast for
+         * the event "a nursery sown today fails"; protective action = wait.
+         */
+        rev: {
+          event: "sowing fails",
+          baseRate: r3(
+            pooledReadiness.reduce((a, x) => a + fail(x), 0) /
+              pooledReadiness.length,
+          ),
+          ensemble: rev("ensemble"),
+          analog10: rev("analog10"),
+          perfect15: rev("perfect15"),
+          static: rev("static"),
+        },
         reliability: reliabilityBins(
           pooledReadiness.map((x) => x.p.ensemble),
           pooledReadiness.map((x) => x.o),
@@ -961,4 +1061,4 @@ async function main() {
   process.stdout.write("wrote data/processed/backtest.json\n");
 }
 
-await main();
+if (import.meta.main) await main();

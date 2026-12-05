@@ -188,7 +188,7 @@ function ObservatoryBody({
             cur?.han != null
               ? {
                   silent: true,
-                  itemStyle: { color: "rgba(132,185,243,0.06)" },
+                  itemStyle: { color: "rgba(14,134,200,0.07)" },
                   data: [
                     [
                       { xAxis: cur.han + params.lws },
@@ -243,8 +243,8 @@ function ObservatoryBody({
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: "rgba(0,168,136,0.35)" },
-                { offset: 1, color: "rgba(0,168,136,0.02)" },
+                { offset: 0, color: "rgba(0,113,95,0.3)" },
+                { offset: 1, color: "rgba(0,113,95,0.02)" },
               ],
             },
           },
@@ -456,9 +456,9 @@ function ObservatoryBody({
                   <span className="text-fg">{r.label}</span>
                   <span className="font-mono text-fg">{num(r.v * 100)}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-ink-700">
+                <div className="h-2 bg-ink-700">
                   <div
-                    className={`h-2 rounded-full ${r.c}`}
+                    className={`h-2 ${r.c}`}
                     style={{ width: `${r.v * 100}%` }}
                   />
                 </div>

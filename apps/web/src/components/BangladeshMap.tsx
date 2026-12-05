@@ -27,42 +27,44 @@ export function BangladeshMap({
       aria-label="Map of Bangladesh with the four study sites"
     >
       <defs>
-        <radialGradient id="site-glow">
-          <stop offset="0%" stopColor="#84b9f3" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#84b9f3" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="bd-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1c2742" />
-          <stop offset="100%" stopColor="#131c31" />
-        </linearGradient>
+        <pattern
+          id="bd-water"
+          width="6"
+          height="6"
+          patternUnits="userSpaceOnUse"
+        >
+          <path d="M0 3 H6" stroke="#0E86C8" strokeWidth={0.5} opacity={0.5} />
+        </pattern>
       </defs>
+      <rect width={map.width} height={map.height} fill="#dceef8" />
+      <rect width={map.width} height={map.height} fill="url(#bd-water)" />
+      <path
+        d={map.neighbours}
+        fill="#f2f0ea"
+        stroke="#9c8f7a"
+        strokeWidth={0.7}
+      />
       <path
         d={map.graticule}
         fill="none"
-        stroke="rgba(154,168,196,0.07)"
-        strokeWidth={1}
-      />
-      <path
-        d={map.neighbours}
-        fill="#0b1222"
-        stroke="rgba(154,168,196,0.18)"
-        strokeWidth={0.8}
+        stroke="#0E86C8"
+        strokeWidth={0.5}
+        opacity={0.45}
       />
       <path
         d={map.bangladesh}
-        fill="url(#bd-fill)"
-        stroke="#84b9f3"
-        strokeOpacity={0.55}
-        strokeWidth={1.2}
+        fill="#ffffff"
+        stroke="#111111"
+        strokeWidth={1.3}
       />
       <text
         x={map.bay[0]}
         y={map.bay[1]}
         textAnchor="middle"
-        className="fill-fg-subtle text-[13px] italic"
-        style={{ letterSpacing: "0.2em" }}
+        className="fill-rain font-water text-[15px] italic"
+        style={{ letterSpacing: "0.06em" }}
       >
-        {lang === "bn" ? "বঙ্গোপসাগর" : "BAY OF BENGAL"}
+        {lang === "bn" ? "বঙ্গোপসাগর" : "Bay of Bengal"}
       </text>
       {SITE_IDS.map((id) => {
         const [x, y] = sites[id];
@@ -82,21 +84,19 @@ export function BangladeshMap({
             }}
             className={clsx(onSelect && "cursor-pointer outline-none")}
           >
-            <circle cx={x} cy={y} r={on ? 34 : 24} fill="url(#site-glow)" />
-            <circle
-              cx={x}
-              cy={y}
-              r={on ? 7 : 5.5}
-              fill={on ? "#e8eefb" : "#338ced"}
-              stroke="#060a13"
-              strokeWidth={2}
+            {/* Survey trig-point triangle; filled when selected. */}
+            <path
+              d={`M${x} ${y - 8} L${x + 7.5} ${y + 5} H${x - 7.5} Z`}
+              fill={on ? "#111111" : "#ffffff"}
+              stroke="#111111"
+              strokeWidth={1.5}
             />
             <text
               x={x + 14}
               y={y - 2}
               textAnchor="start"
               className={clsx(
-                "text-[15px] font-semibold",
+                "font-display text-[15px] font-semibold uppercase tracking-[0.06em]",
                 on ? "fill-fg" : "fill-fg-muted",
               )}
             >
@@ -107,7 +107,7 @@ export function BangladeshMap({
                 x={x + 14}
                 y={y + 15}
                 textAnchor="start"
-                className="fill-rain-soft font-mono text-[12px]"
+                className="fill-fg-muted text-[12px]"
               >
                 {labels[id]}
               </text>

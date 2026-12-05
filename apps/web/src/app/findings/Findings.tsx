@@ -253,8 +253,8 @@ function WhoBenefits({ data }: { data: Backtest }) {
   const color = (v: number) => {
     const a = Math.min(1, Math.abs(v) / 150);
     return v >= 0
-      ? `rgba(0,168,136,${0.12 + 0.6 * a})`
-      : `rgba(231,102,36,${0.12 + 0.6 * a})`;
+      ? `rgba(0,113,95,${0.12 + 0.6 * a})`
+      : `rgba(166,75,28,${0.12 + 0.6 * a})`;
   };
   const W = data.pooled.whoBenefits;
   return (
@@ -454,7 +454,7 @@ function TrendsSection({ data }: { data: Backtest }) {
           </thead>
           <tbody>
             {(Object.keys(TREND_LABEL) as TrendKey[]).map((k) => (
-              <tr key={k} className="border-white/[0.05] border-t">
+              <tr key={k} className="border-rule border-t">
                 <td className="py-1.5 text-fg-muted">{t(TREND_LABEL[k])}</td>
                 {SITE_IDS.map((id) => {
                   const r = data.sites[id].trends.tests[k];

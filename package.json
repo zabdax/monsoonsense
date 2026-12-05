@@ -27,13 +27,17 @@
     "build": "npm run build -w @monsoonsense/engine && npm run build -w web",
     "data": "npm run build -w @monsoonsense/engine && npm run fetch -w @monsoonsense/pipeline && npm run indices -w @monsoonsense/pipeline",
     "backtest": "npm run build -w @monsoonsense/engine && npm run backtest -w @monsoonsense/pipeline",
+    "science": "npm run build -w @monsoonsense/engine && npm run science -w @monsoonsense/pipeline && npm run figures -w @monsoonsense/pipeline",
+    "divisions": "npm run build -w @monsoonsense/engine && npm run fetch:divisions -w @monsoonsense/pipeline && npm run divisions -w @monsoonsense/pipeline",
     "test": "npm run test -w @monsoonsense/engine",
     "typecheck": "npm run build -w @monsoonsense/engine && npm run typecheck --workspaces --if-present",
     "lint": "biome check .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "e2e": "npm run build && playwright test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
+    "@playwright/test": "^1.65.2",
     "typescript": "^5"
   }
 }

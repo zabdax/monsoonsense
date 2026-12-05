@@ -12,8 +12,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SITES } from "@monsoonsense/engine";
 
-const START = "1981-01-01";
-const END = "2025-12-31";
+export const START = "1981-01-01";
+export const END = "2025-12-31";
 const OUT_DIR = join(import.meta.dirname, "../../../data/processed/sites");
 const CLIMATESERV = "https://climateserv.servirglobal.net/api";
 
@@ -33,7 +33,7 @@ async function getJson<T>(url: string, tries = 4): Promise<T> {
 }
 
 /** All ISO dates from START to END inclusive. */
-function dateAxis(): string[] {
+export function dateAxis(): string[] {
   const out: string[] = [];
   const t1 = Date.parse(`${END}T00:00:00Z`);
   for (let t = Date.parse(`${START}T00:00:00Z`); t <= t1; t += 86_400_000)
@@ -49,13 +49,10 @@ interface CsPoint {
   value: { avg: number };
 }
 
-/** CHIRPS daily rainfall for a 0.05° box around (lat, lon); ≤ 20 years per job. */
-async function fetchChirps(
-  lat: number,
-  lon: number,
-): Promise<Map<string, number>> {
+/** CHIRPS daily rainfall for a 0.05° box around (lat, lon). */
+function fetchChirps(lat: number, lon: number): Promise<Map<string, number>> {
   const h = 0.025;
-  const geometry = JSON.stringify({
+  return fetchChirpsArea({
     type: "Polygon",
     coordinates: [
       [
@@ -67,6 +64,14 @@ async function fetchChirps(
       ],
     ],
   });
+}
+
+/** CHIRPS daily rainfall averaged over a GeoJSON (Multi)Polygon; ≤ 20 years per job. */
+export async function fetchChirpsArea(
+  shape: object,
+  label = "",
+): Promise<Map<string, number>> {
+  const geometry = JSON.stringify(shape);
   const chunks: [string, string][] = [
     ["1981-01-01", "2000-12-31"],
     ["2001-01-01", "2020-12-31"],
@@ -100,7 +105,9 @@ async function fetchChirps(
       const [m, day, y] = d.date.split("/");
       out.set(`${y}-${m}-${day}`, d.value.avg);
     }
-    process.stdout.write(`  CHIRPS ${a}..${b}: ${res.data.length} days\n`);
+    process.stdout.write(
+      `  CHIRPS ${label}${a}..${b}: ${res.data.length} days\n`,
+    );
   }
   return out;
 }
@@ -140,7 +147,7 @@ async function fetchEra5(lat: number, lon: number) {
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
 /** Align to the date axis; small gaps (≤ 3 days) are linearly filled, longer gaps fail loudly. */
-function align(axis: string[], m: Map<string, number>, label: string) {
+export function align(axis: string[], m: Map<string, number>, label: string) {
   const v: (number | null)[] = axis.map((d) => m.get(d) ?? null);
   let filled = 0;
   for (let i = 0; i < v.length; i++) {
@@ -216,4 +223,5 @@ async function main() {
   }
 }
 
-await main();
+// Run only when called directly, so fetch-divisions.ts can reuse the CHIRPS client.
+if (import.meta.main) await main();
