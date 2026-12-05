@@ -30,10 +30,12 @@
     "test": "npm run test -w @monsoonsense/engine",
     "typecheck": "npm run build -w @monsoonsense/engine && npm run typecheck --workspaces --if-present",
     "lint": "biome check .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "e2e": "npm run build && playwright test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
+    "@playwright/test": "^1.65.2",
     "typescript": "^5"
   }
 }
