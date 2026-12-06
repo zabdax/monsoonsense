@@ -265,8 +265,16 @@ a {
 
 /* Range input styled once for every slider: iOS-style track, the filled part in
    water blue (Slider sets --fill), and a round white knob with a soft shadow. */
+/* The input itself is 28px tall so a thumb can hit it on a phone; the visible track
+   is the 4px runnable track inside it. */
 input[type="range"] {
   appearance: none;
+  height: 28px;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 9999px;
   background: linear-gradient(
@@ -274,10 +282,20 @@ input[type="range"] {
     var(--color-rain) var(--fill, 0%),
     var(--color-ink-600) var(--fill, 0%)
   );
-  outline: none;
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-ink-600);
+}
+input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-rain);
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
+  margin-top: -10px;
   width: 24px;
   height: 24px;
   border-radius: 9999px;

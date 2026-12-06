@@ -90,7 +90,7 @@ export function Stat({
         {value}
       </div>
       <div className="mt-1 text-fg-muted text-xs leading-snug">{label}</div>
-      {hint && <div className="mt-1 text-[11px] text-fg-subtle">{hint}</div>}
+      {hint && <div className="mt-1 text-xs text-fg-subtle">{hint}</div>}
     </div>
   );
 }
@@ -110,7 +110,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex max-w-full flex-wrap gap-0.5 rounded-[14px] bg-ink-700/70 p-[3px]"
+      className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-0.5 rounded-[14px] bg-ink-700/70 p-[3px] sm:inline-flex sm:w-auto sm:max-w-full sm:flex-wrap"
     >
       {options.map((o) => (
         // biome-ignore lint/a11y/useSemanticElements: styled segmented control inside a radiogroup.
@@ -121,7 +121,7 @@ export function Segmented<T extends string>({
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
           className={clsx(
-            "rounded-[11px] px-3.5 py-1.5 font-display text-[15px] transition-[background-color,box-shadow,color] duration-150",
+            "min-h-9 rounded-[11px] px-3 py-1.5 text-center font-display text-[15px] leading-tight transition-[background-color,box-shadow,color] duration-150 sm:px-3.5",
             o.value === value
               ? "bg-ink-850 font-semibold text-fg shadow-[0_1px_2px_rgb(17_17_17/0.12),0_3px_8px_-2px_rgb(17_17_17/0.14)]"
               : "text-fg-muted hover:bg-ink-850/50 hover:text-fg",

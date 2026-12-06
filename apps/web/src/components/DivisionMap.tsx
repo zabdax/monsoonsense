@@ -117,6 +117,18 @@ export function DivisionMap({
       controls.maxPolarAngle = 1.38;
       controls.minZoom = 0.7;
       controls.maxZoom = 3.5;
+      // The wheel scrolls the page; zooming needs Ctrl/⌘ + wheel or a trackpad pinch.
+      // On touch, one finger scrolls the page and two fingers turn and zoom the map.
+      controls.enableZoom = false;
+      const onWheelGate = (e: WheelEvent) => {
+        controls.enableZoom = e.ctrlKey || e.metaKey;
+      };
+      el.addEventListener("wheel", onWheelGate, {
+        capture: true,
+        passive: true,
+      });
+      controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE };
+      gl.domElement.style.touchAction = "pan-y";
       scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c4, 2.1));
       const sun = new THREE.DirectionalLight(0xffffff, 1.5);
       sun.position.set(-300, 600, 300);
@@ -392,7 +404,9 @@ export function DivisionMap({
       const fit = () => {
         const w = el.clientWidth;
         const h = el.clientHeight;
-        const vh = Math.max(640, (780 * h) / w);
+        // Phones: show ~580 map units across so Bangladesh fills the width.
+        const narrow = w < 640;
+        const vh = Math.max(narrow ? 0 : 640, ((narrow ? 580 : 780) * h) / w);
         const vw = (vh * w) / h;
         gl.setSize(w, h);
         css.setSize(w, h);
@@ -434,6 +448,7 @@ export function DivisionMap({
       });
 
       stop = () => {
+        el.removeEventListener("wheel", onWheelGate, { capture: true });
         gl.setAnimationLoop(null);
         ro.disconnect();
         controls.dispose();
@@ -473,7 +488,7 @@ export function DivisionMap({
       ref={stage}
       role="img"
       aria-label={ariaLabel}
-      className="relative h-[clamp(440px,66vh,700px)] cursor-grab overflow-hidden rounded-[18px] border border-rule bg-ink-900 active:cursor-grabbing"
+      className="relative h-[min(118vw,500px)] lg:h-[clamp(440px,66vh,700px)] cursor-grab overflow-hidden rounded-[18px] border border-rule bg-ink-900 active:cursor-grabbing"
     >
       {failed && <p className="p-6 text-[15px]">{noWebgl}</p>}
     </div>

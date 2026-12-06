@@ -236,7 +236,7 @@ export function Overview() {
                   onHover={setHover}
                 />
               ) : (
-                <div className="grid h-[clamp(420px,62vh,660px)] place-items-center rounded-[18px] border border-rule text-fg-muted">
+                <div className="grid h-[min(118vw,500px)] lg:h-[clamp(420px,62vh,660px)] place-items-center rounded-[18px] border border-rule text-fg-muted">
                   {t("loading")}
                 </div>
               )}

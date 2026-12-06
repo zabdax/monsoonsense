@@ -313,7 +313,7 @@ function ForecastBody({
             show: true,
             position: "top",
             color: C.text,
-            fontSize: 11,
+            fontSize: 12,
             formatter: (p: { value: number }) =>
               p.value >= 0.05 ? `${num(p.value * 100)}%` : "",
           },

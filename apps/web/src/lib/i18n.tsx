@@ -197,7 +197,8 @@ const en = {
   keyEarly: "Early",
   keyLate: "Late",
   keyNone: "No onset",
-  hint3d: "Drag to turn · scroll to zoom · point at a slice to read its season",
+  hint3d:
+    "Drag to turn (two fingers on a phone) · Ctrl + scroll or pinch to zoom · point at a slice to read its season",
   noWebgl:
     "The 3D map needs WebGL, which this browser has turned off. The table shows the same numbers.",
   mapAria:
@@ -251,7 +252,8 @@ const en = {
   atAria:
     "3D map of Bangladesh's eight divisions. Each rises by the share of 45 seasons with a real monsoon onset by the chosen date. The table gives the same numbers.",
   atNote: "Past frequencies, not a forecast.",
-  atHint: "Drag to turn · scroll to zoom · point at a division to read it",
+  atHint:
+    "Drag to turn (two fingers on a phone) · Ctrl + scroll or pinch to zoom · point at a division to read it",
   division: "Division",
 
   obsTitle: "Monsoon Observatory",
@@ -561,7 +563,8 @@ const bn: Dict = {
   keyEarly: "আগে",
   keyLate: "দেরিতে",
   keyNone: "শুরু হয়নি",
-  hint3d: "ঘোরাতে টানুন · জুম করতে স্ক্রল করুন · মৌসুম দেখতে চাকতির ওপর রাখুন",
+  hint3d:
+    "ঘোরাতে টানুন (ফোনে দুই আঙুলে) · জুম করতে Ctrl + স্ক্রল বা পিঞ্চ করুন · মৌসুম দেখতে চাকতির ওপর রাখুন",
   noWebgl: "৩ডি মানচিত্রের জন্য WebGL দরকার, যা এই ব্রাউজারে বন্ধ। সারণিতে একই সংখ্যা আছে।",
   mapAria:
     "বাংলাদেশের ৩ডি মানচিত্র। চারটি স্থানের প্রতিটিতে ৪৫টি চাকতির স্তম্ভ, নিচে ১৯৮১ থেকে উপরে ২০২৫, রং বর্ষা শুরুর তারিখ অনুযায়ী। সারণিতে একই সংখ্যা আছে।",
@@ -608,7 +611,8 @@ const bn: Dict = {
   atAria:
     "বাংলাদেশের আটটি বিভাগের ৩ডি মানচিত্র। প্রতিটি উঁচু হয় বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হওয়া মৌসুমের হারে। সারণিতে একই সংখ্যা আছে।",
   atNote: "অতীতের হার, পূর্বাভাস নয়।",
-  atHint: "ঘোরাতে টানুন · জুম করতে স্ক্রল করুন · পড়তে বিভাগের ওপর রাখুন",
+  atHint:
+    "ঘোরাতে টানুন (ফোনে দুই আঙুলে) · জুম করতে Ctrl + স্ক্রল বা পিঞ্চ করুন · পড়তে বিভাগের ওপর রাখুন",
   division: "বিভাগ",
 
   obsTitle: "বর্ষা পর্যবেক্ষণাগার",
