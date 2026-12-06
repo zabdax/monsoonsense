@@ -21,6 +21,8 @@ Track S produces two files, and the web app reads them as they are:
 
 - `data/processed/backtest.json`, typed in `apps/web/src/lib/data.ts` (`Backtest`)
 - `data/processed/sites/<id>.json`, typed as `SiteSeries`
+- `data/processed/costs.json` (`Costs`): loss of every rule on 54 cost scenarios, plus regret (step A)
+- `data/processed/districts.json` (`Districts`): 64-district who-benefits results and the yield validation (steps B, C)
 
 Rules:
 
@@ -129,6 +131,7 @@ Priority: **P-1 → P-2 → P-7 → P-5 → P-4 → P-6 → P-8 → P-3 → P-9*
 |---|---|---|
 | After S-2 lands | Re-check every number quoted on screen and in slides against the new `backtest.json` | P checks, S confirms |
 | After S-3 lands | New strategy in the Decision Lab and Validation pages | S adds data, P adds UI |
+| After A–C (6 Dec) | Decision Lab "my costs" sliders from `costs.json`; 64-district map from `districts.json`; stop calling model losses "yield loss" (see `docs/research/steps-a-c-2026-12.md`) | S added data, P adds UI |
 | Weekly (Sat) | 30-min sync: what changed in the contract, which numbers moved, blockers | both |
 | Before the demo | Freeze: tag `v0.2.0`, build `out/`, rehearse twice, Wi-Fi-off test | both |
 

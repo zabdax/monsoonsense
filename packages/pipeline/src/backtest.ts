@@ -474,7 +474,7 @@ function trendAnalysis(
  *   calendar      — the usual date.
  * Gains are certainty-equivalent net yield (kg/ha) with year-bootstrap intervals.
  */
-function whoBenefits(
+export function whoBenefits(
   seasons: Season[],
   readinessByField: Record<Field, ReturnType<typeof computeReadiness>>,
 ) {

@@ -297,3 +297,121 @@ export const useDivisions = () =>
       ),
     "divisions",
   );
+
+// ── Track S, step A: farmer-set economics (data/processed/costs.json) ─────────
+export type CostRule =
+  | "fixed0601"
+  | "fixed0615"
+  | "fixed0701"
+  | "climMedian"
+  | "threshold"
+  | "forecastLoo"
+  | "calendarForecastLoo"
+  | "forecastBayes";
+
+export interface CostScenario {
+  field: "lowland" | "upland";
+  /** kg/ha per day of transplanting before 1 July. */
+  earlyPenalty: number;
+  /** kg/ha per day of transplanting after `optimalBy`. */
+  latePenalty: number;
+  /** Yield-decline date, "MM-DD". */
+  optimalBy: string;
+}
+
+export interface Costs {
+  generated: string;
+  grid: {
+    fields: ("lowland" | "upland")[];
+    earlyPenalty: number[];
+    latePenalty: number[];
+    optimalBy: string[];
+  };
+  rules: CostRule[];
+  scenarios: CostScenario[];
+  /** Mean loss (kg/ha) per site, rule and scenario (index into `scenarios`). */
+  sites: Record<SiteId, Record<CostRule, number[]>>;
+  /** Regret across all scenarios of a field type, 4-site mean loss. */
+  regret: Record<
+    "lowland" | "upland",
+    {
+      minimax: CostRule;
+      rules: Record<
+        CostRule,
+        { maxRegret: number; meanRegret: number; bestShare: number }
+      >;
+    }
+  >;
+  regretBySite: Record<
+    SiteId,
+    Record<
+      "lowland" | "upland",
+      { minimax: CostRule; maxRegret: Record<CostRule, number> }
+    >
+  >;
+}
+
+// ── Track S, steps B and C: 64 districts (data/processed/districts.json) ──────
+export type YieldPredictor =
+  | "modelLoss"
+  | "modelStressLoss"
+  | "rainJJAS"
+  | "rainAugOct"
+  | "modelLossUplandField"
+  | "maxFiveDayRainJulSep"
+  | "heavyRainDaysJulSep";
+
+export interface YieldTest {
+  r: number;
+  lo: number;
+  hi: number;
+  looSkill: number;
+}
+
+export interface DistrictResult {
+  id: string;
+  name: string;
+  /** geoBoundaries ADM2 shapeID, to join with the boundary file. */
+  shapeID: string;
+  centroid: [number, number];
+  rule: { site: string; hasStation: boolean; distanceKm: number };
+  onset: { medianDoy: number | null; noOnset: number; falseOnsetShare: number };
+  /** Null where sowing never fails in the record. */
+  readinessBss: number | null;
+  failureBaseRate: number;
+  decisions: Record<
+    "lowland" | "upland",
+    { fixed0615: number; fixed0701: number; forecastBayes: number }
+  >;
+  whoBenefits: {
+    types: number;
+    broadcastLoss: number;
+    probabilisticLoss: number;
+    probabilisticSignificant: number;
+    uplandProbabilisticGain: number;
+  };
+}
+
+export interface Districts {
+  generated: string;
+  method: string;
+  national: {
+    districts: number;
+    broadcastLoss: number;
+    probabilisticLoss: number;
+    readinessBssMedian: number | null;
+    bayesNotWorseThanFixed: { lowland: number; upland: number };
+    readinessBssDefined: number;
+  };
+  yieldValidation: {
+    source: string;
+    observations: number;
+    districts: number;
+    years: number[];
+    meanYield: number;
+    note: string;
+    districtAndYearEffectsRemoved: Record<YieldPredictor, YieldTest>;
+    districtEffectsRemoved: Record<YieldPredictor, YieldTest>;
+  } | null;
+  districts: DistrictResult[];
+}

@@ -155,10 +155,10 @@ Members splice the observed season up to the issue day onto another year's rain 
 
 # 6. Limitations
 - CHIRPS is not station truth (8–27 day onset offset).
-- The yield model is a stress index, not DSSAT.
+- The yield model is a stress index, not DSSAT. Against 576 district-years of Aman yield (64 districts, 2015–2023) it explains no anomalies, while wet seasons do (JJAS rain r = −0.30 [−0.47, −0.07], district effects removed). Its losses are timing losses, not yield forecasts (docs/research/steps-a-c-2026-12.md).
 - Early and late transplanting costs are assumed and dominate the value (Morris). They must be measured.
 - Farmer types are hypothetical.
-- Only four sites and 45 seasons.
+- Only four sites and 45 seasons. Across 64 districts (nearest-site onset rule) a broadcast leaves 69 % of farmer types worse off, against 10 % with their own threshold.
 - CHIRPS-GEFS is ensemble-mean only.
 
 # 7. Data and code availability

@@ -225,3 +225,19 @@ describe("engine edge cases (S-8)", () => {
     expect(steps[0]?.overflow).toBeCloseTo(300 - DEFAULT_FARM.water.bund, 8);
   });
 });
+
+describe("regret across unknown economics", () => {
+  it("picks the rule whose worst regret is smallest", async () => {
+    const { regretTable } = await import("../src/value.js");
+    // Rule 0 is best in scenario 0 but terrible in 1; rule 1 is never best but always close.
+    const t = regretTable([
+      [10, 100],
+      [15, 30],
+      [40, 20],
+    ]);
+    expect(t.maxRegret).toEqual([80, 10, 30]);
+    expect(t.minimax).toBe(1);
+    expect(t.bestShare).toEqual([0.5, 0, 0.5]);
+    expect(t.meanRegret[1]).toBeCloseTo(7.5, 10);
+  });
+});

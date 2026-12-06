@@ -99,3 +99,36 @@ export function bootstrapCeGain(
     hi: q(1 - (1 - level) / 2),
   };
 }
+
+/**
+ * Regret analysis across scenarios (e.g. unknown farm economics). `loss[r][s]` is
+ * the loss of rule r in scenario s. Regret = loss − best loss in that scenario.
+ * The minimax-regret rule is the one whose worst regret is smallest: the safest
+ * choice when nobody knows which scenario is true.
+ */
+export function regretTable(loss: readonly (readonly number[])[]): {
+  maxRegret: number[];
+  meanRegret: number[];
+  bestShare: number[];
+  minimax: number;
+} {
+  const R = loss.length;
+  const S = loss[0]?.length ?? 0;
+  const maxRegret = new Array<number>(R).fill(0);
+  const meanRegret = new Array<number>(R).fill(0);
+  const bestShare = new Array<number>(R).fill(0);
+  for (let s = 0; s < S; s++) {
+    let best = Number.POSITIVE_INFINITY;
+    for (let r = 0; r < R; r++) best = Math.min(best, loss[r]?.[s] as number);
+    for (let r = 0; r < R; r++) {
+      const g = (loss[r]?.[s] as number) - best;
+      maxRegret[r] = Math.max(maxRegret[r] as number, g);
+      meanRegret[r] = (meanRegret[r] as number) + g / S;
+      if (g <= 1e-9) bestShare[r] = (bestShare[r] as number) + 1 / S;
+    }
+  }
+  let minimax = 0;
+  for (let r = 1; r < R; r++)
+    if ((maxRegret[r] as number) < (maxRegret[minimax] as number)) minimax = r;
+  return { maxRegret, meanRegret, bestShare, minimax };
+}

@@ -19,7 +19,7 @@ const ROOT = join(import.meta.dirname, "../../..");
 const SRC = join(ROOT, "data/raw/boundaries/bgd-adm1-simplified.geojson");
 const OUT = join(ROOT, "data/processed/divisions");
 
-type Ring = [number, number][];
+export type Ring = [number, number][];
 // geoBoundaries ISO code → our id and names (its own names use old spellings).
 const META: Record<string, { id: string; name: string; nameBn: string }> = {
   "BD-A": { id: "barishal", name: "Barishal", nameBn: "বরিশাল" },
@@ -33,7 +33,7 @@ const META: Record<string, { id: string; name: string; nameBn: string }> = {
 };
 
 /** Signed planar area in degrees² (shoelace); only used to compare parts and find centroids. */
-const area = (r: Ring) => {
+export const area = (r: Ring) => {
   let a = 0;
   for (let i = 0; i < r.length - 1; i++) {
     const [x0, y0] = r[i] as [number, number];
@@ -42,7 +42,7 @@ const area = (r: Ring) => {
   }
   return a / 2;
 };
-const centroid = (rings: Ring[]): [number, number] => {
+export const centroid = (rings: Ring[]): [number, number] => {
   let cx = 0;
   let cy = 0;
   let A = 0;
@@ -57,7 +57,7 @@ const centroid = (rings: Ring[]): [number, number] => {
     }
   return [cx / (6 * A), cy / (6 * A)];
 };
-const inside = ([x, y]: [number, number], r: Ring) => {
+export const inside = ([x, y]: [number, number], r: Ring) => {
   let hit = false;
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
     const [xi, yi] = r[i] as [number, number];
@@ -67,7 +67,10 @@ const inside = ([x, y]: [number, number], r: Ring) => {
   }
   return hit;
 };
-const km = ([lon1, lat1]: [number, number], [lon2, lat2]: [number, number]) => {
+export const km = (
+  [lon1, lat1]: [number, number],
+  [lon2, lat2]: [number, number],
+) => {
   const r = Math.PI / 180;
   const h =
     Math.sin(((lat2 - lat1) * r) / 2) ** 2 +
@@ -78,7 +81,7 @@ const km = ([lon1, lat1]: [number, number], [lon2, lat2]: [number, number]) => {
 };
 /** Simplify a closed ring: split it at the vertex farthest from the start, since
  *  Douglas–Peucker on a closed ring sees a zero-length baseline and keeps nothing. */
-function simplifyRing(r: Ring, tol: number): Ring {
+export function simplifyRing(r: Ring, tol: number): Ring {
   const [x0, y0] = r[0] as [number, number];
   let k = 1;
   for (let i = 1; i < r.length; i++)
@@ -242,4 +245,5 @@ async function main() {
   }
 }
 
-await main();
+// Run only when called directly, so fetch-districts.ts can reuse the geometry helpers.
+if (import.meta.main) await main();
