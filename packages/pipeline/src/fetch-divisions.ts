@@ -30,7 +30,7 @@ const CELL = 0.05; // CHIRPS grid
 const PARALLEL = 3;
 
 type Pt = [number, number]; // [lon, lat]
-type Ring = Pt[];
+export type Ring = Pt[];
 // geoBoundaries ISO code → our id and names (its own names use old spellings).
 const META: Record<string, { id: string; name: string; nameBn: string }> = {
   "BD-A": { id: "barishal", name: "Barishal", nameBn: "বরিশাল" },
@@ -43,8 +43,17 @@ const META: Record<string, { id: string; name: string; nameBn: string }> = {
   "BD-H": { id: "mymensingh", name: "Mymensingh", nameBn: "ময়মনসিংহ" },
 };
 
-/** Area-weighted centroid of the outer rings (planar degrees; fine at this size). */
-function centroid(rings: Ring[]): Pt {
+/** Signed planar area in degrees² (shoelace); only used to compare parts and find centroids. */
+export const area = (r: Ring) => {
+  let a = 0;
+  for (let i = 0; i < r.length - 1; i++) {
+    const [x0, y0] = r[i] as [number, number];
+    const [x1, y1] = r[i + 1] as [number, number];
+    a += x0 * y1 - x1 * y0;
+  }
+  return a / 2;
+};
+export const centroid = (rings: Ring[]): [number, number] => {
   let cx = 0;
   let cy = 0;
   let A = 0;
@@ -58,8 +67,8 @@ function centroid(rings: Ring[]): Pt {
       cy += (y0 + y1) * c;
     }
   return [cx / (6 * A), cy / (6 * A)];
-}
-function inside([x, y]: Pt, r: Ring) {
+};
+export const inside = ([x, y]: [number, number], r: Ring) => {
   let hit = false;
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
     const [xi, yi] = r[i] as Pt;
@@ -68,9 +77,12 @@ function inside([x, y]: Pt, r: Ring) {
       hit = !hit;
   }
   return hit;
-}
+};
 const inAny = (p: Pt, rings: Ring[]) => rings.some((r) => inside(p, r));
-function km([lon1, lat1]: Pt, [lon2, lat2]: Pt) {
+export const km = (
+  [lon1, lat1]: [number, number],
+  [lon2, lat2]: [number, number],
+) => {
   const r = Math.PI / 180;
   const h =
     Math.sin(((lat2 - lat1) * r) / 2) ** 2 +
@@ -78,6 +90,50 @@ function km([lon1, lat1]: Pt, [lon2, lat2]: Pt) {
       Math.cos(lat2 * r) *
       Math.sin(((lon2 - lon1) * r) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
+};
+/** Simplify a closed ring: split it at the vertex farthest from the start, since
+ *  Douglas–Peucker on a closed ring sees a zero-length baseline and keeps nothing. */
+export function simplifyRing(r: Ring, tol: number): Ring {
+  const [x0, y0] = r[0] as [number, number];
+  let k = 1;
+  for (let i = 1; i < r.length; i++)
+    if (
+      Math.hypot((r[i] as number[])[0]! - x0, (r[i] as number[])[1]! - y0) >
+      Math.hypot((r[k] as number[])[0]! - x0, (r[k] as number[])[1]! - y0)
+    )
+      k = i;
+  const a = simplify(r.slice(0, k + 1), tol);
+  const b = simplify(r.slice(k), tol);
+  return [...a, ...b.slice(1)];
+}
+
+/** Douglas–Peucker: keeps the request URL short; tolerance in degrees (0.01° ≈ 1 km). */
+function simplify(r: Ring, tol: number): Ring {
+  if (r.length < 4) return r;
+  const keep = new Uint8Array(r.length);
+  keep[0] = keep[r.length - 1] = 1;
+  const stack: [number, number][] = [[0, r.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop() as [number, number];
+    const [ax, ay] = r[a] as [number, number];
+    const [bx, by] = r[b] as [number, number];
+    const L = Math.hypot(bx - ax, by - ay) || 1e-12;
+    let best = -1;
+    let dmax = 0;
+    for (let i = a + 1; i < b; i++) {
+      const [px, py] = r[i] as [number, number];
+      const d = Math.abs((bx - ax) * (ay - py) - (ax - px) * (by - ay)) / L;
+      if (d > dmax) {
+        dmax = d;
+        best = i;
+      }
+    }
+    if (dmax > tol && best > 0) {
+      keep[best] = 1;
+      stack.push([a, best], [best, b]);
+    }
+  }
+  return r.filter((_, i) => keep[i]);
 }
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
@@ -302,4 +358,5 @@ async function main() {
   }
 }
 
-await main();
+// Run only when called directly, so fetch-districts.ts can reuse the geometry helpers.
+if (import.meta.main) await main();

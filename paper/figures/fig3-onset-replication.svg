@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933">
+<rect width="640" height="420" fill="#fff"/>
+<text x="64" y="20" font-size="14" font-weight="600">Fig. 3  Agronomic onset: published stations vs CHIRPS</text>
+<text x="64" y="316" text-anchor="middle" fill="#7b8794">120</text>
+<text x="110.33333333333333" y="316" text-anchor="middle" fill="#7b8794">130</text>
+<text x="156.66666666666666" y="316" text-anchor="middle" fill="#7b8794">140</text>
+<text x="203" y="316" text-anchor="middle" fill="#7b8794">150</text>
+<text x="249.33333333333331" y="316" text-anchor="middle" fill="#7b8794">160</text>
+<text x="295.6666666666667" y="316" text-anchor="middle" fill="#7b8794">170</text>
+<text x="342" y="316" text-anchor="middle" fill="#7b8794">180</text>
+<text x="388.33333333333337" y="316" text-anchor="middle" fill="#7b8794">190</text>
+<text x="434.66666666666663" y="316" text-anchor="middle" fill="#7b8794">200</text>
+<text x="481" y="316" text-anchor="middle" fill="#7b8794">210</text>
+<text x="527.3333333333334" y="316" text-anchor="middle" fill="#7b8794">220</text>
+<text x="573.6666666666666" y="316" text-anchor="middle" fill="#7b8794">230</text>
+<text x="620" y="316" text-anchor="middle" fill="#7b8794">240</text>
+<line x1="64" x2="620" y1="300" y2="300" stroke="#7b8794"/>
+<text x="342" y="408" text-anchor="middle">Onset, day of year (mean ± 1 SD)</text>
+<text transform="translate(16 168) rotate(-90)" text-anchor="middle"></text>
+<text x="68" y="48" font-weight="600">Barishal</text>
+<line x1="165.93333333333334" x2="295.6666666666667" y1="58" y2="58" stroke="#1f6f8b" stroke-width="2"/>
+<circle cx="230.79999999999998" cy="58" r="3.5" fill="#1f6f8b"/>
+<line x1="213.1933333333334" x2="501.3866666666667" y1="67" y2="67" stroke="#d1495b" stroke-width="2"/>
+<circle cx="357.29" cy="67" r="3.5" fill="#d1495b"/>
+<line x1="224.31333333333342" x2="439.3" y1="76" y2="76" stroke="#edae49" stroke-width="2"/>
+<circle cx="331.80666666666673" cy="76" r="3.5" fill="#edae49"/>
+<text x="68" y="114" font-weight="600">Jashore</text>
+<line x1="147.39999999999998" x2="277.1333333333333" y1="124" y2="124" stroke="#1f6f8b" stroke-width="2"/>
+<circle cx="212.26666666666665" cy="124" r="3.5" fill="#1f6f8b"/>
+<line x1="185.8566666666666" x2="438.8366666666667" y1="133" y2="133" stroke="#d1495b" stroke-width="2"/>
+<circle cx="312.34666666666664" cy="133" r="3.5" fill="#d1495b"/>
+<line x1="251.1866666666667" x2="620.9266666666667" y1="142" y2="142" stroke="#edae49" stroke-width="2"/>
+<circle cx="436.05666666666673" cy="142" r="3.5" fill="#edae49"/>
+<text x="68" y="180" font-weight="600">Rajshahi</text>
+<line x1="175.2" x2="295.6666666666667" y1="190" y2="190" stroke="#1f6f8b" stroke-width="2"/>
+<circle cx="235.43333333333334" cy="190" r="3.5" fill="#1f6f8b"/>
+<line x1="182.14999999999998" x2="398.99000000000007" y1="199" y2="199" stroke="#d1495b" stroke-width="2"/>
+<circle cx="290.57000000000005" cy="199" r="3.5" fill="#d1495b"/>
+<line x1="305.8599999999999" x2="505.09333333333325" y1="208" y2="208" stroke="#edae49" stroke-width="2"/>
+<circle cx="405.4766666666666" cy="208" r="3.5" fill="#edae49"/>
+<text x="68" y="246" font-weight="600">Dinajpur</text>
+<line x1="138.13333333333333" x2="267.8666666666667" y1="256" y2="256" stroke="#1f6f8b" stroke-width="2"/>
+<circle cx="203" cy="256" r="3.5" fill="#1f6f8b"/>
+<line x1="130.72000000000003" x2="347.56000000000006" y1="265" y2="265" stroke="#d1495b" stroke-width="2"/>
+<circle cx="239.14000000000007" cy="265" r="3.5" fill="#d1495b"/>
+<line x1="277.1333333333333" x2="513.4333333333334" y1="274" y2="274" stroke="#edae49" stroke-width="2"/>
+<circle cx="395.2833333333333" cy="274" r="3.5" fill="#edae49"/>
+<line x1="64" x2="82" y1="348" y2="348" stroke="#1f6f8b" stroke-width="2.5"/>
+<text x="88" y="352">Han et al. 2024, BMD stations 1981–2017</text>
+<line x1="64" x2="82" y1="364" y2="364" stroke="#d1495b" stroke-width="2.5"/>
+<text x="88" y="368">CHIRPS 1981–2017, Han's parameters</text>
+<line x1="64" x2="82" y1="380" y2="380" stroke="#edae49" stroke-width="2.5"/>
+<text x="88" y="384">CHIRPS 1981–2025, recalibrated (LOYO)</text>
+</svg>

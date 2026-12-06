@@ -12,6 +12,7 @@ next-env.d.ts
 # raw downloaded data (large; regenerate with the pipeline)
 data/raw/
 data/cache/
+data/processed/.districts-out/
 
 # env / secrets
 .env

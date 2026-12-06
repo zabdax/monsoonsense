@@ -553,13 +553,15 @@ function LabBody({
   );
 }
 
-// Tuned (leave-one-year-out) versus fixed p*, from the precomputed backtest at default assumptions.
-// Rows can be identical when field readiness saturates (issue K-1 in docs/WORK_SPLIT.md).
+// Threshold rules versus the expected-loss rule (S-2), from the precomputed backtest at default assumptions.
+// The expected-loss rule is too slow to rerun in the browser, so it lives only in this card.
 const TUNED_ROWS = [
   { id: "fixed", name: "sFixed" },
   { id: "forecast", name: "sForecast" },
   { id: "forecastLoo", name: "sForecastTuned" },
   { id: "forecastPerfect15", name: "sPerfect" },
+  { id: "forecastBayes", name: "sBayes" },
+  { id: "forecastBayesPerfect15", name: "sBayesPerfect" },
 ] as const satisfies readonly { id: string; name: TKey }[];
 
 function TunedCard({ bt }: { bt: SiteBacktest }) {
@@ -595,7 +597,14 @@ function TunedCard({ bt }: { bt: SiteBacktest }) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-white/[0.05] border-t">
+              <tr
+                key={r.id}
+                className={clsx(
+                  "border-rule border-t",
+                  r.id === "forecastBayes" && "bg-aqua/[0.06] font-medium",
+                  r.id.endsWith("Perfect15") && "text-fg-subtle",
+                )}
+              >
                 <td className="px-2 py-2.5">
                   {t(r.name)}
                   {r.id === "forecastLoo" && chosen.length > 0 && (

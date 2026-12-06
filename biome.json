@@ -20,7 +20,9 @@
       "!apps/web/src/data",
       "!research_notes",
       "!reports",
-      "!prototypes"
+      "!prototypes",
+      "!docs/presentation/poster/poster.html",
+      "!docs/presentation/poster/fonts.css"
     ]
   },
   "formatter": {

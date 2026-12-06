@@ -98,3 +98,43 @@ export function relativeEconomicValue(
   const denom = eClim - ePerfect;
   return denom === 0 ? Number.NaN : (eClim - eForecast) / denom;
 }
+
+/**
+ * Relative economic value curve of a probability forecast of a binary event
+ * (Richardson 2000). A user with cost/loss ratio α protects when the forecast
+ * probability ≥ threshold. `value` uses threshold = α (the right choice for a
+ * calibrated forecast); `envelope` is the best value over all thresholds in
+ * `thresholds`, the usual upper envelope.
+ */
+export function revCurve(
+  p: readonly number[],
+  o: readonly number[],
+  alphas: readonly number[],
+  thresholds: readonly number[] = Array.from({ length: 21 }, (_, i) => i / 20),
+): { alpha: number; value: number; envelope: number }[] {
+  const n = p.length;
+  const events = o.reduce((a, b) => a + b, 0);
+  const s = events / n;
+  const hf = (thr: number) => {
+    let h = 0;
+    let f = 0;
+    for (let i = 0; i < n; i++) {
+      if ((p[i] as number) < thr) continue;
+      if (o[i] === 1) h++;
+      else f++;
+    }
+    return {
+      H: events ? h / events : 0,
+      F: n - events ? f / (n - events) : 0,
+    };
+  };
+  const byThr = thresholds.map(hf);
+  return alphas.map((alpha) => {
+    const at = hf(alpha);
+    const value = relativeEconomicValue(alpha, at.H, at.F, s);
+    const envelope = Math.max(
+      ...byThr.map((x) => relativeEconomicValue(alpha, x.H, x.F, s)),
+    );
+    return { alpha, value, envelope };
+  });
+}

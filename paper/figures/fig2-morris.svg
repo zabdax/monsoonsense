@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 396" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933">
+<rect width="640" height="396" fill="#fff"/>
+<text x="150" y="20" font-size="14" font-weight="600">Fig. 2  Morris screening: what drives the value of the forecast trigger</text>
+<text x="142" y="56" text-anchor="end">latePenalty</text>
+<rect x="150" y="44" width="295.1476841742328" height="9" fill="#1f6f8b"/>
+<rect x="150" y="54" width="382.00666590047126" height="6" fill="#edae49"/>
+<text x="142" y="80" text-anchor="end">optimalBy</text>
+<rect x="150" y="68" width="265.2764050109183" height="9" fill="#1f6f8b"/>
+<rect x="150" y="78" width="427.27272727272725" height="6" fill="#edae49"/>
+<text x="142" y="104" text-anchor="end">earlyBefore</text>
+<rect x="150" y="92" width="129.10010343638658" height="9" fill="#1f6f8b"/>
+<rect x="150" y="102" width="181.4963797264682" height="6" fill="#edae49"/>
+<text x="142" y="128" text-anchor="end">earlyPenalty</text>
+<rect x="150" y="116" width="83.40190782668657" height="9" fill="#1f6f8b"/>
+<rect x="150" y="126" width="79.51269968969083" height="6" fill="#edae49"/>
+<text x="142" y="152" text-anchor="end">transplantThreshold</text>
+<rect x="150" y="140" width="71.89633375474085" height="9" fill="#1f6f8b"/>
+<rect x="150" y="150" width="145.3591541202161" height="6" fill="#edae49"/>
+<text x="142" y="176" text-anchor="end">failureLoss</text>
+<rect x="150" y="164" width="41.10676933685784" height="9" fill="#1f6f8b"/>
+<rect x="150" y="174" width="116.082059533387" height="6" fill="#edae49"/>
+<text x="142" y="200" text-anchor="end">soak</text>
+<rect x="150" y="188" width="39.43224916676243" height="9" fill="#1f6f8b"/>
+<rect x="150" y="198" width="66.06252154924721" height="6" fill="#edae49"/>
+<text x="142" y="224" text-anchor="end">percolation</text>
+<rect x="150" y="212" width="37.001494081140095" height="9" fill="#1f6f8b"/>
+<rect x="150" y="222" width="50.289621882542235" height="6" fill="#edae49"/>
+<text x="142" y="248" text-anchor="end">bund</text>
+<rect x="150" y="236" width="11.883691529709239" height="9" fill="#1f6f8b"/>
+<rect x="150" y="246" width="17.717503735202854" height="6" fill="#edae49"/>
+<text x="142" y="272" text-anchor="end">dryStressDays</text>
+<rect x="150" y="260" width="7.670382714630506" height="9" fill="#1f6f8b"/>
+<rect x="150" y="270" width="12.85599356395818" height="6" fill="#edae49"/>
+<text x="142" y="296" text-anchor="end">stressDeficit</text>
+<rect x="150" y="284" width="3.457073899551773" height="9" fill="#1f6f8b"/>
+<rect x="150" y="294" width="7.562349155269516" height="6" fill="#edae49"/>
+<text x="142" y="320" text-anchor="end">resowCost</text>
+<rect x="150" y="308" width="3.403057119871278" height="9" fill="#1f6f8b"/>
+<rect x="150" y="318" width="6.590047121020575" height="6" fill="#edae49"/>
+<text x="142" y="344" text-anchor="end">vegLossMax</text>
+<rect x="150" y="332" width="1.9986208481783763" height="9" fill="#1f6f8b"/>
+<rect x="150" y="342" width="5.77979542581312" height="6" fill="#edae49"/>
+<text x="142" y="368" text-anchor="end">repLossMax</text>
+<rect x="150" y="356" width="0.702218135846465" height="9" fill="#1f6f8b"/>
+<rect x="150" y="366" width="1.9986208481783763" height="6" fill="#edae49"/>
+<text x="150" y="386" fill="#7b8794">μ* (blue) and σ (amber) of the elementary effect on forecast gain vs fixed date, kg/ha</text>
+</svg>
