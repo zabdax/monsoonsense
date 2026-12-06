@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { SITE_IDS, type SiteId, siteMeta } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 
@@ -19,14 +19,12 @@ export function Card({
   action?: ReactNode;
 }) {
   return (
-    <section
-      className={clsx("border border-line bg-ink-850 p-5 sm:p-6", className)}
-    >
+    <section className={clsx("card p-5 sm:p-6", className)}>
       {(title || action) && (
         <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             {title && (
-              <h2 className="font-display font-semibold text-[22px] text-fg leading-tight tracking-[0.01em]">
+              <h2 className="font-display font-semibold text-[22px] text-fg leading-tight">
                 {title}
               </h2>
             )}
@@ -78,7 +76,7 @@ export function Stat({
   hint?: string;
 }) {
   return (
-    <div className="border-line border-t-2 pt-3">
+    <div className="border-rule border-t-2 pt-3">
       <div
         className={clsx(
           "font-display font-semibold text-[32px] leading-none",
@@ -112,7 +110,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex flex-wrap border-line border-t border-l"
+      className="inline-flex max-w-full flex-wrap gap-0.5 rounded-[14px] bg-ink-700/70 p-[3px]"
     >
       {options.map((o) => (
         // biome-ignore lint/a11y/useSemanticElements: styled segmented control inside a radiogroup.
@@ -123,10 +121,10 @@ export function Segmented<T extends string>({
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
           className={clsx(
-            "border-line border-r border-b px-3 py-1.5 font-display text-[15px] tracking-[0.03em] transition-colors",
+            "rounded-[11px] px-3.5 py-1.5 font-display text-[15px] transition-[background-color,box-shadow,color] duration-150",
             o.value === value
-              ? "bg-line text-ink-900"
-              : "bg-ink-850 text-fg hover:bg-sea",
+              ? "bg-ink-850 font-semibold text-fg shadow-[0_1px_2px_rgb(17_17_17/0.12),0_3px_8px_-2px_rgb(17_17_17/0.14)]"
+              : "text-fg-muted hover:bg-ink-850/50 hover:text-fg",
           )}
         >
           {o.label}
@@ -186,6 +184,11 @@ export function Slider({
       <input
         type="range"
         className="w-full"
+        style={
+          {
+            "--fill": `${((value - min) / (max - min || 1)) * 100}%`,
+          } as CSSProperties
+        }
         min={min}
         max={max}
         step={step}

@@ -1,25 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Barlow,
-  Barlow_Condensed,
+  Hanken_Grotesk,
   Hind_Siliguri,
   Source_Serif_4,
 } from "next/font/google";
-import { Shell } from "@/components/Shell";
+import { LangProvider } from "@/lib/i18n";
 import "./globals.css";
 
-// Survey-sheet lettering: condensed caps for names, plain grotesk for text,
-// italic serif for water (the cartographic convention). next/font self-hosts
-// all of them, so the static export still runs offline.
-const barlow = Barlow({
-  variable: "--font-barlow",
+// Monsoon Sky lettering: Hanken Grotesk (a neutral, Apple-like grotesk) for
+// everything, Hind Siliguri for Bangla, italic serif only for water names on
+// maps. next/font self-hosts all of them, so the static export runs offline.
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
 });
 const serif = Source_Serif_4({
   variable: "--font-serif",
@@ -42,16 +35,16 @@ export const metadata: Metadata = {
     "Forecast-informed, false-onset-aware probabilistic agronomic monsoon onset and planting-decision intelligence for rainfed Aman rice in Bangladesh. Research software.",
 };
 
-export const viewport: Viewport = { themeColor: "#e9e8e3" };
+export const viewport: Viewport = { themeColor: "#4b5a63" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${barlow.variable} ${barlowCondensed.variable} ${serif.variable} ${bengali.variable} h-full antialiased`}
+      className={`${hanken.variable} ${serif.variable} ${bengali.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <Shell>{children}</Shell>
+        <LangProvider>{children}</LangProvider>
       </body>
     </html>
   );

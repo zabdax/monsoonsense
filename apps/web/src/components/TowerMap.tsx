@@ -209,7 +209,7 @@ export function TowerMap({
         return { div, o };
       };
       const bay = label(
-        "font-water italic text-[16px] text-rain tracking-[0.06em] pointer-events-none",
+        "font-water italic text-[16px] text-rain pointer-events-none",
         map.bay[0] - W / 2,
         1,
         map.bay[1] - H / 2,
@@ -269,7 +269,7 @@ export function TowerMap({
         });
         const top = t.seasons.length * (SLICE + GAP);
         const tag = label(
-          "pointer-events-none whitespace-nowrap border border-line bg-ink-900 px-1.5 py-0.5 font-display text-[14px] font-semibold uppercase tracking-[0.08em] -translate-y-3.5",
+          "glass glass-capsule pointer-events-none whitespace-nowrap px-3 py-1 font-display text-[14px] font-semibold -translate-y-3.5",
           0,
           top + 8,
           0,
@@ -438,7 +438,7 @@ export function TowerMap({
       ref={stage}
       role="img"
       aria-label={ariaLabel}
-      className="relative h-[clamp(420px,62vh,660px)] cursor-grab overflow-hidden border border-line bg-ink-900 active:cursor-grabbing"
+      className="relative h-[clamp(420px,62vh,660px)] cursor-grab overflow-hidden rounded-[18px] border border-rule bg-ink-900 active:cursor-grabbing"
     >
       {failed && <p className="p-6 text-[15px]">{noWebgl}</p>}
     </div>

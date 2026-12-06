@@ -1,5 +1,5 @@
-import { Overview } from "./Overview";
+import { Landing } from "./Landing";
 
 export default function Home() {
-  return <Overview />;
+  return <Landing />;
 }

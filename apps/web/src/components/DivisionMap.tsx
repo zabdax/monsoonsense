@@ -203,7 +203,7 @@ export function DivisionMap({
         return { div, o: new CSS2DObject(div) };
       };
       const bay = label(
-        "pointer-events-none font-water italic text-[16px] text-rain tracking-[0.06em]",
+        "pointer-events-none font-water italic text-[16px] text-rain",
       );
       bay.o.position.set(map.bay[0] - W / 2, 1, map.bay[1] - H / 2);
       scene.add(bay.o);
@@ -274,7 +274,7 @@ export function DivisionMap({
         ring.visible = false;
         scene.add(ring);
         const tag = label(
-          "pointer-events-none whitespace-nowrap border border-line bg-ink-900 px-1.5 py-0.5 text-center font-display text-[13px] font-semibold uppercase tracking-[0.06em] -translate-y-3",
+          "glass glass-capsule pointer-events-none whitespace-nowrap px-3 py-1 text-center font-display text-[13px] font-semibold -translate-y-3",
         );
         tag.o.position.set(s.label[0] - W / 2, BASE, s.label[1] - H / 2);
         scene.add(tag.o);
@@ -444,7 +444,7 @@ export function DivisionMap({
       ref={stage}
       role="img"
       aria-label={ariaLabel}
-      className="relative h-[clamp(440px,66vh,700px)] cursor-grab overflow-hidden border border-line bg-ink-900 active:cursor-grabbing"
+      className="relative h-[clamp(440px,66vh,700px)] cursor-grab overflow-hidden rounded-[18px] border border-rule bg-ink-900 active:cursor-grabbing"
     >
       {failed && <p className="p-6 text-[15px]">{noWebgl}</p>}
     </div>

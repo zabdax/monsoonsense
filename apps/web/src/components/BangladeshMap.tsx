@@ -96,7 +96,7 @@ export function BangladeshMap({
               y={y - 2}
               textAnchor="start"
               className={clsx(
-                "font-display text-[15px] font-semibold uppercase tracking-[0.06em]",
+                "font-display text-[15px] font-semibold",
                 on ? "fill-fg" : "fill-fg-muted",
               )}
             >

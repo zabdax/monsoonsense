@@ -396,7 +396,7 @@ function LabBody({
       </aside>
 
       <div className="min-w-0 space-y-6">
-        <div className="border border-sun bg-[#fbf3dd] p-5">
+        <div className="rounded-[14px] border border-sun bg-[#fbf3dd] p-5">
           <p className="font-medium text-sm text-sun">{t("findingTitle")}</p>
           <p className="mt-1 text-fg-muted text-sm leading-relaxed">
             {t("findingBody")}
@@ -645,7 +645,7 @@ function TunedCard({ bt }: { bt: SiteBacktest }) {
 
 function Callout({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-xl border border-sun/30 bg-sun/[0.06] p-4">
+    <div className="rounded-[14px] border border-sun/30 bg-sun/[0.06] p-4">
       <p className="font-medium text-sm text-sun">{title}</p>
       <p className="mt-1 text-fg-muted text-sm leading-relaxed">{body}</p>
     </div>

@@ -184,17 +184,27 @@ export function Overview() {
     {
       title: "m1Title",
       body: "m1Body",
-      href: "/observatory/",
+      href: "/app/observatory/",
       to: "navObservatory",
     },
-    { title: "m2Title", body: "m2Body", href: "/forecast/", to: "navForecast" },
+    {
+      title: "m2Title",
+      body: "m2Body",
+      href: "/app/forecast/",
+      to: "navForecast",
+    },
     {
       title: "m3Title",
       body: "m3Body",
-      href: "/observatory/",
+      href: "/app/observatory/",
       to: "navObservatory",
     },
-    { title: "m4Title", body: "m4Body", href: "/decision/", to: "navDecision" },
+    {
+      title: "m4Title",
+      body: "m4Body",
+      href: "/app/decision/",
+      to: "navDecision",
+    },
   ];
 
   return (
@@ -226,7 +236,7 @@ export function Overview() {
                   onHover={setHover}
                 />
               ) : (
-                <div className="grid h-[clamp(420px,62vh,660px)] place-items-center border border-line text-fg-muted">
+                <div className="grid h-[clamp(420px,62vh,660px)] place-items-center rounded-[18px] border border-rule text-fg-muted">
                   {t("loading")}
                 </div>
               )}
@@ -254,7 +264,7 @@ export function Overview() {
                   >
                     <span
                       aria-hidden
-                      className="grid size-[22px] place-items-center border border-line font-display font-bold text-[14px]"
+                      className="grid size-[22px] place-items-center border border-rule font-display font-bold text-[14px]"
                     >
                       {num(i + 1)}
                     </span>
@@ -269,7 +279,7 @@ export function Overview() {
                   {/* Date anchors sit under the ramp so colour reads as a date. */}
                   <span className="relative mb-5 flex-1">
                     <span
-                      className="block h-3.5 border border-line"
+                      className="block h-3.5 border border-rule"
                       style={{ background: ramp }}
                     />
                     {ticks.map((x, i) => (
@@ -292,7 +302,7 @@ export function Overview() {
                   </span>
                   <span>{t("keyLate")}</span>
                   <span className="ml-2 inline-flex items-center gap-1.5">
-                    <i className="inline-block size-3.5 border border-line bg-white" />
+                    <i className="inline-block size-3.5 border border-rule bg-white" />
                     {t("keyNone")}
                   </span>
                 </div>
@@ -300,11 +310,11 @@ export function Overview() {
 
               <div
                 aria-live="polite"
-                className="mt-4 min-h-[92px] border border-line px-4 py-3"
+                className="mt-4 min-h-[92px] rounded-[14px] border border-rule bg-ink-850 px-4 py-3"
               >
                 {readout && (
                   <>
-                    <p className="font-display font-semibold text-[20px] tracking-[0.02em]">
+                    <p className="font-display font-semibold text-[20px]">
                       {readout.head}
                     </p>
                     <p className="mt-1 text-[15px] leading-snug">
@@ -317,10 +327,10 @@ export function Overview() {
               {model && (
                 <table className="mt-4 w-full border-collapse">
                   <thead>
-                    <tr className="border-line border-b">
+                    <tr className="border-rule border-b">
                       <th
                         scope="col"
-                        className="pb-1.5 text-left font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                        className="pb-1.5 text-left font-display font-medium text-[13px]"
                       >
                         {t("site")}
                       </th>
@@ -354,13 +364,13 @@ export function Overview() {
                       </th>
                       <th
                         scope="col"
-                        className="pb-1.5 text-right font-display font-medium text-[12px] uppercase tracking-[0.06em]"
+                        className="pb-1.5 text-right font-display font-medium text-[12px]"
                       >
                         {t("meanOnset")}
                       </th>
                       <th
                         scope="col"
-                        className="pb-1.5 pl-3 text-right font-display font-medium text-[12px] uppercase leading-tight tracking-[0.06em]"
+                        className="pb-1.5 pl-3 text-right font-display font-medium text-[12px] leading-tight"
                       >
                         {t("colFalse")}
                       </th>
@@ -389,7 +399,7 @@ export function Overview() {
                               onClick={() => setSel(id)}
                               className="block px-1.5 py-0.5 text-left hover:underline"
                             >
-                              <span className="block font-display font-semibold text-[18px] tracking-[0.03em]">
+                              <span className="block font-display font-semibold text-[18px]">
                                 {name(id)}
                               </span>
                             </button>
@@ -426,15 +436,15 @@ export function Overview() {
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
-                  href="/forecast/"
-                  className="group inline-flex items-center gap-2 bg-line px-5 py-3 font-display font-semibold text-[17px] text-ink-900 tracking-[0.03em] no-underline hover:bg-rain"
+                  href="/app/forecast/"
+                  className="group inline-flex items-center gap-2 rounded-full bg-line px-6 py-3 transition-[background-color,scale] active:scale-[0.97] font-display font-semibold text-[17px] text-ink-900 no-underline hover:bg-rain"
                 >
                   {t("heroCta")}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </a>
                 <a
-                  href="/validation/"
-                  className="inline-flex items-center gap-2 border border-line px-5 py-3 font-display font-semibold text-[17px] text-fg tracking-[0.03em] no-underline hover:bg-sea"
+                  href="/app/validation/"
+                  className="inline-flex items-center gap-2 rounded-full border border-rule px-6 py-3 transition-[background-color,scale] active:scale-[0.97] font-display font-semibold text-[17px] text-fg no-underline hover:bg-sea"
                 >
                   {t("heroCta2")}
                 </a>
@@ -448,7 +458,7 @@ export function Overview() {
         <h2 id="results" className="font-display font-bold text-[34px]">
           {t("resultsTitle")}
         </h2>
-        <table className="mt-5 w-full border-collapse border-line border-t">
+        <table className="mt-5 w-full border-collapse border-rule border-t">
           <tbody>
             {results.map((r) => (
               <tr key={r.label} className="border-rule border-b">
@@ -486,7 +496,7 @@ export function Overview() {
         <h2 id="modules" className="font-display font-bold text-[34px]">
           {t("modulesTitle")}
         </h2>
-        <ul className="mt-5 grid border-line border-t md:grid-cols-2">
+        <ul className="mt-5 grid border-rule border-t md:grid-cols-2">
           {modules.map((m) => (
             <li key={m.title} className="border-rule border-b md:odd:border-r">
               <a
@@ -499,7 +509,7 @@ export function Overview() {
                 <p className="mt-1.5 max-w-[60ch] text-[15px] text-fg-muted leading-relaxed">
                   {t(m.body)}
                 </p>
-                <span className="mt-3 inline-flex items-center gap-1.5 font-display text-[15px] text-rain tracking-[0.03em]">
+                <span className="mt-3 inline-flex items-center gap-1.5 font-display text-[15px] text-rain">
                   {t(m.to)}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
@@ -513,7 +523,7 @@ export function Overview() {
         <h2 id="claims" className="font-display font-bold text-[34px]">
           {t("claimsTitle")}
         </h2>
-        <div className="mt-5 grid gap-10 border-line border-t pt-5 md:grid-cols-2">
+        <div className="mt-5 grid gap-10 border-rule border-t pt-5 md:grid-cols-2">
           <div>
             <h3 className="font-display font-semibold text-[20px] text-aqua">
               {t("claimsYes")}
@@ -556,7 +566,7 @@ function FalseOnsetSketch() {
   ];
   const early = `rgb(${onsetRgb(RAMP_FROM).join(",")})`;
   return (
-    <figure className="m-0 border border-line bg-ink-850 p-5">
+    <figure className="m-0 rounded-[18px] border border-rule bg-ink-850 p-5 shadow-[0_1px_2px_rgb(17_17_17/0.05),0_10px_28px_-14px_rgb(17_17_17/0.18)]">
       <svg
         viewBox="0 0 520 210"
         className="w-full"

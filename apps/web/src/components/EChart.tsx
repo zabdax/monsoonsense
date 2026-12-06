@@ -54,12 +54,13 @@ export const axisStyle = {
 };
 
 export const tooltipStyle = {
-  backgroundColor: "#ffffff",
-  borderColor: "#111111",
+  backgroundColor: "rgba(251,251,248,0.82)",
+  borderColor: "rgba(17,17,17,0.14)",
   borderWidth: 1,
   padding: [8, 12],
   textStyle: { color: C.text, fontSize: 13 },
-  extraCssText: "border-radius:0;box-shadow:0 4px 12px rgba(0,0,0,.12);",
+  extraCssText:
+    "border-radius:12px;backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 6px -1px rgba(17,17,17,.14),0 12px 28px -6px rgba(17,17,17,.18);",
 };
 
 export function EChart({

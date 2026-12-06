@@ -11,7 +11,7 @@ import {
 } from "react";
 
 const en = {
-  brand: "MONSOONSENSE",
+  brand: "MonsoonSense",
   tagline: "Monsoon onset & planting-decision intelligence",
   navOverview: "Overview",
   navObservatory: "Observatory",
@@ -100,11 +100,17 @@ const en = {
   days: "days",
   kgha: "kg/ha",
 
+  landCta: "Open MonsoonSense",
+  landNav: "Open the tool",
+  landPhotos: "Photos",
+  landResized: "Photos resized; Bangladesh only.",
+  landPause: "Pause background video",
+  landPlay: "Play background video",
   heroEyebrow: "Research software · Bangladesh · Rainfed Aman rice",
   heroTitle1: "When is it",
   heroTitle2: "safe to plant?",
   heroBody:
-    "MONSOONSENSE turns 45 years of satellite rainfall into probabilistic, false-onset-aware planting decisions for rainfed Aman rice, and tests every decision against what a farmer could actually have known at the time.",
+    "MonsoonSense turns 45 years of satellite rainfall into probabilistic, false-onset-aware planting decisions for rainfed Aman rice, and tests every decision against what a farmer could actually have known at the time.",
   heroCta: "Open the onset forecast",
   heroCta2: "How we validate",
   statSeasons: "site-seasons analysed",
@@ -440,6 +446,12 @@ const bn: Dict = {
   days: "দিন",
   kgha: "কেজি/হেক্টর",
 
+  landCta: "মনসুনসেন্স খুলুন",
+  landNav: "টুল খুলুন",
+  landPhotos: "ছবি",
+  landResized: "ছবির আকার ছোট করা হয়েছে; সব ছবি বাংলাদেশের।",
+  landPause: "পেছনের ভিডিও থামান",
+  landPlay: "পেছনের ভিডিও চালান",
   heroEyebrow: "গবেষণা সফটওয়্যার · বাংলাদেশ · বৃষ্টিনির্ভর আমন ধান",
   heroTitle1: "কখন রোপণ করা",
   heroTitle2: "নিরাপদ?",
