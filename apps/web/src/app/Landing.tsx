@@ -4,6 +4,7 @@ import { ArrowRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "@/components/Mark";
 import { Footer } from "@/components/Shell";
+import { type Backtest, useBacktest } from "@/lib/data";
 import { type TKey, useLang } from "@/lib/i18n";
 
 /** B-roll stills, stored in public/media so the page runs offline. Each needs its credit and licence. */
@@ -93,12 +94,17 @@ const BROLL: {
   },
 ];
 
-// Headline numbers, all from README "Results so far" (CHIRPS v2.0, 4 sites, 1981–2025).
+// Headline numbers. Skill and who-benefits come from backtest.json (the same file the
+// Findings page reads), so they follow every pipeline rerun. Seasons and the false-onset
+// share are fixed facts of the 4-site, 45-season CHIRPS record.
 type Num = (x: number, d?: number) => string;
+const pct = (n: Num, x: number, d = 0) => `${n(x * 100, d)}%`;
+const worseOff = (n: Num, b: Backtest) =>
+  `${pct(n, b.pooled.whoBenefits.broadcastLoss)} → ${pct(n, b.pooled.whoBenefits.probabilisticLoss)}`;
 const NUMBERS: {
-  value: (n: Num) => string;
+  value: (n: Num, b: Backtest) => string;
   label: TKey;
-  note?: (n: Num) => string;
+  note?: (n: Num, b: Backtest) => string;
 }[] = [
   {
     value: (n) => n(180),
@@ -107,11 +113,17 @@ const NUMBERS: {
   },
   { value: (n) => `${n(72)}%`, label: "statFalse" },
   {
-    value: (n) => `+${n(7.4, 1)}%`,
+    value: (n, b) => {
+      const r = b.pooled.verification.rpss.analog.vsEvolving;
+      return r ? `${r.value >= 0 ? "+" : ""}${pct(n, r.value, 1)}` : "–";
+    },
     label: "statSkill",
-    note: (n) => `[${n(2.4, 1)}, ${n(12.5, 1)}]`,
+    note: (n, b) => {
+      const r = b.pooled.verification.rpss.analog.vsEvolving;
+      return r ? `[${n(r.lo * 100, 1)}, ${n(r.hi * 100, 1)}]` : "";
+    },
   },
-  { value: (n) => `${n(44)}% → ${n(19)}%`, label: "kWorseOff" },
+  { value: worseOff, label: "kWorseOff" },
 ];
 
 const MODULES: [TKey, TKey][] = [
@@ -168,6 +180,10 @@ function HeroVideo() {
 
 export function Landing() {
   const { t, lang, setLang, num } = useLang();
+  const { data } = useBacktest();
+  // "…" only for the moment before backtest.json arrives (a few ms, it is local).
+  const show = (f: (n: Num, b: Backtest) => string) =>
+    data ? f(num, data) : "…";
   return (
     <>
       <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#1d2a1f] text-white">
@@ -229,7 +245,7 @@ export function Landing() {
               {t("findingTitle")}
             </p>
             <p className="mt-2 font-display font-bold text-[52px] leading-none">
-              {num(44)}% → {num(19)}%
+              {show(worseOff)}
             </p>
             <p className="mt-3 text-[15px] text-white/90 leading-snug">
               {t("kWorseOff")}
@@ -262,12 +278,14 @@ export function Landing() {
                   className="grid grid-cols-[minmax(9rem,auto)_1fr] items-baseline gap-x-6 border-rule border-b py-4"
                 >
                   <dt className="font-display font-bold text-[clamp(1.9rem,3.4vw,2.75rem)] leading-none">
-                    {r.value(num)}
+                    {show(r.value)}
                   </dt>
                   <dd className="text-[16px] text-fg-muted">
                     {t(r.label)}
                     {r.note && (
-                      <span className="ml-2 text-fg-subtle">{r.note(num)}</span>
+                      <span className="ml-2 text-fg-subtle">
+                        {show(r.note)}
+                      </span>
                     )}
                   </dd>
                 </div>
