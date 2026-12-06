@@ -11,6 +11,7 @@ import {
   EChart,
   tooltipStyle,
 } from "@/components/EChart";
+import { NationalSection } from "@/components/NationalMap";
 import {
   Card,
   Legend,
@@ -91,6 +92,7 @@ function Body({ data }: { data: Backtest }) {
       <ReadinessSection data={data} />
       <PredictorSection data={data} />
       <WhoBenefits data={data} />
+      <NationalSection />
       <TrendsSection data={data} />
       <Checklist />
     </div>

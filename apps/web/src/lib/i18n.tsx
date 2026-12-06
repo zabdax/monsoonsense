@@ -22,7 +22,7 @@ const en = {
   navFindings: "Findings",
   findTitle: "What 45 years of hindcasts say",
   findBody:
-    "Five results from re-running every season from 1981 to 2025 as if it were happening live. Every number is out of sample and comes with a 90% interval from resampling whole years.",
+    "Six results from re-running every season from 1981 to 2025 as if it were happening live. Every number is out of sample and comes with a 90% interval from resampling whole years.",
   kReadiness: "skill of the field-readiness forecast over climatology (Brier)",
   kReadinessHint: "all sites, every sowing day 15 May – 15 Jul",
   kEnso: "extra onset skill from adding ENSO + IOD to the analogs (RPSS)",
@@ -72,12 +72,33 @@ const en = {
   trOct: "October rain",
   trMay: "May pre-monsoon rain",
   indicator: "Change per decade",
-  f4Title: "4 · Is the monsoon changing?",
+  natTitle: "4 · Does it hold across all 64 districts?",
+  natBody:
+    "Every district re-run for 1981–2025 with its own satellite rain (CHIRPS) and evaporation (ERA5), using the onset rule of the nearest study site.",
+  natMapLabel:
+    "Map of Bangladesh's 64 districts, coloured by the share of farmer types made worse off by one broadcast message",
+  natLegend: "farmer types worse off with one broadcast message",
+  natAll: "All 64 districts",
+  natHint:
+    "Point at or tab to a district to see its numbers. Darker = more farmer types harmed by one message for everyone.",
+  natBroadcast: "worse off with one broadcast message",
+  natOwn: "worse off using their own threshold",
+  natRule: "Onset rule borrowed from {site}, {km} km away",
+  natStation: "Has its own study station",
+  natBayes: "Expected-loss rule vs a 15 June nursery",
+  natSafe:
+    "The expected-loss rule is no worse than a 15 June nursery for lowland fields in {low} of districts, but for upland fields in only {up}.",
+  natGainNote: "(+ saves, − costs; these are sowing-timing losses)",
+  natYield:
+    "Checked against {n} district-years of Aman yield (2015–2023): the model's drought-stress loss does not explain yields, but wet seasons do (June–September rain, r = {r}). Read these numbers as timing losses, not yield forecasts.",
+  natBorrow:
+    "Districts without a station borrow the nearest site's onset rule, up to {km} km away.",
+  f4Title: "5 · Is the monsoon changing?",
   f4Body:
     "Annual indicators at each site, 1981–2025, with Mann–Kendall trend tests and Theil–Sen slopes (per decade).",
   f4Note:
     "* = p < 0.05. With 24 tests about one is expected to pass by chance, so an isolated star is not evidence of change.",
-  f5Title: "5 · Holding ourselves to an open standard",
+  f5Title: "6 · Holding ourselves to an open standard",
   f5Body:
     "The four principles proposed for trustworthy farmer forecasts (Aitken et al. 2026, arXiv:2610.00782), and how this project meets them.",
   chk1: "Open code, data and methods: every number regenerates from the repository.",
@@ -421,12 +442,33 @@ const bn: Dict = {
   trOct: "অক্টোবরের বৃষ্টি",
   trMay: "মে মাসের প্রাক-বর্ষা বৃষ্টি",
   indicator: "প্রতি দশকে পরিবর্তন",
-  f4Title: "৪ · বর্ষা কি বদলাচ্ছে?",
+  natTitle: "৪ · ৬৪টি জেলাতেও কি একই ফল?",
+  natBody:
+    "প্রতিটি জেলায় ১৯৮১–২০২৫ আবার চালানো হয়েছে তার নিজস্ব স্যাটেলাইট বৃষ্টি (CHIRPS) ও বাষ্পীভবন (ERA5) দিয়ে, নিকটতম গবেষণা-স্থানের বর্ষা-শুরুর নিয়মে।",
+  natMapLabel:
+    "বাংলাদেশের ৬৪টি জেলার মানচিত্র, রং দেখায় একক বার্তায় কত শতাংশ কৃষক-ধরন ক্ষতিগ্রস্ত",
+  natLegend: "একক বার্তায় ক্ষতিগ্রস্ত কৃষক-ধরন",
+  natAll: "৬৪টি জেলা মিলিয়ে",
+  natHint:
+    "কোনো জেলার উপর মাউস রাখুন বা ট্যাব চাপুন। যত গাঢ়, সবার জন্য এক বার্তায় তত বেশি কৃষক-ধরন ক্ষতিগ্রস্ত।",
+  natBroadcast: "একক বার্তায় ক্ষতিগ্রস্ত",
+  natOwn: "নিজস্ব সীমায় ক্ষতিগ্রস্ত",
+  natRule: "বর্ষা-শুরুর নিয়ম {site} থেকে নেওয়া, {km} কিমি দূরে",
+  natStation: "নিজস্ব গবেষণা-স্টেশন আছে",
+  natBayes: "প্রত্যাশিত-ক্ষতি নিয়ম বনাম ১৫ জুনের বীজতলা",
+  natSafe:
+    "প্রত্যাশিত-ক্ষতি নিয়ম নিচু জমিতে {low} জেলায় ১৫ জুনের বীজতলার চেয়ে খারাপ নয়, কিন্তু উঁচু জমিতে মাত্র {up} জেলায়।",
+  natGainNote: "(+ সাশ্রয়, − ক্ষতি; এগুলো রোপণ-সময়ের ক্ষতি)",
+  natYield:
+    "{n}টি জেলা-বছরের আমন ফলনের সাথে যাচাই (২০১৫–২০২৩): মডেলের খরা-চাপের ক্ষতি ফলন ব্যাখ্যা করে না, ভেজা মৌসুম করে (জুন–সেপ্টেম্বর বৃষ্টি, r = {r})। তাই এগুলো রোপণ-সময়ের ক্ষতি, ফলনের পূর্বাভাস নয়।",
+  natBorrow:
+    "স্টেশন ছাড়া জেলাগুলো নিকটতম স্থানের নিয়ম ধার করে, সর্বোচ্চ {km} কিমি দূর থেকে।",
+  f4Title: "৫ · বর্ষা কি বদলাচ্ছে?",
   f4Body:
     "প্রতিটি স্থানের বার্ষিক সূচক, ১৯৮১–২০২৫, ম্যান–কেন্ডাল প্রবণতা পরীক্ষা ও থেইল–সেন ঢাল (প্রতি দশকে)।",
   f4Note:
     "* = p < 0.05। ২৪টি পরীক্ষায় কাকতালীয়ভাবে প্রায় একটি পাস করার কথা, তাই একক তারকা পরিবর্তনের প্রমাণ নয়।",
-  f5Title: "৫ · উন্মুক্ত মানদণ্ডে নিজেদের যাচাই",
+  f5Title: "৬ · উন্মুক্ত মানদণ্ডে নিজেদের যাচাই",
   f5Body:
     "কৃষকের জন্য বিশ্বাসযোগ্য পূর্বাভাসের চারটি প্রস্তাবিত নীতি (Aitken et al. 2026, arXiv:2610.00782), এবং এই প্রকল্প কীভাবে তা মানে।",
   chk1: "উন্মুক্ত কোড, তথ্য ও পদ্ধতি: প্রতিটি সংখ্যা রিপোজিটরি থেকে আবার তৈরি করা যায়।",

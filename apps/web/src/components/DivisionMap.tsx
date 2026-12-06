@@ -274,7 +274,7 @@ export function DivisionMap({
         ring.visible = false;
         scene.add(ring);
         const tag = label(
-          "glass glass-capsule pointer-events-none whitespace-nowrap px-3 py-1 text-center font-display text-[13px] font-semibold -translate-y-3",
+          "map-tag pointer-events-none whitespace-nowrap px-3 py-1 text-center font-display text-[13px] font-semibold -translate-y-3",
         );
         tag.o.position.set(s.label[0] - W / 2, BASE, s.label[1] - H / 2);
         scene.add(tag.o);
@@ -308,7 +308,12 @@ export function DivisionMap({
       });
 
       const target = new Map<string, number>();
+      let dirty = 2;
+      const kick = () => {
+        dirty = 2;
+      };
       apply.current = () => {
+        kick();
         const { divisions: ds, selected: sel, bayLabel: bl } = live.current;
         bay.div.textContent = bl;
         for (const d of ds) {
@@ -353,13 +358,26 @@ export function DivisionMap({
             | undefined) ?? null
         );
       };
+      // Hit-test at most once per frame, not on every pointer event.
+      let pending: PointerEvent | null = null;
       const onMove = (e: PointerEvent) => {
-        const id = pick(e);
-        if (id === hot) return;
-        hot = id;
-        live.current.onHover(id);
+        if (pending) {
+          pending = e;
+          return;
+        }
+        pending = e;
+        requestAnimationFrame(() => {
+          const ev = pending;
+          pending = null;
+          if (!ev) return;
+          const id = pick(ev);
+          if (id === hot) return;
+          hot = id;
+          live.current.onHover(id);
+        });
       };
       const onLeave = () => {
+        pending = null;
         hot = null;
         live.current.onHover(null);
       };
@@ -383,23 +401,34 @@ export function DivisionMap({
         cam.top = vh / 2;
         cam.bottom = -vh / 2;
         cam.updateProjectionMatrix();
+        kick();
       };
       const ro = new ResizeObserver(fit);
       ro.observe(el);
       fit();
 
       // Heights ease toward their targets, so dragging the date reads as the monsoon moving.
+      // Render on demand: drawing every frame while idle (WebGL + ~50 label transforms)
+      // was the main cause of lag. Anything that changes the picture calls kick().
+      controls.addEventListener("change", kick);
       gl.setAnimationLoop(() => {
+        let easing = false;
         for (const [id, b] of blocks) {
           const to = target.get(id) ?? BASE;
-          b.h = reduce ? to : b.h + (to - b.h) * 0.18;
+          const d = to - b.h;
+          if (d === 0 && b.group.scale.y === to) continue;
+          easing = true;
+          b.h = reduce || Math.abs(d) < 0.001 ? to : b.h + d * 0.18;
           b.group.scale.y = b.h;
           b.ring.position.y = b.h + 0.4;
           b.tagO.position.y = b.h;
         }
-        for (const m of siteMarks)
-          m.o.position.y = blocks.get(m.division)?.h ?? BASE;
-        controls.update();
+        if (easing)
+          for (const m of siteMarks)
+            m.o.position.y = blocks.get(m.division)?.h ?? BASE;
+        const moved = controls.update(); // true while damping is still settling
+        if (!easing && !moved && dirty <= 0) return;
+        dirty--;
         gl.render(scene, cam);
         css.render(scene, cam);
       });

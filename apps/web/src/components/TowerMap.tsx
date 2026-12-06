@@ -269,7 +269,7 @@ export function TowerMap({
         });
         const top = t.seasons.length * (SLICE + GAP);
         const tag = label(
-          "glass glass-capsule pointer-events-none whitespace-nowrap px-3 py-1 font-display text-[14px] font-semibold -translate-y-3.5",
+          "map-tag pointer-events-none whitespace-nowrap px-3 py-1 font-display text-[14px] font-semibold -translate-y-3.5",
           0,
           top + 8,
           0,
@@ -293,8 +293,13 @@ export function TowerMap({
         groups.set(t.id, { g, tag: tag.div, years: [y0.div, y1.div] });
       }
 
+      let dirty = 2;
+      const kick = () => {
+        dirty = 2;
+      };
       // Reflect selection and language without rebuilding: others fade so one site reads alone.
       apply.current = () => {
+        kick();
         const { selected: sel, labels: lb, bayLabel: bl } = live.current;
         bay.div.textContent = bl;
         for (const [id, t] of groups) {
@@ -334,19 +339,34 @@ export function TowerMap({
         ray.setFromCamera(ptr, cam);
         return (ray.intersectObjects(slices)[0]?.object as Slice) ?? null;
       };
+      // Hit-test at most once per frame, not on every pointer event.
+      let pending: PointerEvent | null = null;
       const onMove = (e: PointerEvent) => {
-        const o = pick(e);
-        if (o === hot) return;
-        if (hot) hot.scale.set(1, 1, 1);
-        hot = o;
-        if (o) o.scale.set(1.35, 1, 1.35);
-        live.current.onHover(
-          o ? { id: o.userData.id, season: o.userData.season } : null,
-        );
+        if (pending) {
+          pending = e;
+          return;
+        }
+        pending = e;
+        requestAnimationFrame(() => {
+          const ev = pending;
+          pending = null;
+          if (!ev) return;
+          const o = pick(ev);
+          if (o === hot) return;
+          if (hot) hot.scale.set(1, 1, 1);
+          hot = o;
+          if (o) o.scale.set(1.35, 1, 1.35);
+          kick();
+          live.current.onHover(
+            o ? { id: o.userData.id, season: o.userData.season } : null,
+          );
+        });
       };
       const onLeave = () => {
+        pending = null;
         if (hot) hot.scale.set(1, 1, 1);
         hot = null;
+        kick();
         live.current.onHover(null);
       };
       const onClick = (e: MouseEvent) => {
@@ -370,6 +390,7 @@ export function TowerMap({
         cam.top = vh / 2;
         cam.bottom = -vh / 2;
         cam.updateProjectionMatrix();
+        kick();
       };
       const ro = new ResizeObserver(fit);
       ro.observe(el);
@@ -393,9 +414,17 @@ export function TowerMap({
         }
         return t < 1;
       };
+      // Render on demand: drawing every frame while idle (WebGL + ~200 label transforms)
+      // was the main cause of lag. Anything that changes the picture calls kick().
+      controls.addEventListener("change", kick);
       gl.setAnimationLoop((now) => {
-        if (intro) intro = step(now);
-        controls.update();
+        if (intro) {
+          intro = step(now);
+          kick();
+        }
+        const moved = controls.update(); // true while damping is still settling
+        if (!moved && dirty <= 0) return;
+        dirty--;
         gl.render(scene, cam);
         css.render(scene, cam);
       });

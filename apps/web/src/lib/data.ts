@@ -416,3 +416,6 @@ export interface Districts {
   } | null;
   districts: DistrictResult[];
 }
+
+export const useDistricts = () =>
+  useAsync(() => load<Districts>("/data/districts.json"), "districts");
