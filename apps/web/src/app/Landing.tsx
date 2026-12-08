@@ -87,6 +87,7 @@ function HeroVideo() {
     const tick = () => {
       const v = vids[cur.current] as HTMLVideoElement;
       const next = vids[cur.current ^ 1] as HTMLVideoElement;
+      if (next.preload === "none" && v.currentTime > 2) next.preload = "auto";
       // Start early enough that the fade ends before the outgoing copy runs out.
       if (
         !switching &&
@@ -151,7 +152,8 @@ function HeroVideo() {
           poster="/media/hero-farmer-poster.webp" // first frame: the hero shows before video data arrives
           muted
           playsInline
-          preload="auto"
+          // The second copy downloads only once the first is playing: no contention on slow links.
+          preload={i === 0 ? "auto" : "none"}
           tabIndex={-1}
           aria-hidden="true"
         />
