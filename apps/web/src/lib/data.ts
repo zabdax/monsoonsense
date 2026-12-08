@@ -417,5 +417,32 @@ export interface Districts {
   districts: DistrictResult[];
 }
 
+// ── Farmer portal: weekly advice for 64 districts, 2025 replay (data/processed/portal.json) ──
+export interface PortalDistrict {
+  id: string;
+  en: string;
+  bn: string;
+  division: string;
+  rules: { site: string; weight: number; km: number }[];
+  ownRule: boolean;
+  far: boolean;
+  /** Season day (0 = 1 April) of the observed 2025 onset; null = none. */
+  observed2025: number | null;
+  /** round(10 × P(onset by the end of each issue week)), one per `issues` entry. */
+  keep: number[];
+}
+
+export interface Portal {
+  season: number;
+  issues: number[];
+  farKm: number;
+  divisions: Record<string, [string, string]>;
+  sites: Record<string, [string, string]>;
+  districts: PortalDistrict[];
+}
+
+export const usePortal = () =>
+  useAsync(() => load<Portal>("/data/portal.json"), "portal");
+
 export const useDistricts = () =>
   useAsync(() => load<Districts>("/data/districts.json"), "districts");

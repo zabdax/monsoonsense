@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MonsoonSense · কৃষক পোর্টাল (prototype)</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #fff; --fill: #e4e4e0; --rule: #e3e3e0;
+    --text: #1d1d1f; --muted: #515154; --subtle: #6e6e73; --rain: #0b6fa8;
+    --font: "Hind Siliguri", "Hanken Grotesk", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+  }
+  /* Each verdict gets its own ink + tint: colour, icon and word all say the same thing. */
+  [data-v="plant"] { --c: #00715f; --tint: #e3f1ed; }
+  [data-v="ready"] { --c: #8a6100; --tint: #fbf3dd; }
+  [data-v="wait"]  { --c: #a64b1c; --tint: #f8e9e1; }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font: 18px/1.6 var(--font); color: var(--text); }
+  main { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+  button, select { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--rain); outline-offset: 3px; }
+
+  /* Top bar: only the brand and the language switch. */
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; }
+  .brand { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .lang { background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 14px; font-size: 15px; }
+
+  /* District picker: one line, native select (grouped by division) so it works on every phone. */
+  .area { padding: 8px 24px 0; }
+  .area label { display: block; font-size: 15px; color: var(--subtle); }
+  .area select { appearance: none; border: 0; background: none; padding: 0 28px 0 0; margin: 0; max-width: 100%; field-sizing: content;
+                 font-size: 28px; font-weight: 700; letter-spacing: -.01em;
+                 background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23515154' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right center/20px no-repeat; }
+
+  /* The answer: the one thing to look at. Full-width tinted block, no card-in-card. */
+  .verdict { margin: 28px 0 0; padding: 32px 24px 40px; background: var(--tint); color: var(--c); }
+  .verdict svg { width: 56px; height: 56px; display: block; }
+  .verdict h1 { margin: 2px 0 0; font-size: 44px; line-height: 1.15; letter-spacing: -.02em; }
+
+  /* Week stepper: replaying the 2025 season week by week. */
+  .weeks { display: flex; align-items: center; gap: 10px; margin-top: 20px; color: var(--muted); font-size: 15px; }
+  .weeks button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.6);
+                  display: grid; place-items: center; padding: 0; color: var(--text); }
+  .weeks button:disabled { opacity: .35; cursor: default; }
+  .weeks svg { width: 18px; height: 18px; }
+
+  .body { padding: 28px 24px 0; flex: 1; }
+  .reason { margin: 0; font-size: 20px; line-height: 1.55; }
+
+  .evidence { margin-top: 32px; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { flex: 1; aspect-ratio: 1; max-width: 26px; border-radius: 50%; background: var(--fill); }
+  .dots i.on { background: var(--rain); }
+  .evidence p { margin: 10px 0 0; font-size: 16px; color: var(--muted); }
+  .basis { margin-top: 20px; font-size: 15px; color: var(--subtle); }
+
+  .listen { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+            margin-top: 32px; padding: 16px; border: 0; border-radius: 999px;
+            background: var(--rain); color: #fff; font-size: 19px; font-weight: 600; }
+  .listen svg { width: 24px; height: 24px; }
+
+  footer { padding: 40px 24px 28px; font-size: 13px; line-height: 1.5; color: var(--subtle); }
+  footer p { margin: 0 0 6px; }
+</style>
+<script src="portal-data.js"></script>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span class="brand">MonsoonSense</span>
+    <button class="lang" id="lang">English</button>
+  </div>
+
+  <div class="area">
+    <label for="district" data-t="area"></label>
+    <select id="district"></select>
+  </div>
+
+  <section class="verdict" id="verdict" aria-live="polite">
+    <span id="icon" aria-hidden="true"></span>
+    <div class="weeks">
+      <button id="prev" aria-label="Previous week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span id="weekLabel"></span>
+      <button id="next" aria-label="Next week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <h1 id="word"></h1>
+  </section>
+
+  <div class="body">
+    <p class="reason" id="reason"></p>
+
+    <div class="evidence">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <p id="dotsLabel"></p>
+    </div>
+    <p class="basis" id="basis"></p>
+
+    <button class="listen" id="speak">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg>
+      <span data-t="listen"></span>
+    </button>
+  </div>
+
+  <footer>
+    <p data-t="disclaimer"></p>
+    <p data-t="proto"></p>
+  </footer>
+</main>
+
+<script>
+// Data: window.PORTAL from portal-data.js, generated by packages/pipeline/src/portal.ts.
+// keep[w] = round(10 × P(real/agronomic onset by the end of week w)) from 2025 rain so far + 10 analog continuations.
+const P = window.PORTAL;
+const MONTHS = {
+  bn: ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"],
+  en: ["Jan","Feb","Mar","Apr","May","June","July","Aug","Sep","Oct","Nov","Dec"],
+};
+
+const T = {
+  bn: {
+    area: "আপনার জেলা", listen: "শুনুন",
+    disclaimer: "এটি গবেষণার টুল, সরকারি পরামর্শ নয়। কৃষি সম্প্রসারণ অধিদপ্তর (DAE) ও আবহাওয়া অধিদপ্তরের (BMD) পরামর্শ মানুন।",
+    proto: "প্রোটোটাইপ: ২০২৫ সালের আসল বৃষ্টির তথ্য দিয়ে মৌসুমটি সপ্তাহে সপ্তাহে আবার চালানো হয়েছে।",
+    plant: "এখন রোপণ করুন", ready: "প্রস্তুত হোন", wait: "অপেক্ষা করুন",
+    why: {
+      plant: "আসল বর্ষা শুরু হয়ে গেছে বলে মনে হচ্ছে। জমিতে পানি জমলে চারা রোপণ করুন।",
+      ready: "বর্ষা শুরুর পথে, কিন্তু এখনো নিশ্চিত নয়। চারা তৈরি রাখুন, কয়েক দিন পর আবার দেখুন।",
+      wait: "এখনো আসল বর্ষা শুরু হয়নি। বৃষ্টির পর লম্বা শুকনো সময় আসতে পারে, তখন রোপণ করা চারা শুকিয়ে যেতে পারে।",
+    },
+    dots: (k, end) => `সামনের দিনগুলো অতীতের এমন ১০টি বছরের মতো গেলে, তার ${k}টিতে ${end}-এর মধ্যে আসল বর্ষা শুরু হয়ে যায়`,
+    week: (a, b) => `${a}–${b} · ২০২৫`,
+    own: "এই জেলার নিজস্ব পরীক্ষিত বর্ষার নিয়ম ব্যবহার করা হয়েছে।",
+    borrowed: (site, km) => `এই জেলার নিজস্ব নিয়ম নেই, তাই ${site}-এর নিয়ম ব্যবহার করা হয়েছে (${km} কিমি দূরে)।`,
+    far: " দূরত্ব বেশি, তাই এই পরামর্শ কম নিশ্চিত।",
+    noVoice: "এই ফোনে বাংলা কণ্ঠ পাওয়া যায়নি।",
+  },
+  en: {
+    area: "Your district", listen: "Listen",
+    disclaimer: "Research tool, not an official advisory. Follow DAE and BMD guidance.",
+    proto: "Prototype: the 2025 season replayed week by week with real 2025 rainfall.",
+    plant: "Plant now", ready: "Get ready", wait: "Wait",
+    why: {
+      plant: "The real monsoon looks to have started. Transplant once water stands in the field.",
+      ready: "The monsoon is coming but isn't certain yet. Keep seedlings ready and check again in a few days.",
+      wait: "The real monsoon hasn't started yet. A long dry spell may follow the rain, and seedlings planted now may dry out.",
+    },
+    dots: (k, end) => `If the coming days go like 10 similar past years, the real monsoon starts by ${end} in ${k} of them`,
+    week: (a, b) => `${a}–${b} · 2025`,
+    own: "Uses this district's own tested monsoon rule.",
+    borrowed: (site, km) => `No rule of its own, so it uses ${site}'s rule (${km} km away).`,
+    far: " That's far, so this advice is less certain.",
+    noVoice: "No voice found on this phone.",
+  },
+};
+
+const ICON = {
+  plant: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="21"/><path d="M14 25l7 7 13-15"/></svg>',
+  ready: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42V22"/><path d="M24 26c-8 0-12-5-12-12 8 0 12 5 12 12z"/><path d="M24 22c0-7 4-12 12-12 0 7-4 12-12 12z"/><path d="M12 42h24"/></svg>',
+  wait: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><circle cx="24" cy="24" r="21"/><path d="M19 15v18M29 15v18"/></svg>',
+};
+
+// Storage can be blocked (private mode, file previews): the page must still work.
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const byId = Object.fromEntries(P.districts.map((d) => [d.id, d]));
+let lang = store.get("ms-lang") || "bn";
+let district = byId[store.get("ms-district")] ? store.get("ms-district") : "barisal";
+let week = 2; // 15–21 June
+const $ = (id) => document.getElementById(id);
+const num = (s) => (lang === "bn" ? String(s).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]) : String(s));
+
+// Plant at 6+ of 10 years, get ready at 4–5, else wait.
+const verdict = (keep) => (keep >= 6 ? "plant" : keep >= 4 ? "ready" : "wait");
+
+// Season day 0 = 1 April 2025.
+const dayLabel = (i) => {
+  const d = new Date(Date.UTC(P.season, 3, 1 + i));
+  return `${num(d.getUTCDate())} ${MONTHS[lang][d.getUTCMonth()]}`;
+};
+
+function renderPicker() {
+  const groups = {};
+  for (const d of P.districts) (groups[d.division] ??= []).push(d);
+  const col = lang === "bn" ? "bn" : "en";
+  $("district").innerHTML = Object.keys(P.divisions)
+    .map((div) => `<optgroup label="${P.divisions[div][lang === "bn" ? 1 : 0]}">` +
+      groups[div].sort((a, b) => a[col].localeCompare(b[col], lang)).map((d) =>
+        `<option value="${d.id}"${d.id === district ? " selected" : ""}>${d[col]}</option>`).join("") +
+      "</optgroup>").join("");
+}
+
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t[el.dataset.t]));
+  $("lang").textContent = lang === "bn" ? "English" : "বাংলা";
+  renderPicker();
+
+  const d = byId[district];
+  const keep = d.keep[week];
+  const v = verdict(keep);
+  const issue = P.issues[week];
+  $("verdict").dataset.v = v;
+  $("icon").innerHTML = ICON[v];
+  $("weekLabel").textContent = t.week(dayLabel(issue), dayLabel(issue + 6));
+  $("prev").disabled = week === 0;
+  $("next").disabled = week === P.issues.length - 1;
+  $("word").textContent = t[v];
+  $("reason").textContent = t.why[v];
+  $("dots").innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < keep ? "on" : ""}"></i>`).join("");
+  $("dotsLabel").textContent = num(t.dots(keep, dayLabel(issue + 6)));
+  const r = d.rules[0];
+  $("basis").textContent = d.ownRule ? t.own
+    : num(t.borrowed(P.sites[r.site][lang === "bn" ? 1 : 0], r.km)) + (d.far ? t.far : "");
+}
+
+$("district").onchange = (e) => { district = e.target.value; store.set("ms-district", district); render(); };
+$("lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("ms-lang", lang); render(); };
+$("prev").onclick = () => { if (week > 0) { week--; render(); } };
+$("next").onclick = () => { if (week < P.issues.length - 1) { week++; render(); } };
+
+$("speak").onclick = () => {
+  const text = `${$("word").textContent}. ${$("reason").textContent} ${$("dotsLabel").textContent}`;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === "bn" ? "bn-BD" : "en-GB";
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find((x) => x.lang.toLowerCase().startsWith(lang));
+  if (voice) u.voice = voice;
+  else if (lang === "bn" && voices.length) { alert(T.bn.noVoice); return; }
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+};
+
+render();
+</script>
+</body>
+</html>

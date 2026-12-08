@@ -20,6 +20,8 @@ const en = {
   navValidation: "Validation",
   navMethods: "Methods",
   navFindings: "Findings",
+  navFarmer: "Farmer Portal",
+  landFarmer: "Farmer? This week's planting advice",
   findTitle: "What 45 years of hindcasts say",
   findBody:
     "Six results from re-running every season from 1981 to 2025 as if it were happening live. Every number is out of sample and comes with a 90% interval from resampling whole years.",
@@ -486,6 +488,8 @@ const bn: Dict = {
   navValidation: "যাচাই",
   navMethods: "পদ্ধতি",
   navFindings: "ফলাফল",
+  navFarmer: "কৃষক পোর্টাল",
+  landFarmer: "কৃষক? এই সপ্তাহের রোপণ পরামর্শ",
   findTitle: "৪৫ বছরের অতীত-পরীক্ষা যা বলে",
   findBody:
     "১৯৮১ থেকে ২০২৫ পর্যন্ত প্রতিটি মৌসুম এমনভাবে আবার চালানো হয়েছে যেন তা এখনই ঘটছে। সব সংখ্যা নমুনার বাইরের, এবং পুরো বছর পুনঃনমুনায়ন করে ৯০% ব্যবধানসহ।",

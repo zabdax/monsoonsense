@@ -335,13 +335,23 @@ export function Landing() {
               <p className="mt-6 max-w-[44ch] text-[clamp(1.15rem,1.8vw,1.4rem)] text-white/95 leading-snug">
                 {t("heroClaim")}
               </p>
-              <a
-                href="/app/"
-                className="glass glass-tinted glass-capsule mt-8 inline-flex items-center gap-3 px-7 py-3.5 font-display font-semibold text-[20px] text-white no-underline"
-              >
-                {t("landNav")}
-                <ArrowRight size={20} aria-hidden="true" />
-              </a>
+              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                <a
+                  href="/app/"
+                  className="glass glass-tinted glass-capsule inline-flex items-center gap-3 px-7 py-3.5 font-display font-semibold text-[20px] text-white no-underline"
+                >
+                  {t("landNav")}
+                  <ArrowRight size={20} aria-hidden="true" />
+                </a>
+                {/* Farmers skip the research tool: a quieter text link to their own page. */}
+                <a
+                  href="/farmer/"
+                  className="inline-flex items-center gap-1.5 font-display text-[18px] text-white underline decoration-white/50 underline-offset-[6px] hover:decoration-white"
+                >
+                  {t("landFarmer")}
+                  <ArrowRight size={17} aria-hidden="true" />
+                </a>
+              </div>
             </motion.div>
           </div>
           <motion.div

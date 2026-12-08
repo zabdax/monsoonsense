@@ -2,10 +2,11 @@
 // Pages: network first, cached copy when offline. Build assets, data, fonts and media:
 // cache first (Next.js asset names are content-hashed), data refreshed in the background.
 // Other sites (NASA imagery, CelesTrak) are never intercepted: they stay live-only.
-const VERSION = "ms-v2"; // bump to drop old caches
+const VERSION = "ms-v3"; // bump to drop old caches
 const PAGES = [
   "/",
   "/app/",
+  "/farmer/",
   "/app/observatory/",
   "/app/forecast/",
   "/app/decision/",
@@ -19,6 +20,7 @@ const CORE = [
   "/data/backtest.json",
   "/data/divisions.json",
   "/data/districts.json",
+  "/data/portal.json",
   "/data/sites/barishal.json",
   "/data/sites/jashore.json",
   "/data/sites/rajshahi.json",
