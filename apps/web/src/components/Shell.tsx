@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Mark } from "@/components/Mark";
+import { InstallButton } from "@/components/Pwa";
 import { type TKey, useLang } from "@/lib/i18n";
 
 // Plain <a> links (full page loads) on purpose: each page is a complete static
@@ -85,10 +86,11 @@ function TopBar() {
           })}
         </ul>
       </nav>
+      <InstallButton className="ml-auto hidden items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] text-white transition-colors hover:bg-white/25 md:inline-flex" />
       <button
         type="button"
         onClick={() => setLang(lang === "en" ? "bn" : "en")}
-        className="ml-auto rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] text-white transition-colors hover:bg-white/25"
+        className="ml-auto rounded-full md:ml-0 bg-white/15 px-3.5 py-1.5 text-[15px] text-white transition-colors hover:bg-white/25"
       >
         {t("langToggle")}
       </button>
@@ -113,7 +115,10 @@ export function Footer() {
           Onset rule: Han, Montes, Hussain &amp; Krupnik (2024), Climatic Change
           177:77.
         </p>
-        <p>Code MIT · Docs and derived data CC BY 4.0 · Runs fully offline.</p>
+        <p>
+          Code MIT · Docs and derived data CC BY 4.0 · Data pages run offline;
+          the globe and satellite load NASA imagery online.
+        </p>
       </div>
     </footer>
   );

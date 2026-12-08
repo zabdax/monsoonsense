@@ -19,7 +19,7 @@ export function Card({
   action?: ReactNode;
 }) {
   return (
-    <section className={clsx("card p-5 sm:p-6", className)}>
+    <section className={clsx("card min-w-0 p-5 sm:p-6", className)}>
       {(title || action) && (
         <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
