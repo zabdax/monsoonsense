@@ -76,30 +76,41 @@ function Explorer({ bt }: { bt: Backtest }) {
   const [showDiv, setShowDiv] = useState(false);
   const { data: divData } = useDivisions();
 
-  // Prefetch the whole May-July window of NASA frames for the chosen year.
+  // NASA frames: the current day and the week after it at first; the whole May-July window
+  // only once the reader presses play (92 frames ≈ 4-5 MB is too much to fetch unasked).
   const [ready, setReady] = useState<Map<number, boolean>>(new Map());
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refetch per year only, not per day.
+  const [wantAll, setWantAll] = useState(false);
+  useEffect(() => {
+    if (playing) setWantAll(true);
+  }, [playing]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new year resets; days load on demand.
   useEffect(() => {
     setReady(new Map());
+    setWantAll(false);
+  }, [year]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refetch per year / play, not per day.
+  useEffect(() => {
     if (year < RAIN_FROM) return;
     const signal = { cancelled: false };
     const dates = Array.from({ length: DAYS }, (_, i) =>
       dayIso(FIRST + i, year),
     );
-    // Start near the current day so the first frames shown arrive first.
+    // Start at the current day so the frames shown first arrive first.
     const k = Math.max(0, day - FIRST);
+    const order = [...dates.slice(k), ...dates.slice(0, k)];
     prefetch(
-      [...dates.slice(k), ...dates.slice(0, k)],
+      wantAll ? order : order.slice(0, 8),
       (d, f) => {
         const idx = FIRST + dates.indexOf(d);
         setReady((m) => new Map(m).set(idx, !!f));
       },
       signal,
+      wantAll ? 6 : 3,
     );
     return () => {
       signal.cancelled = true;
     };
-  }, [year]);
+  }, [year, wantAll]);
 
   // Play: step a day every PLAY_MS, but only onto frames already loaded.
   const dayRef = useRef(day);
@@ -219,7 +230,7 @@ function Explorer({ bt }: { bt: Backtest }) {
               ? `${t("gLiveOn")} · ${date(live)}`
               : `${date(dayIso(day, year))} ${num(year).replace(/[,٬]/g, "")}`}
           </p>
-          {year >= RAIN_FROM && loaded < DAYS && !live && (
+          {year >= RAIN_FROM && wantAll && loaded < DAYS && !live && (
             <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/85 px-3 py-1 text-[12px] text-fg-muted">
               {t("gLoadingRain")} {num(loaded)}/{num(DAYS)}
             </p>

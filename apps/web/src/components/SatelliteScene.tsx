@@ -1,7 +1,6 @@
 "use client";
 
 import { type RefObject, useEffect, useRef, useState } from "react";
-import { paintAtlas } from "@/lib/atlas";
 import { GPM_MODEL } from "@/lib/earth";
 import { latLonToXyz, RAIN_BOX, sphereArgs } from "@/lib/geo";
 import { rainFrame } from "@/lib/imerg";
@@ -26,7 +25,7 @@ const SWATH = 0.04;
 /** Along-track angle of the satellite: starts over the Bay, ends north-east of Bangladesh. */
 const TRACK_FROM = -0.2;
 const TRACK_TO = 0.08;
-/** Close-detail patch of the atlas around the Bay of Bengal. */
+/** Close-detail patch of the atlas around the Bay of Bengal. Must match NEAR in scripts/make-atlas.mjs. */
 const NEAR_BOX = { south: 5, north: 35, west: 72, east: 102 };
 /** Day of real NASA IMERG rain revealed under the swath: the 2025 onset window. */
 const RAIN_DAY = "2025-06-16"; // day after Barishal's 2025 onset (15 Jun)
@@ -66,7 +65,8 @@ export function SatelliteScene({
     if (!el) return;
     let stop = () => {};
     let cancelled = false;
-    (async () => {
+    // Nothing (three.js, map, NASA model) loads until the gate below opens.
+    const start = async () => {
       const THREE = await import("three");
       const { CSS2DRenderer, CSS2DObject } = await import(
         "three/examples/jsm/renderers/CSS2DRenderer.js"
@@ -148,21 +148,27 @@ export function SatelliteScene({
           ),
         ),
       );
-      paintAtlas(
-        { south: -90, north: 90, west: -180, east: 180 },
-        lite ? 2048 : 4096, // 8192 cost ~128 MB of GPU memory and stalled integrated GPUs
-        1.4,
-      )
-        .then((c) => {
+      // Atlas images pre-drawn at build time (scripts/make-atlas.mjs): small WebPs, no map
+      // data or canvas painting in the browser. (8192 px cost ~128 MB of GPU memory.)
+      const loader = new THREE.TextureLoader();
+      const atlas = async (url: string) => {
+        const t = own(await loader.loadAsync(url));
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
+        gl.initTexture(t);
+        return t;
+      };
+      atlas(`/media/atlas-world-${lite ? 2048 : 4096}.webp`)
+        .then((t) => {
           if (cancelled) return;
-          earthMat.map = texOf(c);
+          earthMat.map = t;
           earthMat.color.set(0xffffff);
           earthMat.needsUpdate = true;
-          return paintAtlas(NEAR_BOX, lite ? 1024 : 2048, 1.6);
+          return atlas(`/media/atlas-near-${lite ? 1024 : 2048}.webp`);
         })
-        .then((c) => {
-          if (cancelled || !c) return;
-          nearMat.map = texOf(c);
+        .then((t) => {
+          if (cancelled || !t) return;
+          nearMat.map = t;
           nearMat.visible = true;
           nearMat.needsUpdate = true;
         })
@@ -598,8 +604,31 @@ export function SatelliteScene({
         gl.domElement.remove();
         css.domElement.remove();
       };
-    })().catch(() => setFailed(true));
+    };
+    // Start when the reader nears the scene, or ~3 s after the page has loaded, whichever is
+    // first: the hero (video, fonts) loads uncontested and the scene is usually ready in time.
+    let started = false;
+    let timer = 0;
+    const go = () => {
+      if (started) return;
+      started = true;
+      gate.disconnect();
+      clearTimeout(timer);
+      start().catch(() => setFailed(true));
+    };
+    const gate = new IntersectionObserver(([e]) => e?.isIntersecting && go(), {
+      rootMargin: "50% 0px",
+    });
+    gate.observe(el);
+    const later = () => {
+      timer = window.setTimeout(go, 3000);
+    };
+    if (document.readyState === "complete") later();
+    else addEventListener("load", later, { once: true });
     return () => {
+      gate.disconnect();
+      clearTimeout(timer);
+      removeEventListener("load", later);
       cancelled = true;
       stop();
     };

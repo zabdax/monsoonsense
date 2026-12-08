@@ -148,6 +148,7 @@ function HeroVideo() {
           className="absolute inset-0 h-full w-full object-cover"
           style={{ zIndex: i === 0 ? 1 : 0 }}
           src="/media/hero-farmer.mp4"
+          poster="/media/hero-farmer-poster.webp" // first frame: the hero shows before video data arrives
           muted
           playsInline
           preload="auto"
