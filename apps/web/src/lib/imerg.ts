@@ -5,8 +5,10 @@
 import { RAIN_BOX } from "./geo";
 
 const WMS = "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi";
-const COLORMAP =
-  "https://gibs.earthdata.nasa.gov/colormaps/v1.3/GPM_Precipitation_Rate.xml";
+// Self-hosted so the default views work offline: the colour scale, and every daily frame of the
+// 2025 May-July season (public/media/nasa/rain/<date>.png). Other days come from NASA live.
+const COLORMAP = "/media/nasa/rain-colormap.xml";
+const BUNDLED = /^2025-0[5-7]-\d\d$/;
 export const RAIN_W = 700;
 export const RAIN_H = 600;
 const RAIN_RGB = [11, 111, 168] as const; // #0b6fa8
@@ -32,7 +34,9 @@ function loadRamp() {
 }
 
 const url = (date: string) =>
-  `${WMS}?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate&CRS=EPSG:4326&BBOX=${RAIN_BOX.south},${RAIN_BOX.west},${RAIN_BOX.north},${RAIN_BOX.east}&WIDTH=${RAIN_W}&HEIGHT=${RAIN_H}&FORMAT=image/png&TRANSPARENT=true&TIME=${date}`;
+  BUNDLED.test(date)
+    ? `/media/nasa/rain/${date}.png`
+    : `${WMS}?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate&CRS=EPSG:4326&BBOX=${RAIN_BOX.south},${RAIN_BOX.west},${RAIN_BOX.north},${RAIN_BOX.east}&WIDTH=${RAIN_W}&HEIGHT=${RAIN_H}&FORMAT=image/png&TRANSPARENT=true&TIME=${date}`;
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((ok, fail) => {

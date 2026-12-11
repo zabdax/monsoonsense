@@ -129,7 +129,7 @@ export function Globe({
       );
       scene.add(earth);
       // A small Earth first so the globe is never blank, then the sharp one (desktop).
-      const setEarth = (w: number) =>
+      const setEarth = (w: 1024 | 2048 | 4096) =>
         paintEarth(EARTH_TEX(w)).then((c) => {
           if (cancelled) return;
           const t = own(new THREE.CanvasTexture(c));
