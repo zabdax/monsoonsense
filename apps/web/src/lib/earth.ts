@@ -1,10 +1,12 @@
-/** NASA imagery and model shared by the app globe and the landing satellite. */
+/**
+ * NASA imagery and model shared by the app globe and the landing satellite, self-hosted so the
+ * globe works with no internet: GIBS BlueMarble_ShadedRelief (EPSG:4326 WMS, 1024/2048/4096 px)
+ * and NASA's GPM Core Observatory model.
+ */
 
-export const EARTH_TEX = (w: number) =>
-  `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=BlueMarble_ShadedRelief&CRS=EPSG:4326&BBOX=-90,-180,90,180&WIDTH=${w}&HEIGHT=${w / 2}&FORMAT=image/jpeg`;
-// shortcut: loaded from NASA directly; self-host in public/media before demo day if their URL moves.
-export const GPM_MODEL =
-  "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/global-precipitation-measurement/Global%20Precipitation%20Measurement.glb";
+export const EARTH_TEX = (w: 1024 | 2048 | 4096) =>
+  `/media/nasa/earth-${w}.jpg`;
+export const GPM_MODEL = "/media/nasa/gpm.glb";
 
 /**
  * NASA's land photo with the near-black ocean repainted in the brand's pale sea,

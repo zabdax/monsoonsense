@@ -18,6 +18,8 @@ for (const route of routes) {
   test(`${route} loads offline with no errors`, async ({ page, baseURL }) => {
     const origin = new URL(baseURL ?? "").origin;
     const problems: string[] = [];
+    // Live-only refreshes with a bundled fallback: blocked here too, but trying them is allowed.
+    const optional = (url: string) => url.startsWith("https://celestrak.org/");
 
     // Offline: anything that is not our own server is blocked and reported.
     await page.route("**/*", (r) => {
@@ -29,11 +31,12 @@ for (const route of routes) {
       ) {
         return r.continue();
       }
-      problems.push(`external request: ${url}`);
+      if (!optional(url)) problems.push(`external request: ${url}`);
       return r.abort();
     });
     page.on("console", (m) => {
-      if (m.type() === "error") problems.push(`console error: ${m.text()}`);
+      if (m.type() === "error" && !optional(m.location().url))
+        problems.push(`console error: ${m.text()}`);
     });
     page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
     page.on("response", (r) => {

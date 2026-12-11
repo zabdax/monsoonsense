@@ -1,8 +1,9 @@
 // MonsoonSense service worker: the tool works with no signal once visited.
 // Pages: network first, cached copy when offline. Build assets, data, fonts and media:
 // cache first (Next.js asset names are content-hashed), data refreshed in the background.
-// Other sites (NASA imagery, CelesTrak) are never intercepted: they stay live-only.
-const VERSION = "ms-v3"; // bump to drop old caches
+// NASA imagery is self-hosted under /media/nasa. Other sites (live NASA days, CelesTrak) are
+// never intercepted: they stay live-only.
+const VERSION = "ms-v4"; // bump to drop old caches
 const PAGES = [
   "/",
   "/app/",
@@ -27,6 +28,16 @@ const CORE = [
   "/data/sites/dinajpur.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  // The globe and satellite on first open: Earth, model, rain colour scale, landing and opening frames.
+  "/media/nasa/earth-1024.jpg",
+  "/media/nasa/earth-2048.jpg",
+  "/media/nasa/gpm.glb",
+  "/media/nasa/rain-colormap.xml",
+  "/media/nasa/rain/2025-06-16.png",
+  ...Array.from(
+    { length: 8 },
+    (_, i) => `/media/nasa/rain/2025-06-0${i + 1}.png`,
+  ),
 ];
 
 /** Every script, style and font a page's HTML references, so unvisited pages also work offline. */
