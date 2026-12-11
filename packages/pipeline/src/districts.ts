@@ -238,7 +238,7 @@ function analyse(d: DistrictFile) {
 type Result = ReturnType<typeof analyse>;
 
 /** Pearson correlation. */
-const corr = (a: number[], b: number[]) => {
+export const corr = (a: number[], b: number[]) => {
   const ma = a.reduce((x, y) => x + y, 0) / a.length;
   const mb = b.reduce((x, y) => x + y, 0) / b.length;
   let c = 0;
@@ -257,7 +257,7 @@ const corr = (a: number[], b: number[]) => {
  * national mean (so technology trends and countrywide shocks drop out), leaving
  * "which districts did worse than usual in a given year".
  */
-function twoWay(rows: { d: string; y: number; v: number }[]) {
+export function twoWay(rows: { d: string; y: number; v: number }[]) {
   const dm = new Map<string, number[]>();
   const ym = new Map<number, number[]>();
   for (const r of rows) {

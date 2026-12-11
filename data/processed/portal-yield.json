@@ -1,0 +1,95 @@
+{
+ "generated": "2026-12-08",
+ "note": "Correlation of yield anomalies (district and year means removed) with onset signals; a later onset or more false onsets should mean lower yield (r < 0). Same bootstrap seed for nearest and blend so their intervals are comparable. Predictors fixed before the first run.",
+ "years": [
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023
+ ],
+ "all": {
+  "n": 576,
+  "districts": 64,
+  "onsetNearest": {
+   "r": -0.076,
+   "ci90": [
+    -0.114,
+    -0.035
+   ]
+  },
+  "onsetBlend": {
+   "r": -0.07,
+   "ci90": [
+    -0.119,
+    -0.014
+   ]
+  },
+  "onsetBlendMinusNearestCi90": [
+   -0.018,
+   0.032
+  ],
+  "falsesNearest": {
+   "r": -0.047,
+   "ci90": [
+    -0.102,
+    0.004
+   ]
+  },
+  "falsesBlend": {
+   "r": -0.047,
+   "ci90": [
+    -0.119,
+    0.021
+   ]
+  },
+  "falsesBlendMinusNearestCi90": [
+   -0.024,
+   0.022
+  ]
+ },
+ "borrowedOnly": {
+  "n": 531,
+  "districts": 59,
+  "onsetNearest": {
+   "r": -0.092,
+   "ci90": [
+    -0.135,
+    -0.045
+   ]
+  },
+  "onsetBlend": {
+   "r": -0.089,
+   "ci90": [
+    -0.141,
+    -0.029
+   ]
+  },
+  "onsetBlendMinusNearestCi90": [
+   -0.022,
+   0.032
+  ],
+  "falsesNearest": {
+   "r": -0.054,
+   "ci90": [
+    -0.118,
+    0.004
+   ]
+  },
+  "falsesBlend": {
+   "r": -0.056,
+   "ci90": [
+    -0.138,
+    0.022
+   ]
+  },
+  "falsesBlendMinusNearestCi90": [
+   -0.028,
+   0.024
+  ]
+ }
+}

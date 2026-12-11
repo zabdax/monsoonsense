@@ -199,7 +199,7 @@ function LabBody({
             show: true,
             position: "right",
             color: C.text,
-            fontSize: 11,
+            fontSize: 12,
             formatter: (p: { value: number }) => num(p.value),
           },
         },
@@ -237,7 +237,7 @@ function LabBody({
           formatter: t(NAMES[id]),
           color: [C.aqua, C.rainSoft, C.sun][j],
           position: "insideEndTop",
-          fontSize: 10,
+          fontSize: 12,
         },
       };
     });
@@ -389,7 +389,7 @@ function LabBody({
               display={num(k.resowCost)}
             />
           </div>
-          <p className="mt-5 text-[11px] text-fg-subtle leading-relaxed">
+          <p className="mt-5 text-xs text-fg-subtle leading-relaxed">
             {t("assumptionsNote")} {t("modelNote")}
           </p>
         </Card>
@@ -518,7 +518,7 @@ function LabBody({
               ))}
               <div className="flex items-center gap-2 pt-1">
                 <div className="w-44 shrink-0" />
-                <div className="flex flex-1 justify-between font-mono text-[10px] text-fg-subtle">
+                <div className="flex flex-1 justify-between font-mono text-xs text-fg-subtle">
                   <span>{seasons[0]?.year}</span>
                   <span>{seasons[Math.floor(seasons.length / 2)]?.year}</span>
                   <span>{seasons[seasons.length - 1]?.year}</span>

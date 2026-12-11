@@ -182,11 +182,14 @@ console.log("divisions-map.json", Object.keys(divisions).length, "divisions");
   const districts = {};
   for (const f of adm2.features) {
     const id = idOf.get(f.properties.shapeID);
-    if (!id) throw new Error(`no result for district ${f.properties.shapeName}`);
+    if (!id)
+      throw new Error(`no result for district ${f.properties.shapeName}`);
     // Pixel-precision path: project every ring, drop points < 1 px from the last kept one.
     // At this map size that is invisible and keeps the file small.
     const polys =
-      f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      f.geometry.type === "Polygon"
+        ? [f.geometry.coordinates]
+        : f.geometry.coordinates;
     let d = "";
     for (const poly of polys)
       for (const ring of poly) {
@@ -194,7 +197,8 @@ console.log("divisions-map.json", Object.keys(divisions).length, "divisions");
         for (const c of ring) {
           const [x, y] = projection(c).map((v) => Math.round(v));
           const last = pts.at(-1);
-          if (!last || Math.abs(x - last[0]) + Math.abs(y - last[1]) >= 1) pts.push([x, y]);
+          if (!last || Math.abs(x - last[0]) + Math.abs(y - last[1]) >= 1)
+            pts.push([x, y]);
         }
         if (pts.length >= 3) d += `M${pts.map((p) => p.join(" ")).join("L")}Z`;
       }
@@ -208,6 +212,15 @@ console.log("divisions-map.json", Object.keys(divisions).length, "divisions");
     source: "geoBoundaries gbOpen BGD ADM2 simplified (CC BY 3.0 IGO), 2020",
     districts,
   });
-  writeFileSync(new URL("../src/data/districts-map.json", import.meta.url), json);
-  console.log("districts-map.json", Object.keys(districts).length, "districts,", json.length, "bytes");
+  writeFileSync(
+    new URL("../src/data/districts-map.json", import.meta.url),
+    json,
+  );
+  console.log(
+    "districts-map.json",
+    Object.keys(districts).length,
+    "districts,",
+    json.length,
+    "bytes",
+  );
 }

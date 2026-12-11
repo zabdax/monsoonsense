@@ -1,171 +1,163 @@
 "use client";
 
 import { ArrowRight, Pause, Play } from "lucide-react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "@/components/Mark";
+import { InstallButton } from "@/components/Pwa";
 import { Footer } from "@/components/Shell";
 import { type Backtest, useBacktest } from "@/lib/data";
 import { type TKey, useLang } from "@/lib/i18n";
+import { SatelliteStory } from "./SatelliteStory";
 
-/** B-roll stills, stored in public/media so the page runs offline. Each needs its credit and licence. */
-const UNSPLASH = ["Unsplash License", "https://unsplash.com/license"] as const;
-const BY_SA = [
-  "CC BY-SA 4.0",
-  "https://creativecommons.org/licenses/by-sa/4.0/",
-] as const;
-const BY = [
-  "CC BY 4.0",
-  "https://creativecommons.org/licenses/by/4.0/",
-] as const;
+/**
+ * Landing page, one idea per screen, in the order a judge's questions come:
+ * why care (hero) → how (satellite) → what goes wrong (problem) → what we found
+ * (finding) → can I trust it (trust) → go try it (tool).
+ */
+
 type Bi = { en: string; bn: string };
-const BROLL: {
+interface Photo {
   src: string;
   alt: Bi;
   place: Bi;
   credit: string;
   license: readonly [string, string];
   url: string;
-}[] = [
-  {
-    src: "/media/broll-planting-gazipur.webp",
-    alt: {
-      en: "Two farmers bent over, transplanting rice seedlings into a flooded field",
-      bn: "দুজন কৃষক পানিভরা জমিতে ধানের চারা রোপণ করছেন",
-    },
-    place: { en: "Gazipur", bn: "গাজীপুর" },
-    credit: "fardouse lomat jahan rumpa",
-    license: UNSPLASH,
-    url: "https://unsplash.com/photos/42MnwWLx0rw",
+}
+/** Stored in public/media so they load without a third party; each needs its credit and licence. */
+const PROBLEM_PHOTO: Photo = {
+  src: "/media/broll-new-seedlings.webp",
+  alt: {
+    en: "Rows of newly transplanted seedlings standing in water, July",
+    bn: "জুলাইয়ে পানিতে দাঁড়ানো সদ্য রোপা চারার সারি",
   },
-  {
-    src: "/media/broll-new-seedlings.webp",
-    alt: {
-      en: "Rows of newly transplanted seedlings standing in water, July",
-      bn: "জুলাইয়ে পানিতে দাঁড়ানো সদ্য রোপা চারার সারি",
-    },
-    place: { en: "Monsoon, July", bn: "বর্ষা, জুলাই" },
-    credit: "Gautam Paul",
-    license: BY_SA,
-    url: "https://commons.wikimedia.org/wiki/File:%E0%A6%A7%E0%A6%BE%E0%A6%A8%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A7%87%E0%A6%A4.jpg",
+  place: { en: "Monsoon, July", bn: "বর্ষা, জুলাই" },
+  credit: "Gautam Paul",
+  license: ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"],
+  url: "https://commons.wikimedia.org/wiki/File:%E0%A6%A7%E0%A6%BE%E0%A6%A8%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A7%87%E0%A6%A4.jpg",
+};
+const TRUST_PHOTO: Photo = {
+  src: "/media/broll-brri-rajshahi.webp",
+  alt: {
+    en: "Rice trial plots with variety signboards at the Bangladesh Rice Research Institute",
+    bn: "বাংলাদেশ ধান গবেষণা ইনস্টিটিউটে জাতের সাইনবোর্ডসহ ধানের পরীক্ষামূলক প্লট",
   },
-  {
-    src: "/media/broll-monsoon-cloud.webp",
-    alt: {
-      en: "Green paddy field under a heavy grey monsoon sky",
-      bn: "ঘন ধূসর বর্ষার মেঘের নিচে সবুজ ধানক্ষেত",
-    },
-    place: { en: "Rainy season", bn: "বর্ষাকাল" },
-    credit: "Sadek Husein",
-    license: UNSPLASH,
-    url: "https://unsplash.com/photos/oS2AK15fCCI",
-  },
-  {
-    src: "/media/broll-field-chilmari.webp",
-    alt: {
-      en: "A person standing in a wide flooded rice field",
-      bn: "পানিভরা বিস্তৃত ধানক্ষেতে দাঁড়িয়ে একজন মানুষ",
-    },
-    place: { en: "Chilmari", bn: "চিলমারী" },
-    credit: "Kabiur Rahman Riyad",
-    license: UNSPLASH,
-    url: "https://unsplash.com/photos/oTtL2Z-4i1s",
-  },
-  {
-    src: "/media/broll-ponded-field.webp",
-    alt: {
-      en: "Ponded field of young seedlings reflecting trees at dusk",
-      bn: "সন্ধ্যায় পানি জমা ক্ষেতে কচি চারা, পানিতে গাছের ছায়া",
-    },
-    place: { en: "After transplanting", bn: "রোপণের পর" },
-    credit: "MdRamjanAliWiki",
-    license: BY,
-    url: "https://commons.wikimedia.org/wiki/File:Rice_seedlings_after_transplantation_in_rural_Bangladesh.jpg",
-  },
-  {
-    src: "/media/broll-brri-rajshahi.webp",
-    alt: {
-      en: "Rice trial plots with variety signboards at the Bangladesh Rice Research Institute",
-      bn: "বাংলাদেশ ধান গবেষণা ইনস্টিটিউটে জাতের সাইনবোর্ডসহ ধানের পরীক্ষামূলক প্লট",
-    },
-    place: { en: "BRRI Rajshahi", bn: "ব্রি রাজশাহী" },
-    credit: "Tahmid Reza",
-    license: BY_SA,
-    url: "https://commons.wikimedia.org/wiki/File:A_Paddy_Field_in_BRRI_Rajshahi.jpg",
-  },
+  place: { en: "BRRI Rajshahi", bn: "ব্রি রাজশাহী" },
+  credit: "Tahmid Reza",
+  license: ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"],
+  url: "https://commons.wikimedia.org/wiki/File:A_Paddy_Field_in_BRRI_Rajshahi.jpg",
+};
+const PHOTOS = [PROBLEM_PHOTO, TRUST_PHOTO];
+
+/** Share of the 180 site-seasons with at least one false onset: a fixed fact of the CHIRPS record. */
+const FALSE_SHARE = 72;
+
+const MODULES: [TKey, TKey, string][] = [
+  ["tool1Title", "tool1Body", "/app/observatory/"],
+  ["tool2Title", "tool2Body", "/app/forecast/"],
+  ["tool3Title", "tool3Body", "/app/decision/"],
+  ["tool4Title", "tool4Body", "/app/validation/"],
 ];
 
-// Headline numbers. Skill and who-benefits come from backtest.json (the same file the
-// Findings page reads), so they follow every pipeline rerun. Seasons and the false-onset
-// share are fixed facts of the 4-site, 45-season CHIRPS record.
-type Num = (x: number, d?: number) => string;
-const pct = (n: Num, x: number, d = 0) => `${n(x * 100, d)}%`;
-const worseOff = (n: Num, b: Backtest) =>
-  `${pct(n, b.pooled.whoBenefits.broadcastLoss)} → ${pct(n, b.pooled.whoBenefits.probabilisticLoss)}`;
-const NUMBERS: {
-  value: (n: Num, b: Backtest) => string;
-  label: TKey;
-  note?: (n: Num, b: Backtest) => string;
-}[] = [
-  {
-    value: (n) => n(180),
-    label: "statSeasons",
-    note: (n) => `${n(4)} × ${n(45)}`,
-  },
-  { value: (n) => `${n(72)}%`, label: "statFalse" },
-  {
-    value: (n, b) => {
-      const r = b.pooled.verification.rpss.analog.vsEvolving;
-      return r ? `${r.value >= 0 ? "+" : ""}${pct(n, r.value, 1)}` : "–";
-    },
-    label: "statSkill",
-    note: (n, b) => {
-      const r = b.pooled.verification.rpss.analog.vsEvolving;
-      return r ? `[${n(r.lo * 100, 1)}, ${n(r.hi * 100, 1)}]` : "";
-    },
-  },
-  { value: worseOff, label: "kWorseOff" },
-];
-
-const MODULES: [TKey, TKey][] = [
-  ["m1Title", "m1Body"],
-  ["m2Title", "m2Body"],
-  ["m3Title", "m3Body"],
-  ["m4Title", "m4Body"],
-];
+/** Seconds of overlap where the next copy fades in: hides the cut at the loop point. */
+const XFADE = 1.5;
 
 function HeroVideo() {
   const { t } = useLang();
-  const ref = useRef<HTMLVideoElement>(null);
+  const a = useRef<HTMLVideoElement>(null);
+  const b = useRef<HTMLVideoElement>(null);
+  const cur = useRef<0 | 1>(0);
   const [playing, setPlaying] = useState(true);
-  // Always loop (Zarif's call). Slow ambient footage with a pause button (WCAG 2.2.2).
-  // Some browsers block autoplay until the page settles: try again once loaded.
+  // Always loop (Zarif's call), with a pause button (WCAG 2.2.2). The clip's last frame does
+  // not match its first, so instead of `loop` two copies take turns: near the end of one,
+  // the other restarts on top of it at opacity 0 and fades in while the first plays out.
   useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    v.play().catch(() => setPlaying(false));
+    const [va, vb] = [a.current, b.current];
+    if (!va || !vb) return;
+    const vids = [va, vb] as const;
+    vids[0].play().catch(() => setPlaying(false));
+    let raf = 0;
+    let switching = false;
+    // A finished copy rewinds at once, so its first frame is decoded long before it is needed.
+    const rewind = (e: Event) => {
+      (e.target as HTMLVideoElement).currentTime = 0;
+    };
+    for (const v of vids) v.addEventListener("ended", rewind);
+    const tick = () => {
+      const v = vids[cur.current] as HTMLVideoElement;
+      const next = vids[cur.current ^ 1] as HTMLVideoElement;
+      if (next.preload === "none" && v.currentTime > 2) next.preload = "auto";
+      // Start early enough that the fade ends before the outgoing copy runs out.
+      if (
+        !switching &&
+        !v.paused &&
+        v.duration &&
+        v.currentTime > v.duration - XFADE - 0.5
+      ) {
+        switching = true;
+        next.style.transition = "none";
+        next.style.opacity = "0";
+        next.style.zIndex = "1";
+        v.style.zIndex = "0";
+        if (next.currentTime > 0.05) next.currentTime = 0;
+        const fadeIn = () => {
+          next.style.transition = `opacity ${XFADE}s ease-in-out`;
+          next.style.opacity = "1";
+          cur.current = (cur.current ^ 1) as 0 | 1;
+          switching = false;
+        };
+        // Fade only once the new copy has really drawn a frame: no blank or stalled start.
+        next
+          .play()
+          .then(() => {
+            if ("requestVideoFrameCallback" in next)
+              next.requestVideoFrameCallback(() => fadeIn());
+            else requestAnimationFrame(fadeIn);
+          })
+          .catch(() => {
+            switching = false;
+          });
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      for (const v of vids) v.removeEventListener("ended", rewind);
+    };
   }, []);
   const toggle = () => {
-    const v = ref.current;
+    const v = (cur.current ? b : a).current;
     if (!v) return;
-    if (v.paused) void v.play();
-    else v.pause();
+    if (v.paused) {
+      void v.play();
+      setPlaying(true);
+    } else {
+      a.current?.pause();
+      b.current?.pause();
+      setPlaying(false);
+    }
   };
   return (
     <>
-      <video
-        ref={ref}
-        className="absolute inset-0 h-full w-full object-cover"
-        src="/media/hero-planting.mp4"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        tabIndex={-1}
-        aria-hidden="true"
-      />
+      {[a, b].map((r, i) => (
+        <video
+          // biome-ignore lint/suspicious/noArrayIndexKey: two fixed copies of one clip.
+          key={i}
+          ref={r}
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ zIndex: i === 0 ? 1 : 0 }}
+          src="/media/hero-farmer.mp4"
+          poster="/media/hero-farmer-poster.webp" // first frame: the hero shows before video data arrives
+          muted
+          playsInline
+          // The second copy downloads only once the first is playing: no contention on slow links.
+          preload={i === 0 ? "auto" : "none"}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      ))}
       <button
         type="button"
         onClick={toggle}
@@ -178,185 +170,355 @@ function HeroVideo() {
   );
 }
 
+/** 144 farmer types as dots: the first `worse` in risk red, the rest pale. */
+function Dots({
+  worse,
+  total,
+  label,
+}: {
+  worse: number;
+  total: number;
+  label: string;
+}) {
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className="grid w-full max-w-[22rem] grid-cols-12 gap-1.5"
+    >
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size dot grid, order never changes.
+          key={i}
+          className={`aspect-square rounded-full ${i < worse ? "bg-risk" : "bg-ink-600"}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Figure({ p, className }: { p: Photo; className?: string }) {
+  const { lang } = useLang();
+  return (
+    <figure className={className}>
+      <img
+        src={p.src}
+        alt={p.alt[lang]}
+        loading="lazy"
+        decoding="async"
+        width={1200}
+        height={900}
+        className="aspect-[4/3] w-full rounded-[20px] object-cover"
+      />
+      <figcaption className="mt-2 font-water text-[15px] text-fg-muted italic">
+        {p.place[lang]}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Counts of farmer types worse off than their usual date, over all four sites. */
+function worseCounts(b: Backtest) {
+  const all = Object.values(b.sites).flatMap((s) => s.whoBenefits);
+  return {
+    total: all.length,
+    one: all.filter((x) => x.broadcast.value < 0).length,
+    own: all.filter((x) => x.probabilistic.value < 0).length,
+  };
+}
+
 export function Landing() {
   const { t, lang, setLang, num } = useLang();
   const { data } = useBacktest();
-  // "…" only for the moment before backtest.json arrives (a few ms, it is local).
-  const show = (f: (n: Num, b: Backtest) => string) =>
-    data ? f(num, data) : "…";
+  const counts = data ? worseCounts(data) : null;
+  const pctOf = (n: number, total: number) =>
+    `${num(Math.round((100 * n) / total))}%`;
+  const skill = data?.pooled.verification.rpss.analog.vsEvolving ?? null;
+  const signed = (x: number) => `${x >= 0 ? "+" : ""}${num(x * 100, 1)}%`;
+  const heroWrap = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: heroP } = useScroll({
+    target: heroWrap,
+    offset: ["start start", "end start"],
+  });
+  // No pinning: the hero fades to paper as it scrolls away, so the satellite follows at once.
+  const whiteOut = useTransform(heroP, [0.05, 0.7], [0, 1]);
+  const heroLift = useTransform(heroP, [0, 1], [0, 160]); // text lags behind: parallax
+  // A small header with "Open the tool" once the hero has gone.
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    const on = () => setPastHero(scrollY > innerHeight * 1.1);
+    on();
+    addEventListener("scroll", on, { passive: true });
+    return () => removeEventListener("scroll", on);
+  }, []);
+
   return (
     <>
-      <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#1d2a1f] text-white">
-        <HeroVideo />
-        {/* Scrims: dark at the top for the nav, darker bottom-left where the headline sits. */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.45),transparent_22%),linear-gradient(to_top,rgb(0_0_0/0.78),rgb(0_0_0/0.25)_55%,transparent_80%)]"
-        />
-
-        <header className="relative z-10 mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-[1440px] items-center justify-between gap-3 sm:mt-6 sm:w-[calc(100%-4rem)]">
+      <div
+        className={`fixed inset-x-0 top-0 z-50 flex justify-center pt-3 transition-[opacity,translate] duration-300 ${pastHero ? "opacity-100" : "pointer-events-none -translate-y-3 opacity-0"}`}
+      >
+        <div className="flex items-center gap-2 rounded-full border border-rule bg-white/95 py-1.5 pr-1.5 pl-2 shadow-[0_8px_24px_-14px_rgb(17_17_17/0.4)]">
           <a
             href="/"
-            className="glass glass-dark glass-capsule flex items-center gap-2.5 py-1.5 pr-5 pl-2 text-white no-underline"
+            className="flex items-center gap-2 pr-2 text-fg no-underline"
           >
-            <Mark size={32} />
-            <span className="font-display font-bold text-[20px]">
+            <Mark size={26} />
+            <span className="font-display font-bold text-[16px]">
               {t("brand")}
             </span>
           </a>
-          <nav aria-label="Main" className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLang(lang === "en" ? "bn" : "en")}
-              className="glass glass-dark glass-capsule px-4 py-2 font-display text-[16px]"
-            >
-              {t("langToggle")}
-            </button>
-            <a
-              href="/app/"
-              className="glass glass-dark glass-capsule hidden px-5 py-2 font-display text-[16px] text-white no-underline sm:block"
-            >
-              {t("landNav")}
-            </a>
-          </nav>
-        </header>
-
-        <div className="relative z-10 mx-auto mt-auto grid w-[calc(100%-2rem)] max-w-[1440px] items-end gap-8 pt-24 pb-20 sm:w-[calc(100%-4rem)] sm:pb-24 lg:grid-cols-[1fr_320px]">
-          <div className="animate-rise">
-            <p className="text-[15px] text-white/85">{t("heroEyebrow")}</p>
-            <h1 className="mt-4 font-display font-bold text-[clamp(3.25rem,9vw,8.25rem)] leading-[0.88]">
-              {t("heroTitle1")}
-              <br />
-              {t("heroTitle2")}
-            </h1>
-            <p className="mt-6 max-w-[58ch] text-[18px] text-white/90 leading-relaxed">
-              {t("heroBody")}
-            </p>
-            <a
-              href="/app/"
-              className="glass glass-tinted glass-capsule mt-8 inline-flex items-center gap-3 px-7 py-3.5 font-display font-semibold text-[20px] text-white no-underline"
-            >
-              {t("landCta")}
-              <ArrowRight size={20} aria-hidden="true" />
-            </a>
-          </div>
-          <aside className="glass glass-dark animate-rise p-5 [animation-delay:150ms]">
-            <p className="font-display text-[14px] text-white/80">
-              {t("findingTitle")}
-            </p>
-            <p className="mt-2 font-display font-bold text-[52px] leading-none">
-              {show(worseOff)}
-            </p>
-            <p className="mt-3 text-[15px] text-white/90 leading-snug">
-              {t("kWorseOff")}
-            </p>
-            <p className="mt-2 text-[13px] text-white/70">
-              {t("kWorseOffHint")}
-            </p>
-          </aside>
-        </div>
-      </section>
-
-      <div className="sky-panel mx-auto my-6 w-[calc(100%-1.5rem)] max-w-[1440px] px-4 pt-10 pb-6 sm:my-10 sm:w-[calc(100%-3rem)] sm:px-10 sm:pt-14">
-        <section className="grid gap-10 lg:grid-cols-[5fr_7fr]">
-          <div>
-            <h2 className="font-display font-bold text-[clamp(2.25rem,4vw,3.5rem)] leading-[0.95]">
-              {t("problemTitle")}
-            </h2>
-            <p className="mt-5 max-w-[60ch] text-[17px] text-fg-muted leading-relaxed">
-              {t("problemBody")}
-            </p>
-          </div>
-          <div>
-            <h2 className="border-rule border-b pb-2 font-display text-[15px] text-fg-subtle">
-              {t("findTitle")}
-            </h2>
-            <dl>
-              {NUMBERS.map((r) => (
-                <div
-                  key={r.label}
-                  className="grid grid-cols-[minmax(9rem,auto)_1fr] items-baseline gap-x-6 border-rule border-b py-4"
-                >
-                  <dt className="font-display font-bold text-[clamp(1.9rem,3.4vw,2.75rem)] leading-none">
-                    {show(r.value)}
-                  </dt>
-                  <dd className="text-[16px] text-fg-muted">
-                    {t(r.label)}
-                    {r.note && (
-                      <span className="ml-2 text-fg-subtle">
-                        {show(r.note)}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {BROLL.length > 0 && (
-          <section aria-label={t("landPhotos")} className="mt-20">
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {BROLL.map((p) => (
-                <li key={p.src}>
-                  <figure>
-                    <img
-                      src={p.src}
-                      alt={p.alt[lang]}
-                      loading="lazy"
-                      decoding="async"
-                      width={1200}
-                      height={900}
-                      className="aspect-[4/3] w-full rounded-[14px] object-cover shadow-[0_1px_2px_rgb(17_17_17/0.08),0_10px_24px_-12px_rgb(17_17_17/0.25)]"
-                    />
-                    <figcaption className="mt-2 font-water text-[15px] text-fg-muted italic">
-                      {p.place[lang]}
-                    </figcaption>
-                  </figure>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section className="mt-20">
-          <h2 className="border-rule border-b pb-3 font-display font-bold text-[clamp(1.9rem,3vw,2.5rem)]">
-            {t("modulesTitle")}
-          </h2>
-          <ol className="grid md:grid-cols-2">
-            {MODULES.map(([title, body], i) => (
-              <li
-                key={title}
-                className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-rule border-b py-6 md:odd:border-r md:odd:pr-8 md:even:pl-8"
-              >
-                <span className="font-display font-bold text-[28px] text-rain leading-none">
-                  {num(i + 1)}
-                </span>
-                <div>
-                  <h3 className="font-display font-semibold text-[22px]">
-                    {t(title)}
-                  </h3>
-                  <p className="mt-1.5 text-[16px] text-fg-muted leading-relaxed">
-                    {t(body)}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <InstallButton className="hidden items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-[14px] hover:bg-ink-800 sm:inline-flex" />
+          <button
+            type="button"
+            onClick={() => setLang(lang === "en" ? "bn" : "en")}
+            className="rounded-full px-3 py-1.5 font-display text-[14px] hover:bg-ink-800"
+          >
+            {t("langToggle")}
+          </button>
           <a
             href="/app/"
-            className="mt-10 inline-flex items-center gap-3 rounded-full bg-line px-7 py-3 transition-[background-color,scale] active:scale-[0.97] font-display font-semibold text-[19px] text-ink-900 no-underline hover:bg-rain"
+            className="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-1.5 font-display font-semibold text-[14px] text-white no-underline hover:bg-rain"
           >
-            {t("landCta")}
-            <ArrowRight size={20} aria-hidden="true" />
+            {t("landNav")}
+            <ArrowRight size={15} aria-hidden="true" />
           </a>
-        </section>
+        </div>
+      </div>
 
-        <Footer />
-        {BROLL.length > 0 && (
+      {/* 1. Hero: who it is for, the question, the answer in one sentence, one button.
+          It fades through white as it scrolls away. */}
+      <div ref={heroWrap} className="relative">
+        <section className="relative isolate flex h-[100svh] flex-col overflow-hidden bg-[#1d2a1f] text-white">
+          <HeroVideo />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.45),transparent_22%),linear-gradient(to_top,rgb(0_0_0/0.78),rgb(0_0_0/0.25)_55%,transparent_80%)]"
+          />
+          <header className="relative z-10 mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-[1440px] items-center justify-between gap-3 sm:mt-6 sm:w-[calc(100%-4rem)]">
+            <a
+              href="/"
+              className="glass glass-dark glass-capsule flex items-center gap-2.5 py-1.5 pr-5 pl-2 text-white no-underline"
+            >
+              <Mark size={32} />
+              <span className="font-display font-bold text-[20px]">
+                {t("brand")}
+              </span>
+            </a>
+            <nav aria-label="Main" className="flex items-center gap-2">
+              <InstallButton className="glass glass-dark glass-capsule hidden items-center gap-2 px-4 py-2 font-display text-[16px] sm:inline-flex" />
+              <button
+                type="button"
+                onClick={() => setLang(lang === "en" ? "bn" : "en")}
+                className="glass glass-dark glass-capsule px-4 py-2 font-display text-[16px]"
+              >
+                {t("langToggle")}
+              </button>
+              <a
+                href="/app/"
+                className="glass glass-dark glass-capsule hidden px-5 py-2 font-display text-[16px] text-white no-underline sm:block"
+              >
+                {t("landNav")}
+              </a>
+            </nav>
+          </header>
+          <div className="relative z-10 mx-auto mt-auto w-[calc(100%-2rem)] max-w-[1440px] pt-24 pb-20 sm:w-[calc(100%-4rem)] sm:pb-24">
+            <motion.div
+              className="animate-rise max-w-[56rem]"
+              style={{ y: heroLift }}
+            >
+              <p className="text-[15px] text-white/85">{t("heroEyebrow")}</p>
+              <h1 className="mt-4 font-display font-bold text-[clamp(3.25rem,9vw,8.25rem)] leading-[0.88]">
+                {t("heroTitle1")}
+                <br />
+                {t("heroTitle2")}
+              </h1>
+              <p className="mt-6 max-w-[44ch] text-[clamp(1.15rem,1.8vw,1.4rem)] text-white/95 leading-snug">
+                {t("heroClaim")}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                <a
+                  href="/app/"
+                  className="glass glass-tinted glass-capsule inline-flex items-center gap-3 px-7 py-3.5 font-display font-semibold text-[20px] text-white no-underline"
+                >
+                  {t("landNav")}
+                  <ArrowRight size={20} aria-hidden="true" />
+                </a>
+                {/* Farmers skip the research tool: a quieter text link to their own page. */}
+                <a
+                  href="/farmer/"
+                  className="inline-flex items-center gap-1.5 font-display text-[18px] text-white underline decoration-white/50 underline-offset-[6px] hover:decoration-white"
+                >
+                  {t("landFarmer")}
+                  <ArrowRight size={17} aria-hidden="true" />
+                </a>
+              </div>
+            </motion.div>
+          </div>
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 bg-ink-900"
+            style={{ opacity: whiteOut }}
+          />
+        </section>
+      </div>
+
+      {/* Everything after the hero sits on one paper page. */}
+      <main className="relative flow-root bg-ink-900">
+        {/* 2. How: the satellite. */}
+        <SatelliteStory bt={data} />
+
+        <div className="mx-auto w-[calc(100%-2rem)] max-w-[1440px] pt-24 pb-8 sm:w-[calc(100%-4rem)] sm:pt-32">
+          {/* 3. What goes wrong: false onsets. */}
+          <section className="grid items-center gap-10 lg:grid-cols-[7fr_5fr]">
+            <div>
+              <h2 className="font-display font-bold text-[clamp(2.1rem,4vw,3.4rem)] leading-[0.98]">
+                {t("problemTitle")}
+              </h2>
+              <p className="mt-4 max-w-[50ch] text-[18px] text-fg-muted leading-relaxed">
+                {t("probShort")}
+              </p>
+              <p className="mt-10 font-display font-bold text-[clamp(4.5rem,11vw,9rem)] text-dry leading-[0.85]">
+                {num(FALSE_SHARE)}%
+              </p>
+              <p className="mt-3 text-[18px] text-fg-muted">{t("statFalse")}</p>
+            </div>
+            <Figure p={PROBLEM_PHOTO} />
+          </section>
+
+          {/* 4. What we found: 144 dots, twice. */}
+          <section className="mt-28">
+            <h2 className="max-w-[20ch] font-display font-bold text-[clamp(2.1rem,4vw,3.4rem)] leading-[0.98]">
+              {t("findHead")}
+            </h2>
+            <p className="mt-4 max-w-[60ch] text-[18px] text-fg-muted leading-relaxed">
+              {t("findIntro")}
+            </p>
+            {counts && (
+              <div className="mt-10 grid gap-12 md:grid-cols-2">
+                {(
+                  [
+                    ["findOne", counts.one],
+                    ["findOwn", counts.own],
+                  ] as const
+                ).map(([k, n]) => (
+                  <div key={k}>
+                    <h3 className="font-display font-semibold text-[22px]">
+                      {t(k)}
+                    </h3>
+                    <p className="mt-1 mb-4 font-display font-bold text-[clamp(2.6rem,5vw,4rem)] leading-none">
+                      {pctOf(n, counts.total)}{" "}
+                      <span className="font-semibold text-[18px] text-fg-muted">
+                        {t("findWorse")} ({num(n)}/{num(counts.total)})
+                      </span>
+                    </p>
+                    <Dots
+                      worse={n}
+                      total={counts.total}
+                      label={`${t(k)}: ${num(n)}/${num(counts.total)} ${t("findWorse")}`}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="mt-6 text-[14px] text-fg-subtle">
+              {t("kWorseOffHint")}
+            </p>
+          </section>
+
+          {/* 5. Why trust it: how it was tested, how good it is, what it is not. */}
+          <section className="mt-28 grid gap-10 lg:grid-cols-[5fr_7fr]">
+            <Figure p={TRUST_PHOTO} className="order-last lg:order-first" />
+            <div>
+              <h2 className="font-display font-bold text-[clamp(2.1rem,4vw,3.4rem)] leading-[0.98]">
+                {t("trustTitle")}
+              </h2>
+              <dl className="mt-8">
+                <div className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-6 border-rule border-t py-5">
+                  <dt className="font-display font-bold text-[clamp(2rem,3.4vw,2.8rem)] leading-none">
+                    {num(180)}
+                  </dt>
+                  <dd>
+                    <p className="text-[17px] text-fg">{t("trust1")}</p>
+                    <p className="mt-1 text-[14px] text-fg-subtle">
+                      {t("trust1Note")}
+                    </p>
+                  </dd>
+                </div>
+                <div className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-6 border-rule border-t py-5">
+                  <dt className="font-display font-bold text-[clamp(2rem,3.4vw,2.8rem)] leading-none">
+                    {skill ? signed(skill.value) : "…"}
+                  </dt>
+                  <dd>
+                    <p className="text-[17px] text-fg">{t("trust2")}</p>
+                    <p className="mt-1 text-[14px] text-fg-subtle">
+                      {t("trust2Note")}
+                      {skill && `: ${signed(skill.lo)} … ${signed(skill.hi)}`}
+                    </p>
+                  </dd>
+                </div>
+                <div className="border-rule border-y py-5">
+                  <dt className="font-display font-semibold text-[18px]">
+                    {t("trust3Title")}
+                  </dt>
+                  <dd className="mt-1 text-[16px] text-fg-muted leading-relaxed">
+                    {t("trust3")}
+                  </dd>
+                </div>
+              </dl>
+              <a
+                href="/app/validation/"
+                className="mt-6 inline-flex items-center gap-2 font-display font-semibold text-[18px] text-rain"
+              >
+                {t("trustLink")}
+                <ArrowRight size={18} aria-hidden="true" />
+              </a>
+            </div>
+          </section>
+
+          {/* 6. Go try it. */}
+          <section className="mt-28">
+            <h2 className="border-rule border-b pb-3 font-display font-bold text-[clamp(1.9rem,3vw,2.5rem)]">
+              {t("toolTitle")}
+            </h2>
+            <ol className="grid md:grid-cols-2">
+              {MODULES.map(([title, body, href], i) => (
+                <li
+                  key={title}
+                  className="border-rule border-b md:odd:border-r"
+                >
+                  <a
+                    href={href}
+                    className="grid h-full grid-cols-[2.5rem_1fr] gap-x-3 py-6 text-fg no-underline transition-colors hover:bg-ink-800 md:px-6"
+                  >
+                    <span className="font-display font-bold text-[28px] text-rain leading-none">
+                      {num(i + 1)}
+                    </span>
+                    <span>
+                      <span className="block font-display font-semibold text-[22px]">
+                        {t(title)}
+                      </span>
+                      <span className="mt-1.5 block text-[16px] text-fg-muted leading-relaxed">
+                        {t(body)}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <a
+              href="/app/"
+              className="mt-10 inline-flex items-center gap-3 rounded-full bg-line px-7 py-3 font-display font-semibold text-[19px] text-ink-900 no-underline transition-[background-color,scale] hover:bg-rain active:scale-[0.97]"
+            >
+              {t("landNav")}
+              <ArrowRight size={20} aria-hidden="true" />
+            </a>
+          </section>
+
+          {/* 7. Footer, with photo credits. */}
+          <Footer />
           <p className="mt-3 text-fg-subtle text-xs">
             {t("landPhotos")}:{" "}
-            {BROLL.map((p, i) => (
+            {PHOTOS.map((p, i) => (
               <span key={p.src}>
                 {i > 0 && " · "}
                 <a href={p.url}>{p.credit}</a> (
@@ -365,8 +527,8 @@ export function Landing() {
             ))}
             . {t("landResized")}
           </p>
-        )}
-      </div>
+        </div>
+      </main>
     </>
   );
 }

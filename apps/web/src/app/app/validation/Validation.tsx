@@ -85,7 +85,7 @@ export function SkillPlot({ rows }: { rows: Row[] }) {
       ))}
       <div className="grid grid-cols-[minmax(0,13rem)_1fr_4rem] gap-3">
         <div />
-        <div className="relative h-4 font-mono text-[10px] text-fg-subtle">
+        <div className="relative h-4 font-mono text-xs text-fg-subtle">
           {ticks.map((v) => (
             <span
               key={v}
@@ -327,7 +327,7 @@ function Body({ data }: { data: Backtest }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-[11px] text-fg-subtle">
+        <p className="mt-3 text-xs text-fg-subtle">
           RPSS vs {t("mEvolving")}. Δ loss in {t("kgha")}, negative = forecast
           better; [90% year-bootstrap interval].
         </p>
@@ -356,7 +356,7 @@ function Body({ data }: { data: Backtest }) {
                     key={r.label}
                     className="mb-1 grid grid-cols-[9rem_1fr_3rem] items-center gap-2"
                   >
-                    <span className="truncate text-[11px] text-fg-subtle">
+                    <span className="truncate text-xs text-fg-subtle">
                       {r.label}
                     </span>
                     <div className="h-2 bg-ink-700">

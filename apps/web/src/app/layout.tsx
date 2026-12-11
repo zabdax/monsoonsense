@@ -4,6 +4,7 @@ import {
   Hind_Siliguri,
   Source_Serif_4,
 } from "next/font/google";
+import { PwaRegister } from "@/components/Pwa";
 import { LangProvider } from "@/lib/i18n";
 import "./globals.css";
 
@@ -33,6 +34,13 @@ export const metadata: Metadata = {
   },
   description:
     "Forecast-informed, false-onset-aware probabilistic agronomic monsoon onset and planting-decision intelligence for rainfed Aman rice in Bangladesh. Research software.",
+  applicationName: "MonsoonSense",
+  appleWebApp: {
+    capable: true,
+    title: "MonsoonSense",
+    statusBarStyle: "default",
+  },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = { themeColor: "#4b5a63" };
@@ -44,7 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${hanken.variable} ${serif.variable} ${bengali.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <LangProvider>{children}</LangProvider>
+        <LangProvider>
+          <PwaRegister />
+          {children}
+        </LangProvider>
       </body>
     </html>
   );

@@ -20,6 +20,8 @@ const en = {
   navValidation: "Validation",
   navMethods: "Methods",
   navFindings: "Findings",
+  navFarmer: "Farmer Portal",
+  landFarmer: "Farmer? This week's planting advice",
   findTitle: "What 45 years of hindcasts say",
   findBody:
     "Six results from re-running every season from 1981 to 2025 as if it were happening live. Every number is out of sample and comes with a 90% interval from resampling whole years.",
@@ -197,7 +199,8 @@ const en = {
   keyEarly: "Early",
   keyLate: "Late",
   keyNone: "No onset",
-  hint3d: "Drag to turn · scroll to zoom · point at a slice to read its season",
+  hint3d:
+    "Drag to turn (two fingers on a phone) · Ctrl + scroll or pinch to zoom · point at a slice to read its season",
   noWebgl:
     "The 3D map needs WebGL, which this browser has turned off. The table shows the same numbers.",
   mapAria:
@@ -251,7 +254,8 @@ const en = {
   atAria:
     "3D map of Bangladesh's eight divisions. Each rises by the share of 45 seasons with a real monsoon onset by the chosen date. The table gives the same numbers.",
   atNote: "Past frequencies, not a forecast.",
-  atHint: "Drag to turn · scroll to zoom · point at a division to read it",
+  atHint:
+    "Drag to turn (two fingers on a phone) · Ctrl + scroll or pinch to zoom · point at a division to read it",
   division: "Division",
 
   obsTitle: "Monsoon Observatory",
@@ -377,6 +381,99 @@ const en = {
 
   mtTitle: "Methods & data",
   mtBody: "Everything needed to reproduce, critique or extend this work.",
+
+  // Satellite globe (Observatory + landing)
+  gTitle: "The monsoon, seen from space",
+  gBody:
+    "NASA's GPM satellite measures rain from orbit. Pick a year, press play to watch the monsoon reach Bangladesh, then click a site to see how that season went.",
+  gYear: "Year",
+  gDay: "Day",
+  gPlay: "Play",
+  gPause: "Pause",
+  gLive: "Live now",
+  gLiveOn: "Live: NASA's newest rain image",
+  gLoadingRain: "Loading NASA rain images",
+  gNoImage: "NASA has no rain image for this day.",
+  gNoImageYear:
+    "NASA's daily rain images start in 2001. For this year the panel uses our CHIRPS record only.",
+  gDivisions: "Show divisions (not validated)",
+  gBorrowed: "rule borrowed from a nearby site",
+  gSatNow: "White line: the GPM satellite's orbit, live.",
+  gCredit:
+    "Rain: NASA GIBS, IMERG daily rain rate. Earth: NASA Blue Marble. Satellite: NASA GPM model, orbit from CelesTrak. Our forecasts are trained on CHIRPS (1981-2025), a different satellite rain record.",
+  gOnset: "Monsoon onset",
+  gEarly: "Early",
+  gNormal: "Normal",
+  gLate: "Late",
+  gNone: "No onset this year",
+  gVsRecord: "for this site, against its 45 seasons",
+  gFalseStarts: "False starts",
+  gFalseNone: "None. Once the rain started, it stayed.",
+  gFalseBody: "Rain started, then stopped, on:",
+  gTypes: "Farmer types at {site}, all 45 seasons",
+  gTypesNote:
+    "Each type is a field (low or high land), a rice variety, a usual sowing date and a risk attitude. Worse off means a lower certainty-equivalent yield than sowing on their usual date.",
+  gBroadcast: "One message for everyone (sow at 50% sure)",
+  gOwn: "Each type's own threshold",
+  gOfTypes: "of {n} types worse off",
+  gAllSites:
+    "All four sites together: one message leaves {a}% of farmer types worse off, their own threshold {b}%.",
+  gOpenForecast: "Open the full forecast for {site}",
+  gAria: "3D globe with NASA rain over Bangladesh and the GPM satellite",
+  gNoWebgl: "This browser cannot draw the 3D globe, so here is the flat map.",
+
+  // Landing page (2026-12 renovation)
+  heroClaim:
+    "One planting date for everyone leaves most farmers worse off. MonsoonSense gives each farmer their own.",
+  satS1: "A NASA satellite measures rain from space.",
+  satS1Sub:
+    "GPM carries a rain radar that sees inside storms and a microwave imager that maps rain across the tropics.",
+  satS2: "45 years of rain, at four places in Bangladesh.",
+  satS2Sub:
+    "Barishal, Jashore, Rajshahi and Dinajpur, every day from 1981 to 2025, from CHIRPS: satellite rain checked against rain gauges.",
+  satS3: "Turned into one decision: when to sow the Aman nursery.",
+  satS3Sub:
+    "Not one date for everyone, but a probability each farmer can weigh against their own risk.",
+  satDpr: "DPR · rain radar",
+  satGmi: "GMI · microwave imager",
+  satCaption:
+    "NASA GPM Core Observatory 3D model (NASA, public domain). Position shown for illustration. Earth: NASA Blue Marble.",
+  satAria: "3D model of NASA's GPM satellite above Bangladesh",
+  satNoWebgl: "This browser cannot draw the 3D satellite.",
+  probShort:
+    "Pre-monsoon rain looks like the season has started. Farmers sow, then a dry spell comes and the seedlings age or die.",
+  findHead: "One date for everyone fails most farmers",
+  findIntro:
+    "We tested 144 farmer types at four sites over all 45 seasons. Each dot is one type. Red: worse off than sowing on their usual date.",
+  findOne: "One message for everyone",
+  findOwn: "Each farmer's own threshold",
+  findWorse: "worse off",
+  trustTitle: "Why you can check every number",
+  trust1: "seasons re-run as if live",
+  trust1Note:
+    "4 sites × 45 years, 1981 to 2025. The forecast only sees rain up to its issue date.",
+  trust2: "forecast skill over climatology",
+  trust2Note:
+    "weekly onset, RPSS, with its 90% range from resampling whole years",
+  trust3Title: "What it is not",
+  trust3:
+    "Research software, not official advice. It has not been piloted with farmers yet. Where the forecast makes a farmer type worse off, we say so.",
+  trustLink: "See how we validate",
+  toolTitle: "What is inside the tool",
+  install: "Install app",
+  satSitesNote: "Dates: each site's median monsoon onset, 1981-2025.",
+  tool1Title: "Observatory",
+  tool1Body:
+    "Every season since 1981 at four sites: daily rain, when the monsoon really started, and its false starts.",
+  tool2Title: "Onset forecast",
+  tool2Body:
+    "The chance the monsoon has started by each date, updated as the rain comes in.",
+  tool3Title: "Decision lab",
+  tool3Body:
+    "Try a sowing rule on 45 real seasons and see what it costs in lost rice.",
+  tool4Title: "Validation",
+  tool4Body:
+    "How good the forecast is, scored against what really happened, including where it fails.",
 };
 
 type Dict = Record<keyof typeof en, string>;
@@ -391,6 +488,8 @@ const bn: Dict = {
   navValidation: "যাচাই",
   navMethods: "পদ্ধতি",
   navFindings: "ফলাফল",
+  navFarmer: "কৃষক পোর্টাল",
+  landFarmer: "কৃষক? এই সপ্তাহের রোপণ পরামর্শ",
   findTitle: "৪৫ বছরের অতীত-পরীক্ষা যা বলে",
   findBody:
     "১৯৮১ থেকে ২০২৫ পর্যন্ত প্রতিটি মৌসুম এমনভাবে আবার চালানো হয়েছে যেন তা এখনই ঘটছে। সব সংখ্যা নমুনার বাইরের, এবং পুরো বছর পুনঃনমুনায়ন করে ৯০% ব্যবধানসহ।",
@@ -561,7 +660,8 @@ const bn: Dict = {
   keyEarly: "আগে",
   keyLate: "দেরিতে",
   keyNone: "শুরু হয়নি",
-  hint3d: "ঘোরাতে টানুন · জুম করতে স্ক্রল করুন · মৌসুম দেখতে চাকতির ওপর রাখুন",
+  hint3d:
+    "ঘোরাতে টানুন (ফোনে দুই আঙুলে) · জুম করতে Ctrl + স্ক্রল বা পিঞ্চ করুন · মৌসুম দেখতে চাকতির ওপর রাখুন",
   noWebgl: "৩ডি মানচিত্রের জন্য WebGL দরকার, যা এই ব্রাউজারে বন্ধ। সারণিতে একই সংখ্যা আছে।",
   mapAria:
     "বাংলাদেশের ৩ডি মানচিত্র। চারটি স্থানের প্রতিটিতে ৪৫টি চাকতির স্তম্ভ, নিচে ১৯৮১ থেকে উপরে ২০২৫, রং বর্ষা শুরুর তারিখ অনুযায়ী। সারণিতে একই সংখ্যা আছে।",
@@ -608,7 +708,8 @@ const bn: Dict = {
   atAria:
     "বাংলাদেশের আটটি বিভাগের ৩ডি মানচিত্র। প্রতিটি উঁচু হয় বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হওয়া মৌসুমের হারে। সারণিতে একই সংখ্যা আছে।",
   atNote: "অতীতের হার, পূর্বাভাস নয়।",
-  atHint: "ঘোরাতে টানুন · জুম করতে স্ক্রল করুন · পড়তে বিভাগের ওপর রাখুন",
+  atHint:
+    "ঘোরাতে টানুন (ফোনে দুই আঙুলে) · জুম করতে Ctrl + স্ক্রল বা পিঞ্চ করুন · পড়তে বিভাগের ওপর রাখুন",
   division: "বিভাগ",
 
   obsTitle: "বর্ষা পর্যবেক্ষণাগার",
@@ -734,6 +835,94 @@ const bn: Dict = {
 
   mtTitle: "পদ্ধতি ও ডেটা",
   mtBody: "এই কাজ পুনরুৎপাদন, সমালোচনা বা সম্প্রসারণের জন্য যা দরকার সব।",
+
+  gTitle: "মহাকাশ থেকে দেখা বর্ষা",
+  gBody:
+    "নাসার GPM উপগ্রহ কক্ষপথ থেকে বৃষ্টি মাপে। একটি বছর বেছে চালান চাপুন, দেখুন বর্ষা কীভাবে বাংলাদেশে পৌঁছায়, তারপর একটি স্থানে ক্লিক করে সেই মৌসুমের ফল দেখুন।",
+  gYear: "বছর",
+  gDay: "দিন",
+  gPlay: "চালান",
+  gPause: "থামান",
+  gLive: "এখনকার",
+  gLiveOn: "এখনকার: নাসার সর্বশেষ বৃষ্টির ছবি",
+  gLoadingRain: "নাসার বৃষ্টির ছবি আসছে",
+  gNoImage: "এই দিনের জন্য নাসার বৃষ্টির ছবি নেই।",
+  gNoImageYear:
+    "নাসার দৈনিক বৃষ্টির ছবি ২০০১ থেকে। এই বছরের জন্য প্যানেল শুধু আমাদের CHIRPS রেকর্ড ব্যবহার করে।",
+  gDivisions: "বিভাগ দেখান (যাচাই হয়নি)",
+  gBorrowed: "কাছের স্থানের নিয়ম ধার করা",
+  gSatNow: "সাদা রেখা: GPM উপগ্রহের কক্ষপথ, এখনকার।",
+  gCredit:
+    "বৃষ্টি: NASA GIBS, IMERG দৈনিক বৃষ্টির হার। পৃথিবী: NASA Blue Marble। উপগ্রহ: নাসার GPM মডেল, কক্ষপথ CelesTrak থেকে। আমাদের পূর্বাভাস CHIRPS (১৯৮১-২০২৫) দিয়ে তৈরি, যা আলাদা একটি উপগ্রহ-বৃষ্টি রেকর্ড।",
+  gOnset: "বর্ষা শুরু",
+  gEarly: "আগে",
+  gNormal: "স্বাভাবিক",
+  gLate: "দেরিতে",
+  gNone: "এ বছর বর্ষা শুরু হয়নি",
+  gVsRecord: "এই স্থানের ৪৫ মৌসুমের তুলনায়",
+  gFalseStarts: "ভুয়া শুরু",
+  gFalseNone: "নেই। বৃষ্টি শুরু হয়ে টিকে ছিল।",
+  gFalseBody: "বৃষ্টি শুরু হয়ে থেমে গেছে:",
+  gTypes: "{site}-এর কৃষক-ধরন, সব ৪৫ মৌসুম",
+  gTypesNote:
+    "প্রতিটি ধরন হলো একটি জমি (নিচু বা উঁচু), একটি ধানের জাত, একটি সাধারণ বোনার তারিখ ও ঝুঁকি নেওয়ার মনোভাব। ক্ষতিতে পড়া মানে নিজের সাধারণ তারিখে বোনার চেয়ে কম নিশ্চিত-সমতুল্য ফলন।",
+  gBroadcast: "সবার জন্য একটি বার্তা (৫০% নিশ্চিত হলে বুনুন)",
+  gOwn: "প্রতিটি ধরনের নিজের মাত্রা",
+  gOfTypes: "/{n} ধরন ক্ষতিতে",
+  gAllSites:
+    "চার স্থান মিলিয়ে: একটি বার্তায় {a}% কৃষক-ধরন ক্ষতিতে পড়ে, নিজের মাত্রায় {b}%।",
+  gOpenForecast: "{site}-এর পুরো পূর্বাভাস খুলুন",
+  gAria: "নাসার বৃষ্টি ও GPM উপগ্রহসহ বাংলাদেশের ত্রিমাত্রিক গ্লোব",
+  gNoWebgl: "এই ব্রাউজারে ত্রিমাত্রিক গ্লোব আঁকা যাচ্ছে না, তাই সমতল মানচিত্র দেখানো হলো।",
+
+  heroClaim:
+    "সবার জন্য একটি রোপণ-তারিখ বেশিরভাগ কৃষকের ক্ষতি করে। মনসুনসেন্স প্রত্যেক কৃষককে তাঁর নিজের সিদ্ধান্ত দেয়।",
+  satS1: "নাসার একটি উপগ্রহ মহাকাশ থেকে বৃষ্টি মাপে।",
+  satS1Sub:
+    "GPM-এ আছে একটি বৃষ্টি-রাডার, যা ঝড়ের ভেতর দেখে, আর একটি মাইক্রোওয়েভ ইমেজার, যা গ্রীষ্মমণ্ডলের বৃষ্টির মানচিত্র বানায়।",
+  satS2: "৪৫ বছরের বৃষ্টি, বাংলাদেশের চারটি স্থানে।",
+  satS2Sub:
+    "বরিশাল, যশোর, রাজশাহী ও দিনাজপুর, ১৯৮১ থেকে ২০২৫ পর্যন্ত প্রতিদিন, CHIRPS থেকে: বৃষ্টিমাপক যন্ত্রে যাচাই করা উপগ্রহ-বৃষ্টি।",
+  satS3: "একটি সিদ্ধান্তে রূপান্তর: আমনের বীজতলা কখন করবেন।",
+  satS3Sub:
+    "সবার জন্য একটি তারিখ নয়, বরং একটি সম্ভাবনা, যা প্রত্যেক কৃষক নিজের ঝুঁকির সঙ্গে মিলিয়ে নিতে পারেন।",
+  satDpr: "DPR · বৃষ্টি-রাডার",
+  satGmi: "GMI · মাইক্রোওয়েভ ইমেজার",
+  satCaption:
+    "নাসার GPM Core Observatory-র ত্রিমাত্রিক মডেল (নাসা, পাবলিক ডোমেইন)। অবস্থান বোঝানোর জন্য দেখানো। পৃথিবী: NASA Blue Marble।",
+  satAria: "বাংলাদেশের ওপরে নাসার GPM উপগ্রহের ত্রিমাত্রিক মডেল",
+  satNoWebgl: "এই ব্রাউজারে ত্রিমাত্রিক উপগ্রহ আঁকা যাচ্ছে না।",
+  probShort:
+    "বর্ষার আগের বৃষ্টি দেখে মনে হয় মৌসুম শুরু হয়ে গেছে। কৃষক বীজতলা করেন, তারপর খরা আসে আর চারা বুড়িয়ে যায় বা মরে যায়।",
+  findHead: "সবার জন্য একটি তারিখ বেশিরভাগ কৃষকের ক্ষতি করে",
+  findIntro:
+    "আমরা চার স্থানে ৪৫ মৌসুম ধরে ১৪৪ ধরনের কৃষক পরীক্ষা করেছি। প্রতিটি বিন্দু একটি ধরন। লাল: নিজের সাধারণ তারিখে বোনার চেয়ে ক্ষতিতে।",
+  findOne: "সবার জন্য একটি বার্তা",
+  findOwn: "প্রত্যেক কৃষকের নিজের মাত্রা",
+  findWorse: "ক্ষতিতে",
+  trustTitle: "প্রতিটি সংখ্যা কেন যাচাই করা যায়",
+  trust1: "মৌসুম, যেন সরাসরি চলছে এমনভাবে আবার চালানো",
+  trust1Note:
+    "৪ স্থান × ৪৫ বছর, ১৯৮১ থেকে ২০২৫। পূর্বাভাস শুধু প্রকাশের দিন পর্যন্ত বৃষ্টি দেখে।",
+  trust2: "জলবায়ু-গড়ের তুলনায় পূর্বাভাসের দক্ষতা",
+  trust2Note: "সাপ্তাহিক বর্ষা শুরু, RPSS, পুরো বছর পুনর্নমুনা করে ৯০% পরিসরসহ",
+  trust3Title: "এটি যা নয়",
+  trust3:
+    "গবেষণা সফটওয়্যার, সরকারি পরামর্শ নয়। এখনো কৃষকদের সঙ্গে মাঠে পরীক্ষা হয়নি। যেখানে পূর্বাভাস কোনো কৃষক-ধরনের ক্ষতি করে, আমরা তা বলি।",
+  trustLink: "আমরা কীভাবে যাচাই করি দেখুন",
+  toolTitle: "টুলের ভেতরে কী আছে",
+  install: "অ্যাপ ইনস্টল করুন",
+  satSitesNote: "তারিখ: প্রতিটি স্থানের বর্ষা শুরুর মধ্যমা, ১৯৮১-২০২৫।",
+  tool1Title: "পর্যবেক্ষণাগার",
+  tool1Body:
+    "১৯৮১ থেকে প্রতিটি মৌসুম, চার স্থানে: দৈনিক বৃষ্টি, বর্ষা আসলে কবে শুরু হয়েছিল, আর ভুয়া শুরুগুলো।",
+  tool2Title: "বর্ষা শুরুর পূর্বাভাস",
+  tool2Body: "প্রতিটি তারিখের মধ্যে বর্ষা শুরু হওয়ার সম্ভাবনা, বৃষ্টি আসার সঙ্গে সঙ্গে হালনাগাদ।",
+  tool3Title: "সিদ্ধান্ত পরীক্ষাগার",
+  tool3Body: "৪৫টি আসল মৌসুমে একটি বোনার নিয়ম চালিয়ে দেখুন, কত ধান নষ্ট হয়।",
+  tool4Title: "যাচাই",
+  tool4Body:
+    "পূর্বাভাস কতটা ভালো, আসলে যা ঘটেছে তার সঙ্গে মিলিয়ে, যেখানে ব্যর্থ হয় সেটিসহ।",
 };
 
 export type Lang = "en" | "bn";

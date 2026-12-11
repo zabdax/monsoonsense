@@ -293,11 +293,11 @@ npm test && npm run build`}</Eq>
               {text}{" "}
               <a
                 href={url}
-                className="text-rain-soft underline-offset-2 hover:underline"
+                className="-my-1 inline-block rounded-full px-2 py-1 text-rain-soft underline underline-offset-2 hover:bg-sea"
                 target="_blank"
                 rel="noreferrer"
               >
-                link
+                source ↗
               </a>
             </li>
           ))}

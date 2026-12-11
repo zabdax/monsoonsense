@@ -1,8 +1,10 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Mark } from "@/components/Mark";
+import { InstallButton } from "@/components/Pwa";
 import { type TKey, useLang } from "@/lib/i18n";
 
 // Plain <a> links (full page loads) on purpose: each page is a complete static
@@ -55,8 +57,9 @@ function TopBar() {
       ul.scrollLeft = a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2;
   }, []);
   return (
-    <header className="glass glass-dark sticky top-3 z-30 mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-2 rounded-[22px] px-4 py-2.5">
-      <Brand className="text-white" />
+    <header className="glass glass-dark sticky top-3 z-30 mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[22px] px-4 py-2.5 sm:gap-x-6">
+      {/* On phones only the mark shows, so brand, portal link and language fit one row. */}
+      <Brand className="text-white max-sm:[&_.brand-word]:hidden" />
       <nav
         aria-label="Main"
         className="order-3 w-full min-w-0 lg:order-none lg:w-auto lg:flex-1"
@@ -85,10 +88,19 @@ function TopBar() {
           })}
         </ul>
       </nav>
+      {/* The farmer portal is its own page, outside the research tool. */}
+      <a
+        href="/farmer/"
+        className="ml-auto inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 font-semibold text-[#111] text-[15px] no-underline"
+      >
+        {t("navFarmer")}
+        <ArrowUpRight size={16} aria-hidden />
+      </a>
+      <InstallButton className="hidden items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] text-white transition-colors hover:bg-white/25 md:inline-flex" />
       <button
         type="button"
         onClick={() => setLang(lang === "en" ? "bn" : "en")}
-        className="ml-auto rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] text-white transition-colors hover:bg-white/25"
+        className="rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] text-white transition-colors hover:bg-white/25"
       >
         {t("langToggle")}
       </button>
@@ -113,7 +125,10 @@ export function Footer() {
           Onset rule: Han, Montes, Hussain &amp; Krupnik (2024), Climatic Change
           177:77.
         </p>
-        <p>Code MIT · Docs and derived data CC BY 4.0 · Runs fully offline.</p>
+        <p>
+          Code MIT · Docs and derived data CC BY 4.0 · Data pages run offline;
+          the globe and satellite load NASA imagery online.
+        </p>
       </div>
     </footer>
   );

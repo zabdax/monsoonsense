@@ -29,6 +29,7 @@ import {
 } from "@/components/ui";
 import { dayIso, onsetParams, type SiteId, useSite } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
+import { GlobeExplorer } from "./GlobeExplorer";
 
 const quantile = (xs: number[], q: number) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -48,6 +49,9 @@ export function Observatory() {
         title={t("obsTitle")}
         body={t("obsBody")}
       />
+      <div className="mb-10">
+        <GlobeExplorer />
+      </div>
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <SitePicker value={site} onChange={setSite} />
       </div>
