@@ -42,19 +42,22 @@ export function Atlas() {
   const base = useMemo(
     () =>
       data?.divisions.map((v) => {
-        const hs = v.onsets
+        // Every place-season counts once: 5 sample points × 45 seasons.
+        const all = v.onsets.flat();
+        const hs = all
           .flatMap((o) => (o.han === null ? [] : [o.han]))
           .sort((a, b) => a - b);
         return {
           ...v,
-          n: v.onsets.length,
+          all,
+          places: v.points.length,
+          n: all.length,
           med: q(hs, 0.5),
           p10: q(hs, 0.1),
           p90: q(hs, 0.9),
-          none: v.onsets.length - hs.length,
+          none: all.length - hs.length,
           falsePct:
-            (v.onsets.filter((o) => o.falseDays > 0).length / v.onsets.length) *
-            100,
+            (all.filter((o) => o.falseDays > 0).length / all.length) * 100,
         };
       }) ?? [],
     [data],
@@ -63,7 +66,7 @@ export function Atlas() {
   const rows = useMemo(
     () =>
       base.map((v) => {
-        const k = v.onsets.filter((o) => o.han !== null && o.han <= day).length;
+        const k = v.all.filter((o) => o.han !== null && o.han <= day).length;
         return { ...v, k, share: k / v.n };
       }),
     [base, day],
@@ -86,11 +89,17 @@ export function Atlas() {
       })),
     [rows, lang, num],
   );
-  const sites = useMemo(
+  // Every sample point, drawn on its division's block; stations as survey triangles.
+  const markers = useMemo(
     () =>
-      base
-        .filter((v) => v.rule.calibrated)
-        .map((v) => ({ id: v.rule.site, division: v.id })),
+      base.flatMap((v) =>
+        v.points.map((p) => ({
+          division: v.id,
+          lon: p.lon,
+          lat: p.lat,
+          station: p.station !== null,
+        })),
+      ),
     [base],
   );
 
@@ -108,7 +117,7 @@ export function Atlas() {
             <DivisionMap
               divisions={views}
               selected={sel}
-              sites={sites}
+              sites={markers}
               ariaLabel={t("atAria")}
               noWebgl={t("noWebgl")}
               bayLabel={t("bay")}
@@ -116,12 +125,12 @@ export function Atlas() {
               onHover={setHover}
             />
           ) : (
-            <div className="grid h-[clamp(440px,66vh,700px)] place-items-center border border-line text-fg-muted">
+            <div className="grid h-[clamp(440px,66vh,700px)] place-items-center rounded-[18px] border border-rule text-fg-muted">
               {t("loading")}
             </div>
           )}
           <figcaption className="mt-2 text-[13px] text-fg-subtle">
-            {t("hint3d")} · {t("atNote")}
+            {t("atHint")} · {t("atNote")}
           </figcaption>
         </figure>
 
@@ -134,11 +143,11 @@ export function Atlas() {
           </p>
 
           {/* The date: the one control. Play sweeps it through the season. */}
-          <div className="mt-6 border border-line px-4 pt-3 pb-4">
+          <div className="mt-6 rounded-[14px] border border-rule bg-ink-850 px-4 pt-3 pb-4">
             <div className="flex items-center justify-between gap-4">
               <label
                 htmlFor="atlas-day"
-                className="font-display font-semibold text-[15px] uppercase tracking-[0.06em]"
+                className="font-display font-semibold text-[15px]"
               >
                 {t("atDate")}
               </label>
@@ -151,7 +160,7 @@ export function Atlas() {
                   if (!playing && day >= TO) setDay(FROM);
                   setPlaying((p) => !p);
                 }}
-                className="inline-flex items-center gap-1.5 border border-line px-3 py-1.5 font-display text-[15px] hover:bg-sea"
+                className="inline-flex items-center gap-1.5 rounded-full border border-rule px-4 py-1.5 font-display text-[15px] transition-[background-color,scale] hover:bg-sea active:scale-[0.97]"
               >
                 {playing ? (
                   <Pause className="size-4" />
@@ -207,7 +216,7 @@ export function Atlas() {
               >
                 <span
                   aria-hidden
-                  className="grid size-[22px] place-items-center border border-line font-display font-bold text-[14px]"
+                  className="grid size-[22px] place-items-center border border-rule font-display font-bold text-[14px]"
                 >
                   {num(i + 1)}
                 </span>
@@ -221,12 +230,12 @@ export function Atlas() {
           >
             <span>{num(0)}%</span>
             <span
-              className="h-3.5 flex-1 border border-line"
+              className="h-3.5 flex-1 border border-rule"
               style={{ background: ramp }}
             />
             <span>{num(100)}%</span>
             <span
-              className="ml-2 inline-block h-3.5 w-8 border border-line"
+              className="ml-2 inline-block h-3.5 w-8 border border-rule"
               style={{
                 background:
                   "repeating-linear-gradient(45deg,#fff 0 4px,#9a9a9a 4px 6px)",
@@ -237,11 +246,11 @@ export function Atlas() {
 
           <div
             aria-live="polite"
-            className="mt-4 min-h-[124px] border border-line px-4 py-3"
+            className="mt-4 min-h-[124px] rounded-[14px] border border-rule bg-ink-850 px-4 py-3"
           >
             {focus && (
               <>
-                <p className="font-display font-semibold text-[20px] tracking-[0.02em]">
+                <p className="font-display font-semibold text-[20px]">
                   {nm(focus)}
                 </p>
                 <p className="mt-1 text-[15px] leading-snug">
@@ -250,6 +259,7 @@ export function Atlas() {
                       date: d(day),
                       k: num(focus.k),
                       n: num(focus.n),
+                      pts: num(focus.places),
                       p: num(focus.share * 100),
                     })}
                   </strong>{" "}
@@ -282,30 +292,30 @@ export function Atlas() {
           <h2 id="rank" className="font-display font-bold text-[34px]">
             {fill(t("atRank"), { date: d(day) })}
           </h2>
-          <table className="mt-5 w-full border-collapse border-line border-t">
+          <table className="mt-5 w-full border-collapse border-rule border-t">
             <thead>
-              <tr className="border-line border-b">
+              <tr className="border-rule border-b">
                 <th
                   scope="col"
-                  className="py-2 text-left font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                  className="py-2 text-left font-display font-medium text-[13px]"
                 >
                   {t("division")}
                 </th>
                 <th
                   scope="col"
-                  className="w-1/2 py-2 text-left font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                  className="w-1/2 py-2 text-left font-display font-medium text-[13px]"
                 >
                   <span className="sr-only">{t("atRead2")}</span>
                 </th>
                 <th
                   scope="col"
-                  className="py-2 text-right font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                  className="py-2 text-right font-display font-medium text-[13px]"
                 >
                   %
                 </th>
                 <th
                   scope="col"
-                  className="py-2 pl-6 text-left font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                  className="py-2 pl-6 text-left font-display font-medium text-[13px]"
                 >
                   {t("metaRule")}
                 </th>
@@ -326,7 +336,7 @@ export function Atlas() {
                       type="button"
                       aria-pressed={v.id === sel}
                       onClick={() => setSel(v.id)}
-                      className="px-1.5 py-0.5 font-display font-semibold text-[18px] tracking-[0.03em] hover:underline"
+                      className="px-1.5 py-0.5 font-display font-semibold text-[18px] hover:underline"
                     >
                       {nm(v)}
                     </button>
@@ -362,30 +372,30 @@ export function Atlas() {
           <p className="mt-3 max-w-[68ch] text-[17px] text-fg-muted leading-relaxed">
             {t("atCheckBody")}
           </p>
-          <table className="mt-5 w-full border-collapse border-line border-t">
+          <table className="mt-5 w-full border-collapse border-rule border-t">
             <thead>
-              <tr className="border-line border-b">
+              <tr className="border-rule border-b">
                 <th
                   scope="col"
-                  className="py-2 text-left font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                  className="py-2 text-left font-display font-medium text-[13px]"
                 >
                   {t("division")}
                 </th>
                 <th
                   scope="col"
-                  className="py-2 text-right font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                  className="py-2 text-right font-display font-medium text-[13px]"
                 >
                   {t("atColMed")}
                 </th>
                 <th
                   scope="col"
-                  className="py-2 text-right font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                  className="py-2 text-right font-display font-medium text-[13px]"
                 >
                   {t("atColWithin")}
                 </th>
                 <th
                   scope="col"
-                  className="py-2 text-right font-display font-medium text-[13px] uppercase tracking-[0.06em]"
+                  className="py-2 text-right font-display font-medium text-[13px]"
                 >
                   {t("atColBy20")}
                 </th>
@@ -406,20 +416,21 @@ export function Atlas() {
                           </span>
                         </th>
                         <td className="text-right text-[16px]">
-                          {v.check.medianDivision === null
-                            ? "–"
-                            : d(v.check.medianDivision)}{" "}
-                          /{" "}
                           {v.check.medianStation === null
                             ? "–"
                             : d(v.check.medianStation)}
                         </td>
                         <td className="text-right text-[16px]">
-                          {num(v.check.within7Days)} / {num(v.check.bothOnset)}
+                          {v.check.otherMedians
+                            .map((m) => (m === null ? "–" : d(m)))
+                            .join(", ")}
                         </td>
                         <td className="text-right text-[16px]">
-                          {num(v.check.by20JunDivision)} /{" "}
-                          {num(v.check.by20JunStation)}
+                          {num((v.check.by20Station / v.years.length) * 100)}% /{" "}
+                          {num(
+                            (v.check.by20Others / v.check.othersSeasons) * 100,
+                          )}
+                          %
                         </td>
                       </tr>,
                     ]

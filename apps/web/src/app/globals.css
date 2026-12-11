@@ -1,35 +1,35 @@
 @import "tailwindcss";
 
-/* Survey Sheet: the app is printed like a Survey of Bangladesh 1:50,000 map sheet.
-   White sheet on a grey desk, black lettering, process-cyan water, sienna for dryness. */
+/* Monsoon Sky: the real monsoon sky, blurred, sits behind everything. Each page is
+   one frosted panel on it; floating controls are liquid glass. Apple-style type
+   (Hanken Grotesk, tight tracking, mixed case). Data keeps its colours. */
 @theme {
   --font-sans:
-    var(--font-barlow), var(--font-bengali), ui-sans-serif, system-ui,
+    var(--font-hanken), var(--font-bengali), ui-sans-serif, system-ui,
     sans-serif;
-  --font-display: var(--font-barlow-condensed), var(--font-bengali), sans-serif;
+  --font-display: var(--font-hanken), var(--font-bengali), sans-serif;
   --font-water: var(--font-serif), serif;
   /* Numbers use the body face with tabular figures, not a costume mono. */
   --font-mono:
-    var(--font-barlow), var(--font-bengali), ui-sans-serif, sans-serif;
+    var(--font-hanken), var(--font-bengali), ui-sans-serif, sans-serif;
 
-  /* Surfaces. Names kept from the old theme so every page restyles at once:
-     950 = desk, 900 = sheet, 850 = panel, 800/700/600 = rules and fills. */
-  --color-ink-950: #e9e8e3;
-  --color-ink-900: #fbfbf8;
+  /* Surfaces: 950 = sky fallback, 900 = panel, 850 = card, 800/700/600 = fills. */
+  --color-ink-950: #4b5a63;
+  --color-ink-900: #f7f7f5;
   --color-ink-850: #ffffff;
-  --color-ink-800: #f2f0ea;
-  --color-ink-700: #e4e1d8;
-  --color-ink-600: #cfcac0;
-  --color-rule: #cfcac0;
+  --color-ink-800: #efefec;
+  --color-ink-700: #e4e4e0;
+  --color-ink-600: #cfcfca;
+  --color-rule: #e3e3e0;
   --color-line: #111111;
   --color-sea: #dceef8;
 
-  /* Text (contrast on white: 18.9, 8.6, 5.7) */
-  --color-fg: #111111;
-  --color-fg-muted: #474747;
-  --color-fg-subtle: #666666;
+  /* Text (Apple label greys; all pass 4.5:1 on the panel) */
+  --color-fg: #1d1d1f;
+  --color-fg-muted: #515154;
+  --color-fg-subtle: #6e6e73;
 
-  /* Data roles, darkened so each passes 4.5:1 as text on the white sheet */
+  /* Data roles, darkened so each passes 4.5:1 as text on white */
   --color-rain: #0b6fa8;
   --color-rain-soft: #0b6fa8;
   --color-aqua: #00715f;
@@ -66,6 +66,23 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* The sky: the monsoon-cloud photo, blurred, fixed behind every page. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -60px;
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(16 30 44 / 0.5),
+      rgb(16 30 44 / 0.15) 45%,
+      rgb(16 30 44 / 0.55)
+    ),
+    url(/media/sky.webp) center / cover;
+  filter: blur(22px) saturate(1.15);
+}
+
 :lang(bn) body,
 html[lang="bn"] body {
   line-height: 1.65;
@@ -85,35 +102,205 @@ a {
   text-underline-offset: 3px;
 }
 
-/* The sheet: a neatline with a double outer rule, like a printed map sheet. */
-.sheet {
-  background: var(--color-ink-900);
-  border: 1px solid var(--color-line);
-  outline: 5px double var(--color-line);
-  outline-offset: 6px;
+.font-display {
+  letter-spacing: -0.015em;
 }
 
-/* Range input styled once for every slider */
+.brand-word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+/* One frosted panel per page, floating on the sky. */
+.sky-panel {
+  border-radius: 32px;
+  background: rgb(250 250 248 / 0.9);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 30px 80px -30px rgb(0 0 0 / 0.55);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .sky-panel {
+    background: var(--color-ink-900);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* In the components layer so Tailwind utilities (fixed, absolute, rounded-*) still win. */
+@layer components {
+  /* Liquid glass: only for things that float over pictures, video or the 3D map
+   (toolbar, floating buttons, map labels, tooltips). Reading text stays on the
+   frosted panel. Material adapted from macbetter (Apache-2.0, Kyle Ledbetter):
+   blur + saturate, a top sheen, an inner glow and a specular rim. */
+  .glass {
+    --glass-fill: rgb(251 251 248 / 0.55);
+    --glass-filter: blur(14px) saturate(180%);
+    --glass-sheen: rgb(255 255 255 / 0.46);
+    --glass-glow: rgb(255 255 255 / 0.32);
+    --glass-edge: rgb(255 255 255 / 0.7);
+    --glass-spec: rgb(255 255 255 / 0.95);
+    --glass-spec-soft: rgb(255 255 255 / 0.22);
+    --glass-border: rgb(17 17 17 / 0.12);
+    --glass-shadow:
+      0 2px 6px -1px rgb(17 17 17 / 0.14), 0 12px 28px -6px rgb(17 17 17 / 0.18);
+
+    position: relative;
+    isolation: isolate;
+    border-radius: 16px;
+    background-color: var(--glass-fill);
+    background-image: linear-gradient(
+      to bottom,
+      var(--glass-sheen),
+      transparent 52%
+    );
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    border: 0.5px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-edge),
+      inset 0 0 14px 0 var(--glass-glow),
+      var(--glass-shadow);
+    transition:
+      background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      scale 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* The specular rim: a 1px ring masked out of a diagonal highlight. */
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: -0.5px;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      var(--glass-spec) 0%,
+      var(--glass-spec-soft) 28%,
+      transparent 46%,
+      transparent 62%,
+      var(--glass-spec-soft) 82%,
+      var(--glass-spec) 100%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+  }
+  .glass-capsule {
+    border-radius: 9999px;
+  }
+  /* Over video and photos: dark, so white lettering keeps 4.5:1 on any frame. */
+  .glass-dark {
+    --glass-fill: rgb(17 17 17 / 0.42);
+    --glass-sheen: rgb(255 255 255 / 0.12);
+    --glass-glow: rgb(255 255 255 / 0.06);
+    --glass-edge: rgb(255 255 255 / 0.22);
+    --glass-spec: rgb(255 255 255 / 0.5);
+    --glass-spec-soft: rgb(255 255 255 / 0.08);
+    --glass-border: rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+  /* The one prominent action: water-print blue seen through glass. */
+  .glass-tinted {
+    --glass-fill: rgb(11 111 168 / 0.86);
+    --glass-sheen: rgb(255 255 255 / 0.26);
+    --glass-glow: rgb(255 255 255 / 0.16);
+    --glass-spec: rgb(255 255 255 / 0.75);
+    color: #fff;
+  }
+  a.glass:hover,
+  button.glass:hover {
+    --glass-fill: rgb(251 251 248 / 0.72);
+  }
+  a.glass-dark:hover,
+  button.glass-dark:hover {
+    --glass-fill: rgb(17 17 17 / 0.58);
+  }
+  a.glass-tinted:hover,
+  button.glass-tinted:hover {
+    --glass-fill: rgb(9 92 140 / 0.92);
+  }
+  a.glass:active,
+  button.glass:active {
+    scale: 0.97;
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .glass {
+      background-color: var(--color-ink-900);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .glass-dark {
+      background-color: #111;
+    }
+    .glass-tinted {
+      background-color: var(--color-rain);
+    }
+    .glass::before {
+      display: none;
+    }
+  }
+
+  /* Cards and figures on the panel: soft corners, a hairline and a little depth,
+   like Apple grouped panels. */
+  .card {
+    border-radius: 20px;
+    border: 1px solid var(--color-rule);
+    background: var(--color-ink-850);
+    box-shadow:
+      0 1px 2px rgb(17 17 17 / 0.05),
+      0 10px 28px -14px rgb(17 17 17 / 0.18);
+  }
+}
+
+/* Range input styled once for every slider: iOS-style track, the filled part in
+   water blue (Slider sets --fill), and a round white knob with a soft shadow. */
 input[type="range"] {
   appearance: none;
-  height: 2px;
-  background: var(--color-line);
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--color-rain) var(--fill, 0%),
+    var(--color-ink-600) var(--fill, 0%)
+  );
   outline: none;
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
-  width: 14px;
-  height: 18px;
-  background: var(--color-ink-850);
-  border: 2px solid var(--color-line);
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 0.5px solid rgb(17 17 17 / 0.12);
+  box-shadow:
+    0 1px 2px rgb(17 17 17 / 0.18),
+    0 4px 10px -2px rgb(17 17 17 / 0.2);
   cursor: pointer;
+  transition: scale 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  scale: 1.12;
 }
 input[type="range"]::-moz-range-thumb {
-  width: 10px;
-  height: 14px;
-  border-radius: 0;
-  background: var(--color-ink-850);
-  border: 2px solid var(--color-line);
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 0.5px solid rgb(17 17 17 / 0.12);
+  box-shadow:
+    0 1px 2px rgb(17 17 17 / 0.18),
+    0 4px 10px -2px rgb(17 17 17 / 0.2);
   cursor: pointer;
 }
 input[type="range"]:focus-visible {
@@ -128,4 +315,17 @@ input[type="range"]:focus-visible {
     /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every transition. */
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Labels on the 3D maps: frosted look without backdrop blur. A live blur over a
+   WebGL canvas forces the browser to re-blur every frame, which made the maps lag. */
+.map-tag {
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.9);
+  border: 0.5px solid rgb(17 17 17 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 2px 6px -1px rgb(17 17 17 / 0.14),
+    0 8px 18px -8px rgb(17 17 17 / 0.2);
+  color: var(--color-fg);
 }

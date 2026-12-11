@@ -1,103 +1,105 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Mark } from "@/components/Mark";
-import { LangProvider, type TKey, useLang } from "@/lib/i18n";
+import { type TKey, useLang } from "@/lib/i18n";
 
 // Plain <a> links (full page loads) on purpose: each page is a complete static
 // HTML file, which is the most robust way to run the export offline from any
 // static server. (Next 16.5's client router requests segment files whose
 // names don't match what `output: "export"` writes.)
 const NAV: { href: string; key: TKey }[] = [
-  { href: "/", key: "navOverview" },
-  // Onset Atlas is WIP: its data (data/processed/divisions.json) is not generated yet.
-  // Re-add { href: "/atlas/", key: "navAtlas" } when it is.
-  { href: "/findings/", key: "navFindings" },
-  { href: "/observatory/", key: "navObservatory" },
-  { href: "/forecast/", key: "navForecast" },
-  { href: "/decision/", key: "navDecision" },
-  { href: "/validation/", key: "navValidation" },
-  { href: "/methods/", key: "navMethods" },
+  { href: "/app/", key: "navOverview" },
+  { href: "/app/findings/", key: "navFindings" },
+  { href: "/app/observatory/", key: "navObservatory" },
+  { href: "/app/forecast/", key: "navForecast" },
+  { href: "/app/decision/", key: "navDecision" },
+  { href: "/app/validation/", key: "navValidation" },
+  { href: "/app/methods/", key: "navMethods" },
 ];
 
-/** Title block of the sheet: name, subject and the data the sheet is printed from. */
-function TitleBlock() {
-  const { t, lang, setLang } = useLang();
-  const meta: [TKey, TKey][] = [
-    ["metaRain", "metaRainV"],
-    ["metaSeasons", "metaSeasonsV"],
-    ["metaRule", "metaRuleV"],
-  ];
+export function Brand({
+  size = 30,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
+  const { t } = useLang();
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-line border-b pb-4">
-      <a href="/" className="flex items-center gap-4 text-fg no-underline">
-        <Mark size={56} className="shrink-0" />
-        <span>
-          <span className="block font-display font-bold text-[clamp(2.25rem,5vw,3.5rem)] uppercase leading-[0.9] tracking-[0.06em]">
-            {t("brand")}
-          </span>
-          <span className="mt-2 block text-[15px] text-fg-muted">
-            {t("tagline")}
-          </span>
-        </span>
-      </a>
-      <div className="flex flex-wrap items-end gap-x-7 gap-y-3">
-        <dl className="flex flex-wrap gap-x-7 gap-y-2">
-          {meta.map(([k, v]) => (
-            <div key={k}>
-              <dt className="font-display text-[13px] text-fg-subtle uppercase tracking-[0.08em]">
-                {t(k)}
-              </dt>
-              <dd className="mt-0.5 text-[15px]">{t(v)}</dd>
-            </div>
-          ))}
-        </dl>
-        <button
-          type="button"
-          onClick={() => setLang(lang === "en" ? "bn" : "en")}
-          className="border border-line px-3 py-1.5 font-display text-[15px] tracking-[0.04em] hover:bg-sea"
+    <a
+      href="/"
+      className={`flex shrink-0 items-center gap-2.5 no-underline ${className ?? ""}`}
+    >
+      <Mark size={size} />
+      <span className="brand-word">{t("brand")}</span>
+    </a>
+  );
+}
+
+/** Glass toolbar floating over the monsoon sky. On phones the nav scrolls sideways. */
+function TopBar() {
+  const { t, lang, setLang } = useLang();
+  const path = usePathname();
+  const active = (href: string) =>
+    href === "/app/"
+      ? path === "/app" || path === "/app/"
+      : path.startsWith(href.slice(0, -1));
+  // Bring the current page's tab into view when the nav overflows.
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ul = list.current;
+    const a = ul?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (ul && a)
+      ul.scrollLeft = a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2;
+  }, []);
+  return (
+    <header className="glass glass-dark sticky top-3 z-30 mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-2 rounded-[22px] px-4 py-2.5">
+      <Brand className="text-white" />
+      <nav
+        aria-label="Main"
+        className="order-3 w-full min-w-0 lg:order-none lg:w-auto lg:flex-1"
+      >
+        <ul
+          ref={list}
+          className="relative flex gap-1 overflow-x-auto [scrollbar-width:none]"
         >
-          {t("langToggle")}
-        </button>
-      </div>
+          {NAV.map((n) => {
+            const on = active(n.href);
+            return (
+              <li key={n.href} className="shrink-0">
+                <a
+                  href={n.href}
+                  aria-current={on ? "page" : undefined}
+                  className={
+                    on
+                      ? "block rounded-full bg-white px-3.5 py-1.5 font-semibold text-[#111] text-[15px] no-underline"
+                      : "block rounded-full px-3.5 py-1.5 text-[15px] text-white/85 no-underline transition-colors hover:bg-white/15"
+                  }
+                >
+                  {t(n.key)}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <button
+        type="button"
+        onClick={() => setLang(lang === "en" ? "bn" : "en")}
+        className="ml-auto rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] text-white transition-colors hover:bg-white/25"
+      >
+        {t("langToggle")}
+      </button>
     </header>
   );
 }
 
-/** Navigation drawn as the sheet's "index to adjoining sheets". */
-function SheetIndex() {
-  const { t } = useLang();
-  const path = usePathname();
-  const active = (href: string) =>
-    href === "/" ? path === "/" : path.startsWith(href);
-  return (
-    <nav aria-label="Main" className="mt-4">
-      <ul className="flex flex-wrap border-line border-t border-l">
-        {NAV.map((n) => (
-          <li key={n.href} className="border-line border-r border-b">
-            <a
-              href={n.href}
-              aria-current={active(n.href) ? "page" : undefined}
-              className={
-                active(n.href)
-                  ? "block bg-line px-4 py-2 font-display text-[16px] text-ink-900 tracking-[0.04em] no-underline"
-                  : "block px-4 py-2 font-display text-[16px] text-fg tracking-[0.04em] no-underline hover:bg-sea"
-              }
-            >
-              {t(n.key)}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-function Footer() {
+export function Footer() {
   const { t } = useLang();
   return (
-    <footer className="mt-16 grid gap-6 border-line border-t pt-4 text-fg-subtle text-xs md:grid-cols-[1.4fr_1fr]">
+    <footer className="mt-16 grid gap-6 border-rule border-t pt-4 text-fg-subtle text-xs md:grid-cols-[1.4fr_1fr]">
       <div className="space-y-2">
         <p className="font-medium text-fg text-sm">{t("disclaimer")}</p>
         <p>
@@ -117,15 +119,15 @@ function Footer() {
   );
 }
 
+/** Monsoon Sky: blurred monsoon sky behind, each page on one frosted panel. */
 export function Shell({ children }: { children: ReactNode }) {
   return (
-    <LangProvider>
-      <div className="sheet mx-auto my-3 w-[calc(100%-1.5rem)] max-w-[1440px] px-4 pt-5 pb-4 sm:my-6 sm:w-[calc(100%-3rem)] sm:px-9 sm:pt-7">
-        <TitleBlock />
-        <SheetIndex />
-        <main className="pt-10">{children}</main>
+    <div className="min-h-screen px-3 pt-3 pb-8 sm:px-6">
+      <TopBar />
+      <div className="sky-panel mx-auto mt-6 max-w-[1440px] px-4 py-8 sm:px-10 sm:py-12">
+        <main>{children}</main>
         <Footer />
       </div>
-    </LangProvider>
+    </div>
   );
 }

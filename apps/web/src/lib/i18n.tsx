@@ -11,7 +11,7 @@ import {
 } from "react";
 
 const en = {
-  brand: "MONSOONSENSE",
+  brand: "MonsoonSense",
   tagline: "Monsoon onset & planting-decision intelligence",
   navOverview: "Overview",
   navObservatory: "Observatory",
@@ -22,7 +22,7 @@ const en = {
   navFindings: "Findings",
   findTitle: "What 45 years of hindcasts say",
   findBody:
-    "Five results from re-running every season from 1981 to 2025 as if it were happening live. Every number is out of sample and comes with a 90% interval from resampling whole years.",
+    "Six results from re-running every season from 1981 to 2025 as if it were happening live. Every number is out of sample and comes with a 90% interval from resampling whole years.",
   kReadiness: "skill of the field-readiness forecast over climatology (Brier)",
   kReadinessHint: "all sites, every sowing day 15 May – 15 Jul",
   kEnso: "extra onset skill from adding ENSO + IOD to the analogs (RPSS)",
@@ -72,12 +72,33 @@ const en = {
   trOct: "October rain",
   trMay: "May pre-monsoon rain",
   indicator: "Change per decade",
-  f4Title: "4 · Is the monsoon changing?",
+  natTitle: "4 · Does it hold across all 64 districts?",
+  natBody:
+    "Every district re-run for 1981–2025 with its own satellite rain (CHIRPS) and evaporation (ERA5), using the onset rule of the nearest study site.",
+  natMapLabel:
+    "Map of Bangladesh's 64 districts, coloured by the share of farmer types made worse off by one broadcast message",
+  natLegend: "farmer types worse off with one broadcast message",
+  natAll: "All 64 districts",
+  natHint:
+    "Point at or tab to a district to see its numbers. Darker = more farmer types harmed by one message for everyone.",
+  natBroadcast: "worse off with one broadcast message",
+  natOwn: "worse off using their own threshold",
+  natRule: "Onset rule borrowed from {site}, {km} km away",
+  natStation: "Has its own study station",
+  natBayes: "Expected-loss rule vs a 15 June nursery",
+  natSafe:
+    "The expected-loss rule is no worse than a 15 June nursery for lowland fields in {low} of districts, but for upland fields in only {up}.",
+  natGainNote: "(+ saves, − costs; these are sowing-timing losses)",
+  natYield:
+    "Checked against {n} district-years of Aman yield (2015–2023): the model's drought-stress loss does not explain yields, but wet seasons do (June–September rain, r = {r}). Read these numbers as timing losses, not yield forecasts.",
+  natBorrow:
+    "Districts without a station borrow the nearest site's onset rule, up to {km} km away.",
+  f4Title: "5 · Is the monsoon changing?",
   f4Body:
     "Annual indicators at each site, 1981–2025, with Mann–Kendall trend tests and Theil–Sen slopes (per decade).",
   f4Note:
     "* = p < 0.05. With 24 tests about one is expected to pass by chance, so an isolated star is not evidence of change.",
-  f5Title: "5 · Holding ourselves to an open standard",
+  f5Title: "6 · Holding ourselves to an open standard",
   f5Body:
     "The four principles proposed for trustworthy farmer forecasts (Aitken et al. 2026, arXiv:2610.00782), and how this project meets them.",
   chk1: "Open code, data and methods: every number regenerates from the repository.",
@@ -100,11 +121,17 @@ const en = {
   days: "days",
   kgha: "kg/ha",
 
+  landCta: "Open MonsoonSense",
+  landNav: "Open the tool",
+  landPhotos: "Photos",
+  landResized: "Photos resized; Bangladesh only.",
+  landPause: "Pause background video",
+  landPlay: "Play background video",
   heroEyebrow: "Research software · Bangladesh · Rainfed Aman rice",
   heroTitle1: "When is it",
   heroTitle2: "safe to plant?",
   heroBody:
-    "MONSOONSENSE turns 45 years of satellite rainfall into probabilistic, false-onset-aware planting decisions for rainfed Aman rice, and tests every decision against what a farmer could actually have known at the time.",
+    "MonsoonSense turns 45 years of satellite rainfall into probabilistic, false-onset-aware planting decisions for rainfed Aman rice, and tests every decision against what a farmer could actually have known at the time.",
   heroCta: "Open the onset forecast",
   heroCta2: "How we validate",
   statSeasons: "site-seasons analysed",
@@ -189,21 +216,25 @@ const en = {
   bay: "Bay of Bengal",
   resultsTitle: "What the 45 years show",
   navAtlas: "Onset Atlas",
+  viewLabel: "Map view",
+  viewDivisions: "8 divisions, by date",
+  viewStations: "4 stations, 45 seasons",
   atTitle: "Has the real monsoon started? Division by division",
   atBody:
-    "Each of Bangladesh's eight divisions rises by the share of the last 45 seasons (1981–2025) in which its real monsoon had started by the chosen date. Rain is CHIRPS satellite data averaged over the whole division.",
+    "Each of Bangladesh's eight divisions rises by the share of the last 45 seasons (1981–2025) in which its real monsoon had started by the chosen date. Rain is CHIRPS satellite data at 5 places in each division, each read exactly like a study station.",
   atDate: "Date",
   atPlay: "Play the season",
   atPause: "Pause",
-  atRead1: "Each block is one division.",
+  atRead1:
+    "Each block is one division. Dots are its 5 sample places; triangles are study stations.",
   atRead2:
     "Taller and darker: in more of the 45 seasons, the real monsoon had started by this date.",
   atRead3:
     "Striped top: the onset rule is borrowed from the nearest study site, so read it with more caution.",
   atShare:
-    "By {date}, the real monsoon had started in {k} of {n} seasons ({p}%).",
+    "By {date}, the real monsoon had started in {p}% of past seasons at {pts} places in this division ({k} of {n} place-seasons).",
   atStats:
-    "Median onset {med}; 8 in 10 onsets fell between {p10} and {p90}. {false}% of seasons had at least one false start; {none} had no real onset.",
+    "Median onset {med}; 8 in 10 onsets fell between {p10} and {p90}. {false}% of place-seasons had at least one false start; {none} had no real onset.",
   atCalibrated:
     "Onset rule: the {site} study site, inside this division (calibrated).",
   atBorrowed:
@@ -211,15 +242,16 @@ const en = {
   atRank: "Divisions on {date}",
   atOwn: "own site",
   atBor: "borrowed",
-  atCheckTitle: "Does a division average match its station?",
+  atCheckTitle: "How much do places inside one division differ?",
   atCheckBody:
-    "Averaging rain over a whole division smooths it, and the onset rule was tuned on station rain. For the four divisions that hold a study station, this compares the two over the same 45 seasons.",
-  atColMed: "Median onset, division / station",
-  atColWithin: "Same onset within 7 days",
-  atColBy20: "Onset by 20 Jun, division / station",
+    "In the four divisions with a study station, the station is one of the five places, and its numbers equal the station's own results exactly. The other four places show how much the onset varies inside one division.",
+  atColMed: "Median onset at the station",
+  atColWithin: "Median at the other 4 places",
+  atColBy20: "Onset by 20 Jun: station / other places",
   atAria:
     "3D map of Bangladesh's eight divisions. Each rises by the share of 45 seasons with a real monsoon onset by the chosen date. The table gives the same numbers.",
   atNote: "Past frequencies, not a forecast.",
+  atHint: "Drag to turn · scroll to zoom · point at a division to read it",
   division: "Division",
 
   obsTitle: "Monsoon Observatory",
@@ -410,12 +442,33 @@ const bn: Dict = {
   trOct: "অক্টোবরের বৃষ্টি",
   trMay: "মে মাসের প্রাক-বর্ষা বৃষ্টি",
   indicator: "প্রতি দশকে পরিবর্তন",
-  f4Title: "৪ · বর্ষা কি বদলাচ্ছে?",
+  natTitle: "৪ · ৬৪টি জেলাতেও কি একই ফল?",
+  natBody:
+    "প্রতিটি জেলায় ১৯৮১–২০২৫ আবার চালানো হয়েছে তার নিজস্ব স্যাটেলাইট বৃষ্টি (CHIRPS) ও বাষ্পীভবন (ERA5) দিয়ে, নিকটতম গবেষণা-স্থানের বর্ষা-শুরুর নিয়মে।",
+  natMapLabel:
+    "বাংলাদেশের ৬৪টি জেলার মানচিত্র, রং দেখায় একক বার্তায় কত শতাংশ কৃষক-ধরন ক্ষতিগ্রস্ত",
+  natLegend: "একক বার্তায় ক্ষতিগ্রস্ত কৃষক-ধরন",
+  natAll: "৬৪টি জেলা মিলিয়ে",
+  natHint:
+    "কোনো জেলার উপর মাউস রাখুন বা ট্যাব চাপুন। যত গাঢ়, সবার জন্য এক বার্তায় তত বেশি কৃষক-ধরন ক্ষতিগ্রস্ত।",
+  natBroadcast: "একক বার্তায় ক্ষতিগ্রস্ত",
+  natOwn: "নিজস্ব সীমায় ক্ষতিগ্রস্ত",
+  natRule: "বর্ষা-শুরুর নিয়ম {site} থেকে নেওয়া, {km} কিমি দূরে",
+  natStation: "নিজস্ব গবেষণা-স্টেশন আছে",
+  natBayes: "প্রত্যাশিত-ক্ষতি নিয়ম বনাম ১৫ জুনের বীজতলা",
+  natSafe:
+    "প্রত্যাশিত-ক্ষতি নিয়ম নিচু জমিতে {low} জেলায় ১৫ জুনের বীজতলার চেয়ে খারাপ নয়, কিন্তু উঁচু জমিতে মাত্র {up} জেলায়।",
+  natGainNote: "(+ সাশ্রয়, − ক্ষতি; এগুলো রোপণ-সময়ের ক্ষতি)",
+  natYield:
+    "{n}টি জেলা-বছরের আমন ফলনের সাথে যাচাই (২০১৫–২০২৩): মডেলের খরা-চাপের ক্ষতি ফলন ব্যাখ্যা করে না, ভেজা মৌসুম করে (জুন–সেপ্টেম্বর বৃষ্টি, r = {r})। তাই এগুলো রোপণ-সময়ের ক্ষতি, ফলনের পূর্বাভাস নয়।",
+  natBorrow:
+    "স্টেশন ছাড়া জেলাগুলো নিকটতম স্থানের নিয়ম ধার করে, সর্বোচ্চ {km} কিমি দূর থেকে।",
+  f4Title: "৫ · বর্ষা কি বদলাচ্ছে?",
   f4Body:
     "প্রতিটি স্থানের বার্ষিক সূচক, ১৯৮১–২০২৫, ম্যান–কেন্ডাল প্রবণতা পরীক্ষা ও থেইল–সেন ঢাল (প্রতি দশকে)।",
   f4Note:
     "* = p < 0.05। ২৪টি পরীক্ষায় কাকতালীয়ভাবে প্রায় একটি পাস করার কথা, তাই একক তারকা পরিবর্তনের প্রমাণ নয়।",
-  f5Title: "৫ · উন্মুক্ত মানদণ্ডে নিজেদের যাচাই",
+  f5Title: "৬ · উন্মুক্ত মানদণ্ডে নিজেদের যাচাই",
   f5Body:
     "কৃষকের জন্য বিশ্বাসযোগ্য পূর্বাভাসের চারটি প্রস্তাবিত নীতি (Aitken et al. 2026, arXiv:2610.00782), এবং এই প্রকল্প কীভাবে তা মানে।",
   chk1: "উন্মুক্ত কোড, তথ্য ও পদ্ধতি: প্রতিটি সংখ্যা রিপোজিটরি থেকে আবার তৈরি করা যায়।",
@@ -437,6 +490,12 @@ const bn: Dict = {
   days: "দিন",
   kgha: "কেজি/হেক্টর",
 
+  landCta: "মনসুনসেন্স খুলুন",
+  landNav: "টুল খুলুন",
+  landPhotos: "ছবি",
+  landResized: "ছবির আকার ছোট করা হয়েছে; সব ছবি বাংলাদেশের।",
+  landPause: "পেছনের ভিডিও থামান",
+  landPlay: "পেছনের ভিডিও চালান",
   heroEyebrow: "গবেষণা সফটওয়্যার · বাংলাদেশ · বৃষ্টিনির্ভর আমন ধান",
   heroTitle1: "কখন রোপণ করা",
   heroTitle2: "নিরাপদ?",
@@ -518,33 +577,38 @@ const bn: Dict = {
   bay: "বঙ্গোপসাগর",
   resultsTitle: "৪৫ বছর যা দেখায়",
   navAtlas: "বর্ষা-শুরুর মানচিত্র",
+  viewLabel: "মানচিত্রের ধরন",
+  viewDivisions: "৮ বিভাগ, তারিখ অনুযায়ী",
+  viewStations: "৪ স্টেশন, ৪৫ মৌসুম",
   atTitle: "প্রকৃত বর্ষা কি শুরু হয়েছে? বিভাগ ধরে ধরে",
   atBody:
-    "বাংলাদেশের আটটি বিভাগের প্রতিটি উঁচু হয় গত ৪৫ মৌসুমের (১৯৮১–২০২৫) কতটিতে বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হয়েছিল সেই হারে। বৃষ্টি CHIRPS উপগ্রহ-তথ্য, পুরো বিভাগের গড়।",
+    "বাংলাদেশের আটটি বিভাগের প্রতিটি উঁচু হয় গত ৪৫ মৌসুমের (১৯৮১–২০২৫) কতটিতে বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হয়েছিল সেই হারে। বৃষ্টি CHIRPS উপগ্রহ-তথ্য, প্রতিটি বিভাগের ৫টি স্থানে, প্রতিটি গবেষণা-স্টেশনের মতো করেই পড়া।",
   atDate: "তারিখ",
   atPlay: "মৌসুম চালান",
   atPause: "থামান",
-  atRead1: "প্রতিটি ব্লক একটি বিভাগ।",
+  atRead1: "প্রতিটি ব্লক একটি বিভাগ। বিন্দুগুলো তার ৫টি নমুনা-স্থান; ত্রিভুজ গবেষণা-স্টেশন।",
   atRead2: "উঁচু ও গাঢ়: ৪৫ মৌসুমের বেশিগুলোতে এই তারিখের মধ্যে প্রকৃত বর্ষা শুরু হয়েছিল।",
   atRead3:
     "ডোরাকাটা ছাদ: শুরুর নিয়মটি নিকটতম গবেষণা-স্থান থেকে ধার করা, তাই বেশি সতর্কভাবে পড়ুন।",
-  atShare: "{date}-এর মধ্যে {n}টি মৌসুমের {k}টিতে প্রকৃত বর্ষা শুরু হয়েছিল ({p}%)।",
+  atShare:
+    "{date}-এর মধ্যে এই বিভাগের {pts}টি স্থানে অতীত মৌসুমের {p}%-এ প্রকৃত বর্ষা শুরু হয়েছিল ({n}টি স্থান-মৌসুমের {k}টি)।",
   atStats:
-    "মধ্যমা বর্ষা শুরু {med}; প্রতি ১০টির ৮টি শুরু {p10} থেকে {p90}-এর মধ্যে। {false}% মৌসুমে অন্তত একবার ভুয়া শুরু; {none}টিতে প্রকৃত শুরু হয়নি।",
+    "মধ্যমা বর্ষা শুরু {med}; প্রতি ১০টির ৮টি শুরু {p10} থেকে {p90}-এর মধ্যে। {false}% স্থান-মৌসুমে অন্তত একবার ভুয়া শুরু; {none}টিতে প্রকৃত শুরু হয়নি।",
   atCalibrated: "শুরুর নিয়ম: এই বিভাগের ভেতরের {site} গবেষণা-স্থান (যাচাইকৃত)।",
   atBorrowed: "শুরুর নিয়ম {km} কিমি দূরের {site} গবেষণা-স্থান থেকে ধার করা। কম নিশ্চিত।",
   atRank: "{date}-এ বিভাগগুলো",
   atOwn: "নিজস্ব স্থান",
   atBor: "ধার করা",
-  atCheckTitle: "বিভাগের গড় কি স্টেশনের সাথে মেলে?",
+  atCheckTitle: "একই বিভাগের ভেতরে স্থানভেদে কতটা পার্থক্য?",
   atCheckBody:
-    "পুরো বিভাগের বৃষ্টির গড় নিলে তা মসৃণ হয়ে যায়, আর শুরুর নিয়মটি স্টেশনের বৃষ্টিতে ঠিক করা। যে চারটি বিভাগে গবেষণা-স্টেশন আছে, সেখানে একই ৪৫ মৌসুমে দুটোর তুলনা।",
-  atColMed: "মধ্যমা শুরু, বিভাগ / স্টেশন",
-  atColWithin: "৭ দিনের মধ্যে একই শুরু",
-  atColBy20: "২০ জুনের মধ্যে শুরু, বিভাগ / স্টেশন",
+    "যে চারটি বিভাগে গবেষণা-স্টেশন আছে, সেখানে স্টেশনটি পাঁচটি স্থানের একটি, আর তার সংখ্যা স্টেশনের নিজের ফলাফলের সাথে হুবহু মেলে। বাকি চারটি স্থান দেখায় একই বিভাগের ভেতরে বর্ষা শুরু কতটা বদলায়।",
+  atColMed: "স্টেশনে মধ্যমা শুরু",
+  atColWithin: "অন্য ৪টি স্থানে মধ্যমা",
+  atColBy20: "২০ জুনের মধ্যে শুরু: স্টেশন / অন্য স্থান",
   atAria:
     "বাংলাদেশের আটটি বিভাগের ৩ডি মানচিত্র। প্রতিটি উঁচু হয় বাছাই করা তারিখের মধ্যে প্রকৃত বর্ষা শুরু হওয়া মৌসুমের হারে। সারণিতে একই সংখ্যা আছে।",
   atNote: "অতীতের হার, পূর্বাভাস নয়।",
+  atHint: "ঘোরাতে টানুন · জুম করতে স্ক্রল করুন · পড়তে বিভাগের ওপর রাখুন",
   division: "বিভাগ",
 
   obsTitle: "বর্ষা পর্যবেক্ষণাগার",

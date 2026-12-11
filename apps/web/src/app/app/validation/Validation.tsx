@@ -397,7 +397,7 @@ function Body({ data }: { data: Backtest }) {
               </div>
             ))}
           </div>
-          <div className="mt-5 border border-sun bg-[#fbf3dd] p-4">
+          <div className="mt-5 rounded-[14px] border border-sun bg-[#fbf3dd] p-4">
             <p className="font-medium text-sm text-sun">{t("findingTitle")}</p>
             <p className="mt-1 text-fg-muted text-sm leading-relaxed">
               {t("findingBody")}

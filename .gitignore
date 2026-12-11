@@ -43,3 +43,6 @@ test-results/
 
 # generated copy of data/processed (see apps/web/scripts/sync-data.mjs)
 apps/web/public/data/
+
+.vercel
+.env*

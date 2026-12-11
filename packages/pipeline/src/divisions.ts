@@ -1,10 +1,11 @@
 /**
- * Agronomic onset for each of the 8 divisions, 1981–2025, from division-mean CHIRPS rain
- * and the Han rule of the division's rule site (its own study site, else the nearest one).
+ * Agronomic onset at the 5 sample points of each division, 1981–2025, with the Han rule of
+ * the division's rule site (its own study site, else the nearest one).
  * Writes data/processed/divisions.json, which the 3D division map reads.
  *
- * Also checks the area-average against the station: for the 4 divisions that hold a
- * study site, it compares the division's onsets with that site's station onsets.
+ * Check: in the 4 divisions that hold a study station, the station is point 0 and its onsets
+ * must equal the station backtest exactly; the other 4 points show how much places inside one
+ * division differ from the station.
  *
  * Usage: node packages/pipeline/src/divisions.ts   (after fetch-divisions.ts)
  */
@@ -31,6 +32,7 @@ const IDS = [
   "barishal",
   "chattogram",
 ];
+const JUN20 = seasonIndex("06-20");
 
 interface DivisionFile {
   id: string;
@@ -39,20 +41,27 @@ interface DivisionFile {
   centroid: [number, number];
   rule: { site: string; calibrated: boolean; distanceKm: number };
   start: string;
-  rainChirps: number[];
-  provenance: unknown;
+  points: {
+    lon: number;
+    lat: number;
+    station: string | null;
+    rain: number[];
+  }[];
 }
 interface Backtest {
   sites: Record<
     string,
-    { years: number[]; onsets: { chirps: { han: number | null }[] } }
+    { onsets: { chirps: { han: number | null; falseOnsets: number[] }[] } }
   >;
 }
+type Onset = { han: number | null; falseDays: number };
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s.length ? (s[Math.round((s.length - 1) * 0.5)] as number) : null;
 };
+const hans = (os: Onset[]) =>
+  os.flatMap((o) => (o.han === null ? [] : [o.han]));
 
 async function main() {
   const bt = JSON.parse(
@@ -65,73 +74,84 @@ async function main() {
     ) as DivisionFile;
     const params = HAN2024_PARAMS[f.rule.site] as OnsetParams;
     assert(params, `no Han params for ${f.rule.site}`);
-    // ET0 is not used by the onset rule; zeros satisfy the season type.
-    const seasons = toSeasons({
-      id,
-      start: f.start,
-      rain: f.rainChirps,
-      et0: f.rainChirps.map(() => 0),
-    });
     const start = seasonIndex(params.searchStart);
-    const onsets = seasons.map((s) => {
-      let falseDays = 0;
-      const han = scanOnset(s.rain, start, params, () => falseDays++);
-      return { han, falseDays };
+    let years: number[] = [];
+    const onsets: Onset[][] = f.points.map((p) => {
+      // ET0 is not used by the onset rule; zeros satisfy the season type.
+      const seasons = toSeasons({
+        id,
+        start: f.start,
+        rain: p.rain,
+        et0: p.rain.map(() => 0),
+      });
+      years = seasons.map((s) => s.year);
+      return seasons.map((s) => {
+        let falseDays = 0;
+        const han = scanOnset(s.rain, start, params, () => falseDays++);
+        return { han, falseDays };
+      });
     });
-    const years = seasons.map((s) => s.year);
     assert.equal(years.length, 45, `${id}: ${years.length} seasons`);
     assert.equal(years[0], 1981);
 
-    // Area-average vs station, where a station exists.
     let check = null;
     if (f.rule.calibrated) {
-      const st = bt.sites[f.rule.site];
+      const st = bt.sites[f.rule.site]?.onsets.chirps;
       assert(st, `no station backtest for ${f.rule.site}`);
-      const stationHan = st.onsets.chirps.map((o) => o.han);
-      const pairs = onsets
-        .map((o, i) => [o.han, stationHan[i]] as const)
-        .filter(
-          (p): p is readonly [number, number] => p[0] !== null && p[1] !== null,
+      assert.equal(
+        f.points[0]?.station,
+        f.rule.site,
+        `${id}: point 0 is not the station`,
+      );
+      // Same rain, same rule: point 0 must reproduce the station backtest exactly.
+      onsets[0]?.forEach((o, i) => {
+        assert.equal(
+          o.han,
+          st[i]?.han,
+          `${id} ${years[i]}: point 0 onset differs from station`,
         );
-      const by20 = (xs: (number | null)[]) =>
-        xs.filter((h) => h !== null && h <= seasonIndex("06-20")).length;
+        assert.equal(
+          o.falseDays,
+          st[i]?.falseOnsets.length,
+          `${id} ${years[i]}: false days differ`,
+        );
+      });
+      const others = onsets.slice(1);
       check = {
         station: f.rule.site,
-        bothOnset: pairs.length,
-        within7Days: pairs.filter(([a, b]) => Math.abs(a - b) <= 7).length,
-        medianDivision: median(
-          onsets.flatMap((o) => (o.han === null ? [] : [o.han])),
-        ),
-        medianStation: median(
-          stationHan.flatMap((h) => (h === null ? [] : [h])),
-        ),
-        by20JunDivision: by20(onsets.map((o) => o.han)),
-        by20JunStation: by20(stationHan),
+        medianStation: median(hans(onsets[0] as Onset[])),
+        otherMedians: others.map((os) => median(hans(os))),
+        by20Station: (onsets[0] as Onset[]).filter(
+          (o) => o.han !== null && o.han <= JUN20,
+        ).length,
+        by20Others: others
+          .flat()
+          .filter((o) => o.han !== null && o.han <= JUN20).length,
+        othersSeasons: others.flat().length,
       };
     }
+    const all = onsets.flat();
     out.push({
       id,
       name: f.name,
       nameBn: f.nameBn,
       centroid: f.centroid,
       rule: f.rule,
+      points: f.points.map(({ lon, lat, station }) => ({ lon, lat, station })),
       years,
       onsets,
       check,
     });
+    const pm = onsets.map((os) => median(hans(os)));
     process.stdout.write(
-      `${f.name.padEnd(11)} rule ${f.rule.site.padEnd(8)} median ${median(onsets.flatMap((o) => (o.han === null ? [] : [o.han])))} none ${onsets.filter((o) => o.han === null).length}` +
-        (check
-          ? ` | station median ${check.medianStation}, within 7 days ${check.within7Days}/${check.bothOnset}, by 20 Jun ${check.by20JunDivision} vs ${check.by20JunStation}`
-          : "") +
-        "\n",
+      `${f.name.padEnd(11)} rule ${f.rule.site.padEnd(8)} median ${median(hans(all))} (points ${pm.join(", ")}) none ${all.filter((o) => o.han === null).length}/${all.length} false ${Math.round((all.filter((o) => o.falseDays > 0).length / all.length) * 100)}% by20Jun ${Math.round((all.filter((o) => o.han !== null && o.han <= JUN20).length / all.length) * 100)}%\n`,
     );
   }
   await writeFile(
     join(DATA, "divisions.json"),
     JSON.stringify({
       generated: new Date().toISOString().slice(0, 10),
-      note: "Han-rule onset on division-mean CHIRPS rain. Season day 0 = 1 April. Borrowed rules use the nearest study site's Han (2024) parameters.",
+      note: "Han-rule onset at 5 CHIRPS sample points per division. Season day 0 = 1 April. onsets[point][season]. Borrowed rules use the nearest study site's Han (2024) parameters.",
       divisions: out,
     }),
   );

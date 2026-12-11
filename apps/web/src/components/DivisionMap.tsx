@@ -55,8 +55,8 @@ export function DivisionMap({
 }: {
   divisions: DivisionView[];
   selected: string;
-  /** Study-site markers: map position key in map.json and the division whose block it sits on. */
-  sites: { id: string; division: string }[];
+  /** Sample places (lon, lat), the division whose block they stand on, and whether a station. */
+  sites: { division: string; lon: number; lat: number; station: boolean }[];
   ariaLabel: string;
   noWebgl: string;
   bayLabel: string;
@@ -157,20 +157,26 @@ export function DivisionMap({
           new THREE.LineBasicMaterial({ color: 0x111111 }),
         ),
       );
-      // Diagonal stripes for divisions whose onset rule is borrowed.
+      // Diagonal stripes for divisions whose onset rule is borrowed: a white line beside an
+      // ink line, on a transparent tile, so the pattern shows on pale and dark tops alike.
       const stripeTex = canvasTex((g) => {
-        g.fillStyle = "#ffffff";
-        g.fillRect(0, 0, 64, 64);
-        g.strokeStyle = "rgba(17,17,17,.45)";
-        g.lineWidth = 6;
+        g.clearRect(0, 0, 64, 64);
         for (let k = -64; k < 128; k += 16) {
+          g.lineWidth = 4;
+          g.strokeStyle = "rgba(255,255,255,.8)";
           g.beginPath();
           g.moveTo(k, 0);
           g.lineTo(k + 64, 64);
           g.stroke();
+          g.lineWidth = 2;
+          g.strokeStyle = "rgba(17,17,17,.6)";
+          g.beginPath();
+          g.moveTo(k + 4, 0);
+          g.lineTo(k + 68, 64);
+          g.stroke();
         }
       });
-      // Extrude caps take raw map coordinates as UVs: one stripe tile every 14 map units.
+      // Shape geometry takes raw map coordinates as UVs: one stripe tile every 14 map units.
       stripeTex.repeat.set(1 / 14, 1 / 14);
 
       const loader = new SVGLoader();
@@ -197,7 +203,7 @@ export function DivisionMap({
         return { div, o: new CSS2DObject(div) };
       };
       const bay = label(
-        "pointer-events-none font-water italic text-[16px] text-rain tracking-[0.06em]",
+        "pointer-events-none font-water italic text-[16px] text-rain",
       );
       bay.o.position.set(map.bay[0] - W / 2, 1, map.bay[1] - H / 2);
       scene.add(bay.o);
@@ -207,6 +213,7 @@ export function DivisionMap({
         cap: InstanceType<typeof THREE.MeshLambertMaterial>;
         side: InstanceType<typeof THREE.MeshLambertMaterial>;
         ring: InstanceType<typeof THREE.Line>;
+        stripes: InstanceType<typeof THREE.Mesh>;
         tag: HTMLDivElement;
         tagO: InstanceType<typeof CSS2DObject>;
         h: number;
@@ -237,6 +244,21 @@ export function DivisionMap({
             new THREE.LineBasicMaterial({ color: 0x111111 }),
           ),
         );
+        // Stripe layer laid just above the top face (inside the group, so it rises with it).
+        const flat = new THREE.ShapeGeometry(shp, 1);
+        flat.rotateX(Math.PI / 2);
+        flat.translate(-W / 2, 1.004, -H / 2);
+        const stripes = new THREE.Mesh(
+          flat,
+          new THREE.MeshBasicMaterial({
+            map: stripeTex,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          }),
+        );
+        stripes.visible = false;
+        group.add(stripes);
         scene.add(group);
         // Selection ring: the division's outline drawn on its top face.
         const pts = shp.flatMap((sh) => {
@@ -252,7 +274,7 @@ export function DivisionMap({
         ring.visible = false;
         scene.add(ring);
         const tag = label(
-          "pointer-events-none whitespace-nowrap border border-line bg-ink-900 px-1.5 py-0.5 text-center font-display text-[13px] font-semibold uppercase tracking-[0.06em] -translate-y-3",
+          "map-tag pointer-events-none whitespace-nowrap px-3 py-1 text-center font-display text-[13px] font-semibold -translate-y-3",
         );
         tag.o.position.set(s.label[0] - W / 2, BASE, s.label[1] - H / 2);
         scene.add(tag.o);
@@ -261,27 +283,37 @@ export function DivisionMap({
           cap,
           side,
           ring,
+          stripes,
           tag: tag.div,
           tagO: tag.o,
           h: BASE,
         });
       }
 
-      // Survey triangles for the four study sites, standing on their division's block.
+      // Every sample place, standing on its division's block: study stations as survey
+      // triangles, the other places as small dots. Positions use the map's own projection.
+      const { scale: k, translate } = shapes.projection;
+      const [tx = 0, ty = 0] = translate;
+      const rad = Math.PI / 180;
       const siteMarks = sitesRef.current.map((s) => {
         const m = label("pointer-events-none -translate-y-1.5");
-        m.div.innerHTML =
-          '<svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M7 1 L13 12 H1 Z" fill="#111" stroke="#fbfbf8" stroke-width="1.2"/></svg>';
-        const p = (map.sites as Record<string, number[]>)[s.id];
-        if (!p) throw new Error(`no map position for site ${s.id}`);
-        const [sx = 0, sy = 0] = p;
-        m.o.position.set(sx - W / 2, BASE, sy - H / 2);
+        m.div.innerHTML = s.station
+          ? '<svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M7 1 L13 12 H1 Z" fill="#111" stroke="#fbfbf8" stroke-width="1.2"/></svg>'
+          : '<svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3" fill="#fbfbf8" stroke="#111" stroke-width="1.4"/></svg>';
+        const x = tx + k * s.lon * rad;
+        const y = ty - k * Math.log(Math.tan(Math.PI / 4 + (s.lat * rad) / 2));
+        m.o.position.set(x - W / 2, BASE, y - H / 2);
         scene.add(m.o);
         return { o: m.o, division: s.division };
       });
 
       const target = new Map<string, number>();
+      let dirty = 2;
+      const kick = () => {
+        dirty = 2;
+      };
       apply.current = () => {
+        kick();
         const { divisions: ds, selected: sel, bayLabel: bl } = live.current;
         bay.div.textContent = bl;
         for (const d of ds) {
@@ -296,10 +328,7 @@ export function DivisionMap({
             (bl2 * 0.82) / 255,
             THREE.SRGBColorSpace,
           );
-          if ((b.cap.map !== null) !== d.borrowed) {
-            b.cap.map = d.borrowed ? stripeTex : null;
-            b.cap.needsUpdate = true;
-          }
+          b.stripes.visible = d.borrowed;
           b.tag.innerHTML = "";
           b.tag.append(d.name);
           const sub = document.createElement("small");
@@ -329,13 +358,26 @@ export function DivisionMap({
             | undefined) ?? null
         );
       };
+      // Hit-test at most once per frame, not on every pointer event.
+      let pending: PointerEvent | null = null;
       const onMove = (e: PointerEvent) => {
-        const id = pick(e);
-        if (id === hot) return;
-        hot = id;
-        live.current.onHover(id);
+        if (pending) {
+          pending = e;
+          return;
+        }
+        pending = e;
+        requestAnimationFrame(() => {
+          const ev = pending;
+          pending = null;
+          if (!ev) return;
+          const id = pick(ev);
+          if (id === hot) return;
+          hot = id;
+          live.current.onHover(id);
+        });
       };
       const onLeave = () => {
+        pending = null;
         hot = null;
         live.current.onHover(null);
       };
@@ -359,23 +401,34 @@ export function DivisionMap({
         cam.top = vh / 2;
         cam.bottom = -vh / 2;
         cam.updateProjectionMatrix();
+        kick();
       };
       const ro = new ResizeObserver(fit);
       ro.observe(el);
       fit();
 
       // Heights ease toward their targets, so dragging the date reads as the monsoon moving.
+      // Render on demand: drawing every frame while idle (WebGL + ~50 label transforms)
+      // was the main cause of lag. Anything that changes the picture calls kick().
+      controls.addEventListener("change", kick);
       gl.setAnimationLoop(() => {
+        let easing = false;
         for (const [id, b] of blocks) {
           const to = target.get(id) ?? BASE;
-          b.h = reduce ? to : b.h + (to - b.h) * 0.18;
+          const d = to - b.h;
+          if (d === 0 && b.group.scale.y === to) continue;
+          easing = true;
+          b.h = reduce || Math.abs(d) < 0.001 ? to : b.h + d * 0.18;
           b.group.scale.y = b.h;
           b.ring.position.y = b.h + 0.4;
           b.tagO.position.y = b.h;
         }
-        for (const m of siteMarks)
-          m.o.position.y = blocks.get(m.division)?.h ?? BASE;
-        controls.update();
+        if (easing)
+          for (const m of siteMarks)
+            m.o.position.y = blocks.get(m.division)?.h ?? BASE;
+        const moved = controls.update(); // true while damping is still settling
+        if (!easing && !moved && dirty <= 0) return;
+        dirty--;
         gl.render(scene, cam);
         css.render(scene, cam);
       });
@@ -420,7 +473,7 @@ export function DivisionMap({
       ref={stage}
       role="img"
       aria-label={ariaLabel}
-      className="relative h-[clamp(440px,66vh,700px)] cursor-grab overflow-hidden border border-line bg-ink-900 active:cursor-grabbing"
+      className="relative h-[clamp(440px,66vh,700px)] cursor-grab overflow-hidden rounded-[18px] border border-rule bg-ink-900 active:cursor-grabbing"
     >
       {failed && <p className="p-6 text-[15px]">{noWebgl}</p>}
     </div>

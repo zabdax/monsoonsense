@@ -4,12 +4,14 @@ import { expect, test } from "@playwright/test";
 // from the local build alone: no console errors, no 404s, no request that leaves localhost.
 const routes = [
   "/",
-  "/observatory/",
-  "/forecast/",
-  "/decision/",
-  "/validation/",
-  "/methods/",
-  "/findings/",
+  "/app/",
+  "/app/observatory/",
+  "/app/forecast/",
+  "/app/decision/",
+  "/app/validation/",
+  "/app/methods/",
+  "/app/findings/",
+  "/app/atlas/",
 ];
 
 for (const route of routes) {
