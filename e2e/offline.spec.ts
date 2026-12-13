@@ -12,6 +12,7 @@ const routes = [
   "/app/methods/",
   "/app/findings/",
   "/app/atlas/",
+  "/farmer/",
 ];
 
 for (const route of routes) {
