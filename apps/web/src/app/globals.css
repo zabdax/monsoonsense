@@ -366,3 +366,123 @@ input[type="range"]:focus-visible {
     0 8px 18px -8px rgb(17 17 17 / 0.2);
   color: var(--color-fg);
 }
+
+/* ---------- Motion: page entry, scroll reveals, page-to-page transitions ----------
+   All of it only when the reader has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The first screen of a page: the panel rises in and the title is set line by line.
+     Pure CSS, so it runs on the very first paint and nothing flashes. */
+  .page-enter {
+    animation: page-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .page-enter main h1 {
+    animation: text-up 1s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .toolbar-enter {
+    animation: toolbar-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Below the fold (marked by AutoReveal in components/Reveal.tsx). */
+  [data-reveal="up"] {
+    opacity: 0;
+    transform: translateY(26px) scale(0.985);
+    transition:
+      opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  /* A mask, not clip-path: the scroll observer treats a clipped element as unseen. */
+  [data-reveal="text"] {
+    opacity: 0;
+    transform: translateY(0.45em);
+    -webkit-mask: linear-gradient(#000 0 0) bottom / 100% 0% no-repeat;
+    mask: linear-gradient(#000 0 0) bottom / 100% 0% no-repeat;
+    transition:
+      opacity 0.6s ease,
+      transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+      -webkit-mask-size 1s cubic-bezier(0.16, 1, 0.3, 1),
+      mask-size 1s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal][data-shown] {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal="text"][data-shown] {
+    -webkit-mask-size: 100% 160%;
+    mask-size: 100% 160%;
+  }
+
+  /* Clickable cards lift a little under the pointer. */
+  :is(a, button).card {
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  :is(a, button).card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 2px 4px rgb(17 17 17 / 0.06),
+      0 18px 36px -16px rgb(17 17 17 / 0.28);
+  }
+
+  /* Moving between pages (each page is its own HTML file): the old page fades out,
+     the new one fades in, and the research toolbar stays put (Chromium, Safari 18.2+;
+     other browsers just load the page). */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: vt-out 0.22s ease both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .toolbar-enter {
+    view-transition-name: toolbar;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes text-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    clip-path: inset(0 -0.5em 100% -0.5em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-0.5em -0.5em -0.5em -0.5em);
+  }
+}
+@keyframes toolbar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

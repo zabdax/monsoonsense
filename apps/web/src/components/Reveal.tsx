@@ -183,6 +183,8 @@ export function SmoothScroll() {
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
       anchors: true,
+      // Tables and lists that scroll sideways or inside a box keep their own scrolling.
+      allowNestedScroll: true,
     });
     let raf = 0;
     const loop = (t: number) => {
@@ -197,5 +199,84 @@ export function SmoothScroll() {
       document.documentElement.classList.remove("lenis");
     };
   }, []);
+  return null;
+}
+
+/**
+ * Scroll reveals for whole pages whose markup we don't want to wrap piece by piece
+ * (the research tool). Inside `selector`, headings rise out of a mask and blocks
+ * (paragraphs, cards, figures, tables, charts) fade up as they scroll into view,
+ * siblings a beat apart. Only content below the fold is hidden, so nothing that is
+ * already on screen at load ever flashes; the first screen animates in with CSS
+ * (see .page-enter in globals.css). Content that loads later is picked up too.
+ * Marks are data attributes, which React leaves alone between renders.
+ */
+const TEXT = "h1, h2, h3";
+// Lists of cards stagger card by card; other lists move as one block.
+const BLOCK =
+  ".card, figure, table, p, dl, ul:not(:has(.card)), ol:not(:has(.card)), canvas, svg, [data-reveal-block]";
+
+export function AutoReveal({ selector = "main" }: { selector?: string }) {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.querySelector<HTMLElement>(selector);
+    if (!root) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          el.dataset.shown = "";
+          io.unobserve(el);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+    const fold = () => innerHeight * 0.92;
+    const mark = (el: HTMLElement, kind: "text" | "up") => {
+      if (el.dataset.reveal !== undefined) return;
+      // Never hide what is already on screen, or anything inside something we animate.
+      if (el.getBoundingClientRect().top < fold()) return;
+      // Inside something that already animates, stay still, except a heading at
+      // the top of a card, which is set just after its card arrives.
+      const outer = el.parentElement?.closest<HTMLElement>("[data-reveal]");
+      if (outer && !(kind === "text" && outer.matches(".card"))) return;
+      // Skip tiny decorations (icons) and anything that opts out.
+      if (el.closest("[data-no-reveal], dialog, nav")) return;
+      if (kind === "up" && el.getBoundingClientRect().height < 18) return;
+      el.dataset.reveal = kind;
+      // A short stagger among siblings that enter together.
+      const i = el.parentElement
+        ? [...el.parentElement.children].indexOf(el)
+        : 0;
+      el.style.setProperty(
+        "--reveal-delay",
+        `${outer ? 160 : Math.min(i, 5) * 70}ms`,
+      );
+      io.observe(el);
+    };
+    // Document order visits outer elements first, so a card animates and its own
+    // heading and paragraphs (inside it) are left alone.
+    const scan = () => {
+      for (const el of root.querySelectorAll<HTMLElement>(`${TEXT}, ${BLOCK}`))
+        mark(el, el.matches(TEXT) ? "text" : "up");
+    };
+    // After the first layout, then whenever data-driven content arrives.
+    const raf = requestAnimationFrame(scan);
+    let queued = 0;
+    const mo = new MutationObserver(() => {
+      cancelAnimationFrame(queued);
+      queued = requestAnimationFrame(scan);
+    });
+    mo.observe(root, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(queued);
+      mo.disconnect();
+      io.disconnect();
+      for (const el of root.querySelectorAll<HTMLElement>("[data-reveal]"))
+        el.dataset.shown = "";
+    };
+  }, [selector]);
   return null;
 }

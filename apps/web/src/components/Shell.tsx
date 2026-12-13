@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Mark } from "@/components/Mark";
 import { InstallButton } from "@/components/Pwa";
+import { AutoReveal, SmoothScroll } from "@/components/Reveal";
 import { type TKey, useLang } from "@/lib/i18n";
 
 // Plain <a> links (full page loads) on purpose: each page is a complete static
@@ -57,7 +58,7 @@ function TopBar() {
       ul.scrollLeft = a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2;
   }, []);
   return (
-    <header className="glass glass-dark sticky top-3 z-30 mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[22px] px-4 py-2.5 sm:gap-x-6">
+    <header className="glass glass-dark toolbar-enter sticky top-3 z-30 mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[22px] px-4 py-2.5 sm:gap-x-6">
       {/* On phones only the mark shows, so brand, portal link and language fit one row. */}
       <Brand className="text-white max-sm:[&_.brand-word]:hidden" />
       <nav
@@ -138,8 +139,13 @@ export function Footer() {
 export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen px-3 pt-3 pb-8 sm:px-6">
+      <SmoothScroll />
+      <AutoReveal selector="[data-app-panel]" />
       <TopBar />
-      <div className="sky-panel mx-auto mt-6 max-w-[1440px] px-4 py-8 sm:px-10 sm:py-12">
+      <div
+        data-app-panel
+        className="sky-panel page-enter mx-auto mt-6 max-w-[1440px] px-4 py-8 sm:px-10 sm:py-12"
+      >
         <main>{children}</main>
         <Footer />
       </div>
