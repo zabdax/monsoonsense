@@ -102,6 +102,25 @@ a {
   text-underline-offset: 3px;
 }
 
+/* Smooth anchor jumps where Lenis is not running (touch screens). */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+/* Lenis drives the scroll itself; the browser must not smooth it a second time. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis {
+  /* biome-ignore lint/complexity/noImportantStyles: Lenis needs native smoothing off. */
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 .font-display {
   letter-spacing: -0.015em;
 }

@@ -5,8 +5,9 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "@/components/Mark";
 import { InstallButton } from "@/components/Pwa";
+import { CountUp, Reveal, RevealText, SmoothScroll } from "@/components/Reveal";
 import { Footer } from "@/components/Shell";
-import { type Backtest, useBacktest } from "@/lib/data";
+import { type Backtest, useBacktest, useLive } from "@/lib/data";
 import { type TKey, useLang } from "@/lib/i18n";
 import { SatelliteStory } from "./SatelliteStory";
 
@@ -181,19 +182,28 @@ function Dots({
   label: string;
 }) {
   return (
-    <div
+    <motion.div
       role="img"
       aria-label={label}
       className="grid w-full max-w-[22rem] grid-cols-12 gap-1.5"
+      initial="off"
+      whileInView="on"
+      viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+      transition={{ staggerChildren: 0.006 }}
     >
       {Array.from({ length: total }, (_, i) => (
-        <span
+        <motion.span
           // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size dot grid, order never changes.
           key={i}
+          variants={{
+            off: { scale: 0.2, opacity: 0 },
+            on: { scale: 1, opacity: 1 },
+          }}
+          transition={{ type: "spring", stiffness: 420, damping: 22 }}
           className={`aspect-square rounded-full ${i < worse ? "bg-risk" : "bg-ink-600"}`}
         />
       ))}
-    </div>
+    </motion.div>
   );
 }
 
@@ -228,11 +238,10 @@ function worseCounts(b: Backtest) {
 }
 
 export function Landing() {
-  const { t, lang, setLang, num } = useLang();
+  const { t, lang, setLang, num, date } = useLang();
   const { data } = useBacktest();
+  const { data: live } = useLive();
   const counts = data ? worseCounts(data) : null;
-  const pctOf = (n: number, total: number) =>
-    `${num(Math.round((100 * n) / total))}%`;
   const skill = data?.pooled.verification.rpss.analog.vsEvolving ?? null;
   const signed = (x: number) => `${x >= 0 ? "+" : ""}${num(x * 100, 1)}%`;
   const heroWrap = useRef<HTMLDivElement>(null);
@@ -254,6 +263,7 @@ export function Landing() {
 
   return (
     <>
+      <SmoothScroll />
       <div
         className={`fixed inset-x-0 top-0 z-50 flex justify-center pt-3 transition-[opacity,translate] duration-300 ${pastHero ? "opacity-100" : "pointer-events-none -translate-y-3 opacity-0"}`}
       >
@@ -267,7 +277,10 @@ export function Landing() {
               {t("brand")}
             </span>
           </a>
-          <InstallButton className="hidden items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-[14px] hover:bg-ink-800 sm:inline-flex" />
+          <InstallButton
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-[14px] hover:bg-ink-800"
+            labelClassName="max-sm:sr-only"
+          />
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "bn" : "en")}
@@ -305,7 +318,11 @@ export function Landing() {
               </span>
             </a>
             <nav aria-label="Main" className="flex items-center gap-2">
-              <InstallButton className="glass glass-dark glass-capsule hidden items-center gap-2 px-4 py-2 font-display text-[16px] sm:inline-flex" />
+              <InstallButton
+                className="glass glass-dark glass-capsule inline-flex items-center gap-2 px-3.5 py-2 font-display text-[16px] sm:px-4"
+                labelClassName="max-sm:sr-only"
+                size={17}
+              />
               <button
                 type="button"
                 onClick={() => setLang(lang === "en" ? "bn" : "en")}
@@ -322,20 +339,63 @@ export function Landing() {
             </nav>
           </header>
           <div className="relative z-10 mx-auto mt-auto w-[calc(100%-2rem)] max-w-[1440px] pt-24 pb-20 sm:w-[calc(100%-4rem)] sm:pb-24">
-            <motion.div
-              className="animate-rise max-w-[56rem]"
-              style={{ y: heroLift }}
-            >
-              <p className="text-[15px] text-white/85">{t("heroEyebrow")}</p>
-              <h1 className="mt-4 font-display font-bold text-[clamp(3.25rem,9vw,8.25rem)] leading-[0.88]">
-                {t("heroTitle1")}
-                <br />
-                {t("heroTitle2")}
-              </h1>
-              <p className="mt-6 max-w-[44ch] text-[clamp(1.15rem,1.8vw,1.4rem)] text-white/95 leading-snug">
+            <motion.div className="max-w-[56rem]" style={{ y: heroLift }}>
+              <motion.p
+                key={`eyebrow-${lang}`}
+                className="text-[15px] text-white/85"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {t("heroEyebrow")}
+              </motion.p>
+              {live?.mode === "live" && live.asOf && (
+                <motion.a
+                  href="/farmer/"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, delay: 0.3 }}
+                  className="glass glass-dark glass-capsule mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 text-[14px] text-white no-underline"
+                >
+                  <i className="relative size-2 rounded-full bg-[#ff6b5e]">
+                    <i className="absolute inset-0 animate-ping rounded-full bg-[#ff6b5e]/70" />
+                  </i>
+                  {t("liveNow")} {date(live.asOf)}
+                  <ArrowRight size={14} aria-hidden="true" />
+                </motion.a>
+              )}
+              <RevealText
+                key={`title-${lang}`}
+                as="h1"
+                onLoad
+                delay={0.15}
+                stagger={0.09}
+                lines={[t("heroTitle1"), t("heroTitle2")]}
+                className="mt-4 font-display font-bold text-[clamp(3.25rem,9vw,8.25rem)] leading-[0.92]"
+              />
+              <motion.p
+                key={`claim-${lang}`}
+                className="mt-6 max-w-[44ch] text-[clamp(1.15rem,1.8vw,1.4rem)] text-white/95 leading-snug"
+                initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{
+                  duration: 1,
+                  delay: 0.65,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              >
                 {t("heroClaim")}
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+              </motion.p>
+              <motion.div
+                className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.9,
+                  delay: 0.85,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              >
                 <a
                   href="/app/"
                   className="glass glass-tinted glass-capsule inline-flex items-center gap-3 px-7 py-3.5 font-display font-semibold text-[20px] text-white no-underline"
@@ -351,7 +411,7 @@ export function Landing() {
                   {t("landFarmer")}
                   <ArrowRight size={17} aria-hidden="true" />
                 </a>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
           <motion.div
@@ -371,28 +431,51 @@ export function Landing() {
           {/* 3. What goes wrong: false onsets. */}
           <section className="grid items-center gap-10 lg:grid-cols-[7fr_5fr]">
             <div>
-              <h2 className="font-display font-bold text-[clamp(2.1rem,4vw,3.4rem)] leading-[0.98]">
-                {t("problemTitle")}
-              </h2>
-              <p className="mt-4 max-w-[50ch] text-[18px] text-fg-muted leading-relaxed">
+              <RevealText
+                key={`prob-${lang}`}
+                text={t("problemTitle")}
+                className="font-display font-bold text-[clamp(2.1rem,4vw,3.4rem)] leading-[1.02]"
+              />
+              <Reveal
+                as="p"
+                delay={0.15}
+                className="mt-4 max-w-[50ch] text-[18px] text-fg-muted leading-relaxed"
+              >
                 {t("probShort")}
-              </p>
+              </Reveal>
               <p className="mt-10 font-display font-bold text-[clamp(4.5rem,11vw,9rem)] text-dry leading-[0.85]">
-                {num(FALSE_SHARE)}%
+                <CountUp
+                  to={FALSE_SHARE}
+                  format={(x) => `${num(Math.round(x))}%`}
+                />
               </p>
-              <p className="mt-3 text-[18px] text-fg-muted">{t("statFalse")}</p>
+              <Reveal
+                as="p"
+                delay={0.2}
+                className="mt-3 text-[18px] text-fg-muted"
+              >
+                {t("statFalse")}
+              </Reveal>
             </div>
-            <Figure p={PROBLEM_PHOTO} />
+            <Reveal y={48}>
+              <Figure p={PROBLEM_PHOTO} />
+            </Reveal>
           </section>
 
           {/* 4. What we found: 144 dots, twice. */}
           <section className="mt-28">
-            <h2 className="max-w-[20ch] font-display font-bold text-[clamp(2.1rem,4vw,3.4rem)] leading-[0.98]">
-              {t("findHead")}
-            </h2>
-            <p className="mt-4 max-w-[60ch] text-[18px] text-fg-muted leading-relaxed">
+            <RevealText
+              key={`find-${lang}`}
+              text={t("findHead")}
+              className="max-w-[20ch] font-display font-bold text-[clamp(2.1rem,4vw,3.4rem)] leading-[1.02]"
+            />
+            <Reveal
+              as="p"
+              delay={0.15}
+              className="mt-4 max-w-[60ch] text-[18px] text-fg-muted leading-relaxed"
+            >
               {t("findIntro")}
-            </p>
+            </Reveal>
             {counts && (
               <div className="mt-10 grid gap-12 md:grid-cols-2">
                 {(
@@ -400,13 +483,16 @@ export function Landing() {
                     ["findOne", counts.one],
                     ["findOwn", counts.own],
                   ] as const
-                ).map(([k, n]) => (
-                  <div key={k}>
+                ).map(([k, n], j) => (
+                  <Reveal key={k} delay={j * 0.15}>
                     <h3 className="font-display font-semibold text-[22px]">
                       {t(k)}
                     </h3>
                     <p className="mt-1 mb-4 font-display font-bold text-[clamp(2.6rem,5vw,4rem)] leading-none">
-                      {pctOf(n, counts.total)}{" "}
+                      <CountUp
+                        to={(100 * n) / counts.total}
+                        format={(x) => `${num(Math.round(x))}%`}
+                      />{" "}
                       <span className="font-semibold text-[18px] text-fg-muted">
                         {t("findWorse")} ({num(n)}/{num(counts.total)})
                       </span>
@@ -416,7 +502,7 @@ export function Landing() {
                       total={counts.total}
                       label={`${t(k)}: ${num(n)}/${num(counts.total)} ${t("findWorse")}`}
                     />
-                  </div>
+                  </Reveal>
                 ))}
               </div>
             )}
@@ -427,15 +513,19 @@ export function Landing() {
 
           {/* 5. Why trust it: how it was tested, how good it is, what it is not. */}
           <section className="mt-28 grid gap-10 lg:grid-cols-[5fr_7fr]">
-            <Figure p={TRUST_PHOTO} className="order-last lg:order-first" />
+            <Reveal y={48} className="order-last lg:order-first">
+              <Figure p={TRUST_PHOTO} />
+            </Reveal>
             <div>
-              <h2 className="font-display font-bold text-[clamp(2.1rem,4vw,3.4rem)] leading-[0.98]">
-                {t("trustTitle")}
-              </h2>
+              <RevealText
+                key={`trust-${lang}`}
+                text={t("trustTitle")}
+                className="font-display font-bold text-[clamp(2.1rem,4vw,3.4rem)] leading-[1.02]"
+              />
               <dl className="mt-8">
                 <div className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-6 border-rule border-t py-5">
                   <dt className="font-display font-bold text-[clamp(2rem,3.4vw,2.8rem)] leading-none">
-                    {num(180)}
+                    <CountUp to={180} format={(x) => num(Math.round(x))} />
                   </dt>
                   <dd>
                     <p className="text-[17px] text-fg">{t("trust1")}</p>
@@ -477,13 +567,17 @@ export function Landing() {
 
           {/* 6. Go try it. */}
           <section className="mt-28">
-            <h2 className="border-rule border-b pb-3 font-display font-bold text-[clamp(1.9rem,3vw,2.5rem)]">
-              {t("toolTitle")}
-            </h2>
+            <RevealText
+              key={`tool-${lang}`}
+              text={t("toolTitle")}
+              className="border-rule border-b pb-3 font-display font-bold text-[clamp(1.9rem,3vw,2.5rem)]"
+            />
             <ol className="grid md:grid-cols-2">
               {MODULES.map(([title, body, href], i) => (
-                <li
+                <Reveal
+                  as="li"
                   key={title}
+                  delay={(i % 2) * 0.1 + Math.floor(i / 2) * 0.08}
                   className="border-rule border-b md:odd:border-r"
                 >
                   <a
@@ -502,7 +596,7 @@ export function Landing() {
                       </span>
                     </span>
                   </a>
-                </li>
+                </Reveal>
               ))}
             </ol>
             <a
