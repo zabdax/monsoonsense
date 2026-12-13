@@ -66,49 +66,67 @@ function fetchChirps(lat: number, lon: number): Promise<Map<string, number>> {
   });
 }
 
-/** CHIRPS daily rainfall averaged over a GeoJSON (Multi)Polygon; ≤ 20 years per job. */
+/**
+ * One ClimateSERV job: the daily mean of `datatype` over a GeoJSON polygon, begin..end
+ * (ISO dates, at most 20 years). Datatypes used here: 0 = CHIRPS v2.0 daily,
+ * 227 = IMERG V07 Early (≈4 h latency), 226 = IMERG V07 Late (≈14 h).
+ * Missing days come back negative (−9999) and are dropped.
+ */
+export async function climateServArea(
+  datatype: number,
+  shape: object,
+  begin: string,
+  end: string,
+  label = "",
+): Promise<Map<string, number>> {
+  const q = new URLSearchParams({
+    datatype: String(datatype),
+    begintime: mdY(begin),
+    endtime: mdY(end),
+    intervaltype: "0",
+    operationtype: "5",
+    geometry: JSON.stringify(shape),
+  });
+  const [id] = await getJson<string[]>(
+    `${CLIMATESERV}/submitDataRequest/?${q}`,
+  );
+  for (let i = 0; ; i++) {
+    const [p] = await getJson<number[]>(
+      `${CLIMATESERV}/getDataRequestProgress/?id=${id}`,
+    );
+    if (p === 100) break;
+    if (p === -1 || i > 200) throw new Error(`ClimateSERV job ${id} failed`);
+    await sleep(3000);
+  }
+  const res = await getJson<{ data: CsPoint[] }>(
+    `${CLIMATESERV}/getDataFromRequest/?id=${id}`,
+  );
+  const out = new Map<string, number>();
+  for (const d of res.data) {
+    if (!(d.value.avg >= 0)) continue;
+    const [m, day, y] = d.date.split("/");
+    out.set(`${y}-${m}-${day}`, d.value.avg);
+  }
+  process.stdout.write(
+    `  ClimateSERV ${datatype} ${label}${begin}..${end}: ${out.size} days\n`,
+  );
+  return out;
+}
+
+/** CHIRPS daily rainfall averaged over a GeoJSON (Multi)Polygon, START..END. */
 export async function fetchChirpsArea(
   shape: object,
   label = "",
 ): Promise<Map<string, number>> {
-  const geometry = JSON.stringify(shape);
   const chunks: [string, string][] = [
     ["1981-01-01", "2000-12-31"],
     ["2001-01-01", "2020-12-31"],
     ["2021-01-01", END],
   ];
   const out = new Map<string, number>();
-  for (const [a, b] of chunks) {
-    const q = new URLSearchParams({
-      datatype: "0",
-      begintime: mdY(a),
-      endtime: mdY(b),
-      intervaltype: "0",
-      operationtype: "5",
-      geometry,
-    });
-    const [id] = await getJson<string[]>(
-      `${CLIMATESERV}/submitDataRequest/?${q}`,
-    );
-    for (let i = 0; ; i++) {
-      const [p] = await getJson<number[]>(
-        `${CLIMATESERV}/getDataRequestProgress/?id=${id}`,
-      );
-      if (p === 100) break;
-      if (p === -1 || i > 200) throw new Error(`ClimateSERV job ${id} failed`);
-      await sleep(3000);
-    }
-    const res = await getJson<{ data: CsPoint[] }>(
-      `${CLIMATESERV}/getDataFromRequest/?id=${id}`,
-    );
-    for (const d of res.data) {
-      const [m, day, y] = d.date.split("/");
-      out.set(`${y}-${m}-${day}`, d.value.avg);
-    }
-    process.stdout.write(
-      `  CHIRPS ${label}${a}..${b}: ${res.data.length} days\n`,
-    );
-  }
+  for (const [a, b] of chunks)
+    for (const [k, v] of await climateServArea(0, shape, a, b, label))
+      out.set(k, v);
   return out;
 }
 

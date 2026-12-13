@@ -462,6 +462,24 @@ const en = {
   toolTitle: "What is inside the tool",
   install: "Install app",
   satSitesNote: "Dates: each site's median monsoon onset, 1981-2025.",
+  close: "Close",
+  installTitle: "Install MonsoonSense",
+  installWhy:
+    "Add it to your home screen. It opens like an app and works without internet once opened.",
+  installIos1: "Tap the Share button in Safari's toolbar",
+  installIos2: "Scroll down and tap \u201cAdd to Home Screen\u201d",
+  installIos3: "Tap \u201cAdd\u201d. MonsoonSense appears on your home screen.",
+  installAnd1: "Open the browser menu (⋮ at the top right)",
+  installAnd2: "Tap \u201cInstall app\u201d or \u201cAdd to Home screen\u201d",
+  installAnd3: "Tap \u201cInstall\u201d to confirm",
+  installDesk1:
+    "Click the install icon at the right end of the address bar (Chrome or Edge)",
+  installDesk2:
+    "Or open the browser menu and choose \u201cInstall MonsoonSense\u201d",
+  installNo:
+    "This browser cannot install web apps. Open this page in Chrome, Edge or Safari, then tap Install again.",
+  installOk: "Got it",
+  liveNow: "Live: this week's planting advice for 64 districts, updated",
   tool1Title: "Observatory",
   tool1Body:
     "Every season since 1981 at four sites: daily rain, when the monsoon really started, and its false starts.",
@@ -913,6 +931,22 @@ const bn: Dict = {
   toolTitle: "টুলের ভেতরে কী আছে",
   install: "অ্যাপ ইনস্টল করুন",
   satSitesNote: "তারিখ: প্রতিটি স্থানের বর্ষা শুরুর মধ্যমা, ১৯৮১-২০২৫।",
+  close: "বন্ধ করুন",
+  installTitle: "মনসুনসেন্স ইনস্টল করুন",
+  installWhy:
+    "হোম স্ক্রিনে যোগ করুন। এটি অ্যাপের মতো খুলবে, আর একবার খোলার পর ইন্টারনেট ছাড়াও চলবে।",
+  installIos1: "Safari-র নিচের Share বোতামে চাপুন",
+  installIos2: "নিচে নেমে \u201cAdd to Home Screen\u201d-এ চাপুন",
+  installIos3: "\u201cAdd\u201d চাপুন। হোম স্ক্রিনে মনসুনসেন্স চলে আসবে।",
+  installAnd1: "ব্রাউজারের মেনু খুলুন (উপরে ডানে ⋮)",
+  installAnd2: "\u201cInstall app\u201d বা \u201cAdd to Home screen\u201d-এ চাপুন",
+  installAnd3: "নিশ্চিত করতে \u201cInstall\u201d চাপুন",
+  installDesk1: "ঠিকানা বারের ডান পাশে ইনস্টল চিহ্নে ক্লিক করুন (Chrome বা Edge)",
+  installDesk2: "অথবা ব্রাউজারের মেনু খুলে \u201cInstall MonsoonSense\u201d বেছে নিন",
+  installNo:
+    "এই ব্রাউজারে অ্যাপ ইনস্টল করা যায় না। পেজটি Chrome, Edge বা Safari-তে খুলে আবার ইনস্টল চাপুন।",
+  installOk: "বুঝেছি",
+  liveNow: "লাইভ: ৬৪ জেলার এই সপ্তাহের রোপণ পরামর্শ, হালনাগাদ",
   tool1Title: "পর্যবেক্ষণাগার",
   tool1Body:
     "১৯৮১ থেকে প্রতিটি মৌসুম, চার স্থানে: দৈনিক বৃষ্টি, বর্ষা আসলে কবে শুরু হয়েছিল, আর ভুয়া শুরুগুলো।",

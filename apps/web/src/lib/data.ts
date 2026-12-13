@@ -428,21 +428,59 @@ export interface PortalDistrict {
   far: boolean;
   /** Season day (0 = 1 April) of the observed 2025 onset; null = none. */
   observed2025: number | null;
-  /** round(10 × P(onset by the end of each issue week)), one per `issues` entry. */
+  /** round(10 × P(onset by the end of each issue week)), one per `issues` entry. Live: only weeks issued so far. */
   keep: number[];
+  /** Live only: mm since 1 April, last day with rain data, data too old to trust. */
+  rainSoFar?: number;
+  dataThrough?: string | null;
+  stale?: boolean;
+  /** Live only: next 7 days of forecast rain (mm/day), weather model, not part of the tested method. */
+  outlook?: number[];
 }
 
 export interface Portal {
   season: number;
+  /** Absent in the 2025 replay (portal.json). Present in live.json (packages/pipeline/src/live.ts). */
+  mode?: "live" | "preseason" | "postseason";
+  asOf?: string;
+  /** Index of this week in `issues`. */
+  current?: number;
+  dataThrough?: { chirps: string | null; all: string };
+  /** First day filled from IMERG Early because CHIRPS has not reached it yet. */
+  provisionalFrom?: string | null;
+  outlookFrom?: string | null;
   issues: number[];
   farKm: number;
   divisions: Record<string, [string, string]>;
   sites: Record<string, [string, string]>;
   districts: PortalDistrict[];
+  /** How often each verdict was right when the same rules were replayed on past seasons. */
+  hindcast?: {
+    weeks: number;
+    plant: { weeks: number; onsetHadCome: number; onAFalseOnset: number };
+    wait: { weeks: number; onsetNotYet: number };
+    ready: { weeks: number; onsetHadCome: number };
+  };
 }
 
 export const usePortal = () =>
   useAsync(() => load<Portal>("/data/portal.json"), "portal");
+
+/**
+ * This season's live advice, or null when there is none (off-season, never published,
+ * or offline with nothing cached). Never throws: the replay is the fallback.
+ */
+export const useLive = () =>
+  useAsync(async () => {
+    try {
+      const r = await fetch("/data/live.json", { cache: "no-cache" });
+      if (!r.ok) return null;
+      const j = (await r.json()) as Portal;
+      return j.mode ? j : null;
+    } catch {
+      return null;
+    }
+  }, "live");
 
 export const useDistricts = () =>
   useAsync(() => load<Districts>("/data/districts.json"), "districts");

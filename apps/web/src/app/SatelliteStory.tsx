@@ -2,6 +2,7 @@
 
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { RevealText } from "@/components/Reveal";
 import { SatelliteScene, type SceneSite } from "@/components/SatelliteScene";
 import { onsetRgb } from "@/components/TowerMap";
 import { type Backtest, dayIso, SITE_IDS, siteMeta } from "@/lib/data";
@@ -92,13 +93,18 @@ function Scroll({ sites, lite }: { sites: SceneSite[]; lite: boolean }) {
                 />
               ))}
             </ol>
+            <RevealText
+              key={`${line}-${t(line)}`}
+              as="p"
+              onLoad
+              stagger={0.045}
+              text={t(line)}
+              className="font-display font-bold text-[clamp(1.7rem,3.2vw,2.6rem)] leading-[1.08]"
+            />
             <p
-              key={line}
-              className="animate-rise font-display font-bold text-[clamp(1.7rem,3.2vw,2.6rem)] leading-[1.06]"
+              key={`${sub}-${t(sub)}`}
+              className="mt-3 max-w-[48ch] animate-rise text-[16px] text-fg-muted leading-relaxed [animation-delay:0.25s]"
             >
-              {t(line)}
-            </p>
-            <p className="mt-3 max-w-[48ch] text-[16px] text-fg-muted leading-relaxed">
               {t(sub)}
             </p>
             {beat === BEATS.length - 1 && (

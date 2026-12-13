@@ -3,7 +3,7 @@
 // cache first (Next.js asset names are content-hashed), data refreshed in the background.
 // NASA imagery is self-hosted under /media/nasa. Other sites (live NASA days, CelesTrak) are
 // never intercepted: they stay live-only.
-const VERSION = "ms-v4"; // bump to drop old caches
+const VERSION = "ms-v5"; // bump to drop old caches
 const PAGES = [
   "/",
   "/app/",
@@ -22,6 +22,7 @@ const CORE = [
   "/data/divisions.json",
   "/data/districts.json",
   "/data/portal.json",
+  "/data/live.json",
   "/data/sites/barishal.json",
   "/data/sites/jashore.json",
   "/data/sites/rajshahi.json",
@@ -97,6 +98,25 @@ self.addEventListener("fetch", (event) => {
             (await c.match(req, { ignoreSearch: true })) ||
             (await c.match("/app/")) ||
             Response.error()
+          );
+        }),
+    );
+    return;
+  }
+
+  // Live advice changes every morning: network first, the saved copy only when offline.
+  if (url.pathname === "/data/live.json") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          if (res.ok) caches.open(VERSION).then((c) => c.put(req, copy));
+          return res;
+        })
+        .catch(async () => {
+          const c = await caches.open(VERSION);
+          return (
+            (await c.match(req, { ignoreSearch: true })) || Response.error()
           );
         }),
     );

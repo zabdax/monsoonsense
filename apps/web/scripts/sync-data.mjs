@@ -14,6 +14,13 @@ if (!existsSync(new URL("backtest.json", src))) {
 // reads the 52 KB divisions.json summary, so the raw series stay out of the site.
 cpSync(src, dst, {
   recursive: true,
-  filter: (p) => !p.replaceAll("\\", "/").endsWith("/processed/divisions"),
+  // district-shapes.json is for the live job only (request polygons), not the site.
+  filter: (p) => {
+    const f = p.replaceAll("\\", "/");
+    return (
+      !f.endsWith("/processed/divisions") &&
+      !f.endsWith("/district-shapes.json")
+    );
+  },
 });
 console.log("synced data/processed -> apps/web/public/data");

@@ -8,7 +8,7 @@
  * `curl -L -o … $(geoboundaries API simplifiedGeometryGeoJSON)`).
  * Each district borrows the onset rule of the nearest study site. Resumable.
  *
- * Usage: node packages/pipeline/src/fetch-districts.ts [--dry]
+ * Usage: node packages/pipeline/src/fetch-districts.ts [--dry | --shapes]
  */
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -97,16 +97,14 @@ async function et0At(lat: number, lon: number): Promise<Map<string, number>> {
   }
 }
 
-async function main() {
-  await mkdir(OUT, { recursive: true });
+/** District request shapes (largest landmass, simplified ring + hull) from the geoBoundaries file. */
+export async function districtShapes() {
   const gj = JSON.parse(await readFile(SRC, "utf8")) as {
     features: {
       properties: { shapeName: string; shapeID: string };
       geometry: { type: string; coordinates: unknown };
     }[];
   };
-  const axis = dateAxis();
-  const accessed = new Date().toISOString().slice(0, 10);
   const districts = gj.features.map((f) => {
     const polys = (
       f.geometry.type === "Polygon"
@@ -146,6 +144,34 @@ async function main() {
       },
     };
   });
+  return districts;
+}
+
+/** Shapes the live job needs, without the 1.7 MB raw boundary file: data/processed/district-shapes.json. */
+export const SHAPES = join(ROOT, "data/processed/district-shapes.json");
+
+async function main() {
+  await mkdir(OUT, { recursive: true });
+  const districts = await districtShapes();
+  const accessed = new Date().toISOString().slice(0, 10);
+  const axis = dateAxis();
+  if (process.argv.includes("--shapes")) {
+    await writeFile(
+      SHAPES,
+      JSON.stringify({
+        source:
+          "geoBoundaries gbOpen BGD ADM2 2020 (CC BY 3.0 IGO), largest landmass, Douglas–Peucker 0.015°",
+        districts: districts.map(({ id, centroid, ring, hull }) => ({
+          id,
+          centroid,
+          ring,
+          hull,
+        })),
+      }),
+    );
+    process.stdout.write(`wrote ${SHAPES}\n`);
+    return;
+  }
   process.stdout.write(`${districts.length} districts\n`);
   if (process.argv.includes("--dry")) {
     for (const d of districts)
