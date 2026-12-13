@@ -27,6 +27,9 @@ const bengali = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
 });
 
+/** Keeps Chrome's install prompt if it fires before hydration; Pwa.tsx picks it up. */
+const EARLY_INSTALL_SCRIPT = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__msInstall=e});`;
+
 export const metadata: Metadata = {
   title: {
     default: "MonsoonSense: monsoon onset and planting decisions",
@@ -51,6 +54,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${hanken.variable} ${serif.variable} ${bengali.variable} h-full antialiased`}
     >
+      <head>
+        {/* Catches the install prompt even if it fires before the page hydrates. */}
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed, first-party one-liner.
+          dangerouslySetInnerHTML={{ __html: EARLY_INSTALL_SCRIPT }}
+        />
+      </head>
       <body className="min-h-full">
         <LangProvider>
           <PwaRegister />
