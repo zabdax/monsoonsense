@@ -17,7 +17,9 @@
     "districts": "node src/districts.ts",
     "costs": "node src/costs.ts",
     "science": "node src/science.ts",
-    "figures": "node src/figures.ts"
+    "figures": "node src/figures.ts",
+    "live": "node src/live.ts",
+    "shapes": "node src/fetch-districts.ts --shapes"
   },
   "dependencies": {
     "@monsoonsense/engine": "*"

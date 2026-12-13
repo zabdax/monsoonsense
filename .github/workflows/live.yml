@@ -1,0 +1,49 @@
+# Live farmer advice: every morning in the monsoon season, fetch this season's rain
+# for all 64 districts, rerun the tested onset method, and commit data/processed/live.json.
+# The commit to main redeploys the site (Vercel Git integration), and installed apps pick
+# the new file up on their next online visit (the service worker fetches it network-first).
+name: Live advice
+
+on:
+  schedule:
+    # 00:30 UTC = 06:30 in Dhaka, 20 May – 31 July (cron cannot limit days to a range of
+    # months exactly, so the script itself writes "preseason"/"postseason" outside it).
+    - cron: "30 0 20-31 5 *"
+    - cron: "30 0 * 6,7 *"
+  workflow_dispatch:
+    inputs:
+      asof:
+        description: "Run for this date (YYYY-MM-DD), default today in Dhaka"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-advice
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @monsoonsense/engine
+      - name: Compute live advice
+        run: node packages/pipeline/src/live.ts ${{ inputs.asof && format('--asof {0}', inputs.asof) || '' }}
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/processed/live.json && ! git ls-files --others --exclude-standard data/processed/live.json | grep -q .; then
+            echo "no change"; exit 0
+          fi
+          git config user.name "monsoonsense-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/live.json
+          git commit -m "data: live advice $(date -u +%F)"
+          git push
