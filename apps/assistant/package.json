@@ -1,0 +1,15 @@
+{
+  "name": "@monsoonsense/assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Farmer assistant proxy for a free / open-source model (OpenAI-compatible: Ollama, llama.cpp, vLLM, Groq, OpenRouter). One Vercel function, api/chat.ts.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "node dev-server.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^5"
+  }
+}
