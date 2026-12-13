@@ -27,8 +27,13 @@ const bengali = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
 });
 
-/** Keeps Chrome's install prompt if it fires before hydration; Pwa.tsx picks it up. */
-const EARLY_INSTALL_SCRIPT = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__msInstall=e});`;
+/**
+ * Runs before the page paints:
+ *  - keeps Chrome's install prompt if it fires before hydration (Pwa.tsx picks it up);
+ *  - a page-to-page view transition (globals.css) that cannot run, e.g. in a hidden
+ *    tab, is skipped quietly instead of logging an uncaught error.
+ */
+const EARLY_INSTALL_SCRIPT = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__msInstall=e});function q(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){})}}addEventListener("pagereveal",q);addEventListener("pageswap",q);`;
 
 export const metadata: Metadata = {
   title: {

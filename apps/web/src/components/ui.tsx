@@ -76,7 +76,7 @@ export function Stat({
   hint?: string;
 }) {
   return (
-    <div className="border-rule border-t-2 pt-3">
+    <div data-reveal-block className="border-rule border-t-2 pt-3">
       <div
         className={clsx(
           "font-display font-semibold text-[32px] leading-none",
